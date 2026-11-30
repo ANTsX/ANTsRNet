@@ -19,6 +19,9 @@ hyperMapp3rSegmentation(
 
 \item{doPreprocessing}{perform preprocessing.  See description above.}
 
+\item{numberOfMonteCarloIterations}{number of Monte Carlo (dropout)
+samples to average for the prediction. Default = 30.}
+
 \item{verbose}{print progress.}
 }
 \value{

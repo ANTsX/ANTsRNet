@@ -18,11 +18,13 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class and builds the
 #'       generator and discriminator.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build discriminator.}
+#'   \item{\code{$buildGenerator}}{build generator.}
+#'   \item{\code{$buildDiscriminator}}{build discriminator.}
 #'
+#' }
 #' @author Tustison NJ
 #'
 #' @examples
@@ -79,7 +81,7 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
         }
 
       # a separate optimizer per compiled model (Keras >= 2.11 optimizers cannot be shared)
-      makeOptimizer <- function() optimizer_adam( lr = 0.0002, beta_1 = 0.5 )
+      makeOptimizer <- function() optimizer_adam( learning_rate = 0.0002, beta_1 = 0.5 )
 
       # Build discriminators for domains A and B
 

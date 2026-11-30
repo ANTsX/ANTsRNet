@@ -20,7 +20,7 @@
 #' dice_loss <- binary_dice_coefficient( smoothingFactor = 0.1 )
 #'
 #' model %>% compile( loss = dice_loss,
-#'   optimizer = optimizer_adam( lr = 0.0001 ) )
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ) )
 #'
 #' rm(model); gc()
 #' @import keras
@@ -35,8 +35,8 @@ binary_dice_coefficient <- function( y_true, y_pred, smoothingFactor = 0.0 )
     y_true_f = K$flatten( y_true )
     y_pred_f = K$flatten( y_pred )
     intersection = K$sum( y_true_f * y_pred_f )
-    return( -1.0 * ( 2.0 * intersection + smoothing_factor )/
-        ( K$sum( y_true_f ) + K$sum( y_pred_f ) + smoothing_factor ) )
+    return( -1.0 * ( 2.0 * intersection + smoothingFactor )/
+        ( K$sum( y_true_f ) + K$sum( y_pred_f ) + smoothingFactor ) )
 
     }
   return( binary_dice_coefficient_fixed )
@@ -66,7 +66,7 @@ binary_dice_coefficient <- function( y_true, y_pred, smoothingFactor = 0.0 )
 #' dice_loss <- multilabel_dice_coefficient( smoothingFactor = 0.1 )
 #'
 #' model %>% compile( loss = dice_loss,
-#'   optimizer = optimizer_adam( lr = 0.0001 ) )
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ) )
 #'
 #' ########################################
 #' #
@@ -177,7 +177,7 @@ multilabel_dice_coefficient <- function( y_true, y_pred, dimensionality = 3L, sm
 #'     peak_signal_to_noise_ratio )
 #'
 #' model %>% compile( loss = loss_categorical_crossentropy,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( metric_peak_signal_to_noise_ratio ) )
 #'
 #' @import keras
@@ -208,7 +208,7 @@ peak_signal_to_noise_ratio <- function( y_true, y_pred )
 #'     pearson_correlation_coefficient )
 #'
 #' model %>% compile( loss = loss_categorical_crossentropy,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( metric_pearson_correlation_coefficient ) )
 #'
 #' @import keras
@@ -267,7 +267,7 @@ pearson_correlation_coefficient <- function( y_true, y_pred )
 #'     categorical_focal_gain( alpha = 0.25, gamma = 2.0 ) )
 #'
 #' model %>% compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
-#'  optimizer = optimizer_adam( lr = 0.0001 ),
+#'  optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'    metrics = c( metric_categorical_focal_gain ) )
 #'
 #' @import keras
@@ -320,7 +320,7 @@ categorical_focal_gain <- function( y_true, y_pred, gamma = 2.0, alpha = 0.25 )
 #'     categorical_focal_gain( alpha = 0.25, gamma = 2.0 ) )
 #'
 #' model %>% compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
-#'  optimizer = optimizer_adam( lr = 0.0001 ),
+#'  optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'    metrics = c( metric_categorical_focal_gain ) )
 #'
 #' @import keras
@@ -362,7 +362,7 @@ categorical_focal_loss <- function( y_true, y_pred, gamma = 2.0, alpha = 0.25 )
 #' model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 #'
 #' model %>% compile( loss = weighted_categorical_crossentropy( weights = c( 1, 1 ) ),
-#'  optimizer = optimizer_adam( lr = 0.0001 ),
+#'  optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'    metrics = "accuracy" )
 #'
 #' @import keras
@@ -398,6 +398,7 @@ weighted_categorical_crossentropy <- function( y_true, y_pred, weights )
 #'
 #' @param y_true True labels (Tensor)
 #' @param y_pred Predictions (Tensor of the same shape as \code{y_true})
+#' @param dimensionality image dimension (2 or 3) of the distance maps. Default = 3.
 #'
 #' @return function value
 #' @author Tustison NJ
@@ -410,7 +411,7 @@ weighted_categorical_crossentropy <- function( y_true, y_pred, weights )
 #' model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 #'
 #' model %>% compile( loss = binary_surface_loss,
-#'  optimizer = optimizer_adam( lr = 0.0001 ),
+#'  optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'    metrics = "accuracy" )
 #'
 #' ########################################
@@ -512,6 +513,7 @@ binary_surface_loss <- function( y_true, y_pred, dimensionality = 3L )
 #'
 #' @param y_true True labels (Tensor)
 #' @param y_pred Predictions (Tensor of the same shape as \code{y_true})
+#' @param sigma bandwidth of the Gaussian kernel. Default = 1.
 #'
 #' @return mmd value
 #' @author Tustison NJ
@@ -524,6 +526,8 @@ maximum_mean_discrepancy <- function( y_true, y_pred, sigma = 1.0 )
 
   maximum_mean_discrepancy_fixed <- function( y_true, y_pred )
     {
+    K <- tensorflow::tf$keras$backend
+
     x <- y_true
     y <- y_pred
 
@@ -546,7 +550,7 @@ maximum_mean_discrepancy <- function( y_true, y_pred, sigma = 1.0 )
     yKernel <- computeKernel( y, y, sigma )
     xyKernel <- computeKernel( x, y, sigma )
 
-    mmdValue <- K$mean( xKernel ) + K$mean( yKernel ) - 2 * K$mean( xy_kernel )
+    mmdValue <- K$mean( xKernel ) + K$mean( yKernel ) - 2 * K$mean( xyKernel )
     return( mmdValue )
     }
 
@@ -557,6 +561,8 @@ maximum_mean_discrepancy <- function( y_true, y_pred, sigma = 1.0 )
 #'
 #' @param y_true True labels (Tensor)
 #' @param y_pred Predictions (Tensor of the same shape as \code{y_true})
+#' @param maskExcludeValue voxels where \code{y_true} equals this value are
+#' excluded from the mean squared error. Default = 1.
 #'
 #' @return masked mse value
 #' @author Tustison NJ

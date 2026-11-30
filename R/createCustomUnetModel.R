@@ -620,6 +620,8 @@ createHyperMapp3rUnetModel3D <- function( inputImageSize,
 #' @export
 createSysuMediaUnetModel2D <- function( inputImageSize, anatomy = c( "wmh", "claustrum" ) )
 {
+  anatomy <- match.arg( anatomy )
+
   getCropShape <- function( targetLayer, referenceLayer )
     {
     K <- tensorflow::tf$keras$backend

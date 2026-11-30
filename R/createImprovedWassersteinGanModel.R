@@ -19,11 +19,15 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class and builds the
 #'       generator and critic.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build critic.}
-#'
+#'   \item{\code{$buildGenerator}}{build generator.}
+#'   \item{\code{$buildCritic}}{build critic.}
+#'   \item{\code{$trainCriticOnBatch}}{one critic update (Wasserstein loss
+#'       plus gradient penalty) using \code{tf$GradientTape}.}
+#'   \item{\code{$train}}{train the critic and generator.}
+#' }
 #' @author Tustison NJ
 #'
 #' @examples
@@ -55,8 +59,6 @@
 #' \dontrun{
 #' ganModel$train( x, numberOfEpochs = 2 )
 #' }
-#' tryCatch({tensorflow::tf$compat$v1$enable_eager_execution()},
-#' silent = TRUE, error = function(e) {})
 #' @name ImprovedWassersteinGanModel
 NULL
 
@@ -95,54 +97,18 @@ ImprovedWassersteinGanModel <- R6::R6Class( "ImprovedWassersteinGanModel",
         }
 
       # a separate optimizer per compiled model (Keras >= 2.11 optimizers cannot be shared)
-      makeOptimizer <- function() optimizer_rmsprop( lr = 0.00005 )
+      makeOptimizer <- function() optimizer_rmsprop( learning_rate = 0.00005 )
 
       self$generator <- self$buildGenerator()
       self$critic <- self$buildCritic()
 
-      self$generator$trainable <- FALSE
-
-      realImage <- layer_input( shape = self$inputImageSize )
-      criticNoise <- layer_input( shape = c( self$latentDimension ) )
-      fakeImage <- self$generator( criticNoise )
-
-      fakeValidity <- self$critic( fakeImage )
-      realValidity <- self$critic( realImage )
-
-      interpolatedImage <- list( fakeImage, realImage ) %>%
-        layer_lambda(
-          f <- function( X )
-            {
-            K <- keras::backend()
-            inputShape <- K$int_shape( X[[1]] )
-            batchSize <- inputShape[[1]]
-            if( self$dimensionality == 2 )
-              {
-              alpha <- K$random_uniform( c( batchSize, 1L, 1L, 1L ) )
-              } else {
-              alpha <- K$random_uniform( c( batchSize, 1L, 1L, 1L, 1L ) )
-              }
-            return( alpha * X[[1]] + ( 1.0 - alpha ) * X[[2]] )
-            }
-          )
-
-      interpolatedValidity <- self$critic( interpolatedImage )
-
-      partialGradientPenaltyLoss <- custom_metric( "partialGradientPenaltyLoss",
-        function( y_true, y_pred )
-          {
-          self$gradientPenaltyLoss( y_true, y_pred,
-            averagedSamples = interpolatedImage )
-          }
-        )
-
-      # Construct the critic model
-
-      self$criticModel <- keras_model( inputs = list( realImage, criticNoise ),
-        outputs = list( realValidity, fakeValidity, interpolatedValidity ) )
-      self$criticModel$compile( loss = list(
-        self$wassersteinLoss, self$wassersteinLoss, partialGradientPenaltyLoss ),
-        optimizer = makeOptimizer(), loss_weights = list( 1, 1, 10 ) )
+      # The critic is trained with an explicit tf$GradientTape step (see
+      # $trainCriticOnBatch) rather than a compiled model: the gradient
+      # penalty needs d critic(x) / d x on interpolated images, which
+      # TF-Keras >= 2.11 does not allow inside a compiled loss
+      # (K$gradients only works in graph mode, and disabling eager
+      # execution globally breaks everything else).
+      self$criticOptimizer <- makeOptimizer()
 
       # Freeze the critic's layers for the generator model
       self$critic$trainable <- FALSE
@@ -165,20 +131,56 @@ ImprovedWassersteinGanModel <- R6::R6Class( "ImprovedWassersteinGanModel",
       return( K$mean( y_true * y_pred ) )
       },
 
-    gradientPenaltyLoss = function( y_true, y_pred, averagedSamples )
+    gradientPenaltyWeight = 10,
+
+    gradientPenalty = function( realImages, fakeImages )
       {
-      K <- keras::backend()
-      # to fix  RuntimeError: Evaluation error: RuntimeError: tf.gradients
-      # is not supported when eager execution is enabled. Use tf.GradientTape
-      # instead.
-      tensorflow::tf$compat$v1$disable_eager_execution()
-      gradients <- K$gradients( y_pred, averagedSamples )[1]
-      gradientsSquared <- K$square( gradients )
-      gradientsSquaredSum <- K$sum( gradientsSquared,
-        axis = seq( 1, length( gradientsSquared$shape ) ) )
-      gradientsL2Norm <- K$sqrt( gradientsSquaredSum )
-      gradientPenalty <- K$square( 1.0 - gradientsL2Norm )
-      return( K$mean( gradientPenalty ) )
+      tf <- tensorflow::tf
+      batchSize <- tf$shape( realImages )[1]
+      alphaShape <- tf$concat( list( tf$reshape( batchSize, list( 1L ) ),
+        tf$ones( list( as.integer( self$dimensionality + 1 ) ), dtype = "int32" ) ),
+        axis = 0L )
+      alpha <- tf$random$uniform( alphaShape )
+      interpolatedImages <- alpha * realImages + ( 1.0 - alpha ) * fakeImages
+
+      with( tf$GradientTape() %as% tape, {
+        tape$watch( interpolatedImages )
+        interpolatedValidity <- self$critic( interpolatedImages, training = TRUE )
+        } )
+      gradients <- tape$gradient( interpolatedValidity, interpolatedImages )
+      reductionAxes <- as.list( seq_len( self$dimensionality + 1 ) )
+      gradientsL2Norm <- tf$sqrt( tf$reduce_sum( tf$square( gradients ),
+        axis = reductionAxes ) + 1e-12 )
+      return( tf$reduce_mean( tf$square( 1.0 - gradientsL2Norm ) ) )
+      },
+
+    trainCriticOnBatch = function( realImages, noise )
+      {
+      tf <- tensorflow::tf
+      realImages <- tf$constant( realImages, dtype = "float32" )
+      noise <- tf$constant( noise, dtype = "float32" )
+
+      # Unfreeze the critic only for its own update (it stays frozen inside
+      # the generator model).
+      self$critic$trainable <- TRUE
+      on.exit( self$critic$trainable <- FALSE, add = TRUE )
+
+      fakeImages <- self$generator( noise, training = FALSE )
+
+      with( tf$GradientTape() %as% tape, {
+        realValidity <- self$critic( realImages, training = TRUE )
+        fakeValidity <- self$critic( fakeImages, training = TRUE )
+        # Wasserstein loss with labels valid = -1, fake = 1
+        wLoss <- tf$reduce_mean( fakeValidity ) - tf$reduce_mean( realValidity )
+        gpLoss <- self$gradientPenalty( realImages, fakeImages )
+        loss <- wLoss + self$gradientPenaltyWeight * gpLoss
+        } )
+      variables <- self$critic$trainable_variables
+      gradients <- tape$gradient( loss, variables )
+      self$criticOptimizer$apply_gradients( zip_lists( gradients, variables ) )
+
+      return( c( loss = as.numeric( loss ), wasserstein = as.numeric( wLoss ),
+        gradientPenalty = as.numeric( gpLoss ) ) )
       },
 
     buildGenerator = function( numberOfFiltersPerLayer = c( 128, 64 ),
@@ -314,8 +316,6 @@ ImprovedWassersteinGanModel <- R6::R6Class( "ImprovedWassersteinGanModel",
       sampleInterval = NA, sampleFilePrefix = 'sample' )
       {
       valid <- array( data = -1, dim = c( batchSize, 1 ) )
-      fake <- array( data = 1, dim = c( batchSize, 1 ) )
-      dummy <- array( data = 0, dim = c( batchSize, 1 ) )
 
       for( epoch in seq_len( numberOfEpochs ) )
         {
@@ -337,8 +337,7 @@ ImprovedWassersteinGanModel <- R6::R6Class( "ImprovedWassersteinGanModel",
           noise <- array( data = rnorm( n = batchSize * self$latentDimension,
             mean = 0, sd = 1 ), dim = c( batchSize, self$latentDimension ) )
 
-          dLoss <- self$criticModel$train_on_batch(
-            list( X_valid_batch, noise ), list( valid, fake, dummy ) )
+          dLoss <- self$trainCriticOnBatch( X_valid_batch, noise )
           }
 
         # Train generator

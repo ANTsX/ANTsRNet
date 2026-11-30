@@ -7,11 +7,11 @@
 hippMapp3rSegmentation(t1, doPreprocessing = TRUE, verbose = FALSE)
 }
 \arguments{
+\item{t1}{input 3-D T1-weighted brain image.}
+
 \item{doPreprocessing}{perform preprocessing.  See description above.}
 
 \item{verbose}{print progress.}
-
-\item{image}{input 3-D T1-weighted brain image.}
 }
 \value{
 labeled hippocampal mask (ANTsR image)

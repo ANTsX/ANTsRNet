@@ -80,7 +80,7 @@ model <- createAlexNetModel2D( inputImageSize = inputImageSize,
   numberOfOutputs = numberOfLabels )
 
 model \%>\% compile( loss = 'categorical_crossentropy',
-  optimizer = optimizer_adam( lr = 0.0001 ),
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 gc()
 rm(mnistData); gc()

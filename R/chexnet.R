@@ -48,8 +48,8 @@ checkXrayLungOrientation <- function( image,
   weightsFileName <- getPretrainedNetwork( "xrayLungOrientation" )
   model$load_weights( weightsFileName )
 
-  imageMin <- ANTsRCore::min( resampledImage )
-  imageMax <- ANTsRCore::max( resampledImage )
+  imageMin <- ANTsR::min( resampledImage )
+  imageMax <- ANTsR::max( resampledImage )
   normalizedImage <- antsImageClone( resampledImage )
   normalizedImage <- ( normalizedImage - imageMin ) / ( imageMax - imageMin )
 

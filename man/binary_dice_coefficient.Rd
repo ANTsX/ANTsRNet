@@ -31,7 +31,7 @@ model <- createUnetModel2D( c( 64, 64, 1 ) )
 dice_loss <- binary_dice_coefficient( smoothingFactor = 0.1 )
 
 model \%>\% compile( loss = dice_loss,
-  optimizer = optimizer_adam( lr = 0.0001 ) )
+  optimizer = optimizer_adam( learning_rate = 0.0001 ) )
 
 rm(model); gc()
 }

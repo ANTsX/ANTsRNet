@@ -6,7 +6,7 @@
 #' \url{https://www.nature.com/articles/s41598-024-59440-6}
 #'
 #' The labeling is as follows:
-#' \itemize{
+#' \describe{
 #'   \item{Label 0 :}{background}
 #'   \item{Label 5 :}{left aLEC}
 #'   \item{Label 6 :}{right aLEC}

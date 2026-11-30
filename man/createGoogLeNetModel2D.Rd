@@ -83,7 +83,7 @@ model <- createGoogLeNetModel2D( inputImageSize = c( resampledImageSize, 1 ),
 
 
 model \%>\% compile( loss = 'categorical_crossentropy',
-  optimizer = optimizer_adam( lr = 0.0001 ),
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 
 # Comment out the rest due to travis build constraints

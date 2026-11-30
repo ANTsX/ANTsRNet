@@ -681,7 +681,7 @@ public = list(
   call = function( x, mask = NULL )
   {
     K <- keras::backend()
-    output <- K$l2_normalize( x, self$channelAxis )
+    output <- K$l2_normalize( x, axis = as.integer( self$channelAxis - 1L ) )  # channelAxis is 1-based (R); TF axes are 0-based integers
     output <- output * self$gamma
     return( output )
   },
@@ -949,12 +949,12 @@ public = list(
 #' @param object Object to compose layer with. This is either a
 #' [keras::keras_model_sequential] to add the layer to,
 #' or another Layer which this layer will call.
-#' @param imageSize size of the image, passed to \code{\link{create_layer}}
-#' @param scale box scale, passed to \code{\link{create_layer}}
-#' @param nextScale box scale, passed to \code{\link{create_layer}}
+#' @param imageSize size of the image, passed to \code{\link[keras:create_layer]{create_layer}}
+#' @param scale box scale, passed to \code{\link[keras:create_layer]{create_layer}}
+#' @param nextScale box scale, passed to \code{\link[keras:create_layer]{create_layer}}
 #' @param aspectRatios list of ratios used for the boxes,
-#'  passed to \code{\link{create_layer}}
-#' @param variances list of variances, passed to \code{\link{create_layer}}
+#'  passed to \code{\link[keras:create_layer]{create_layer}}
+#' @param variances list of variances, passed to \code{\link[keras:create_layer]{create_layer}}
 #' @param name The name of the layer
 #' @param trainable logical indicating if it is trainable or not
 #'
@@ -1379,7 +1379,7 @@ public = list(
   {
     K <- keras::backend()
 
-    output <- K$l2_normalize( x, self$channelAxis )
+    output <- K$l2_normalize( x, axis = as.integer( self$channelAxis - 1L ) )  # channelAxis is 1-based (R); TF axes are 0-based integers
     output <- output * self$gamma
     return( output )
   },

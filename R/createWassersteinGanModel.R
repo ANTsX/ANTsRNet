@@ -18,10 +18,12 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class and builds the
 #'       generator and critic.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build critic.}
+#'   \item{\code{$buildGenerator}}{build generator.}
+#'   \item{\code{$buildCritic}}{build critic.}
+#' }
 #'
 #' @author Tustison NJ
 #'
@@ -94,7 +96,7 @@ WassersteinGanModel <- R6::R6Class( "WassersteinGanModel",
         }
 
       # a separate optimizer per compiled model (Keras >= 2.11 optimizers cannot be shared)
-      makeOptimizer <- function() optimizer_rmsprop( lr = 0.00005 )
+      makeOptimizer <- function() optimizer_rmsprop( learning_rate = 0.00005 )
 
       self$critic <- self$buildCritic()
       self$critic$compile( loss = self$wassersteinLoss,

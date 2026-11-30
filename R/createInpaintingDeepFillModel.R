@@ -18,11 +18,10 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
-#'       generator and discriminator.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build discriminator.}
-#'
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class.}
+#'   \item{\code{$buildNetwork}}{build the inpainting network.}
+#' }
 #' @author Tustison NJ
 #'
 #' @examples
@@ -71,7 +70,7 @@ InpaintingDeepFillModel <- R6::R6Class(
       model, numberOfFilters = 4L,
       kernelSize = 3L, stride = 1L,
       dilationRate = 1L, activation = 'elu',
-      trainable = TRUE, name = '' )
+      trainable = TRUE, name = NULL )
     {
       output <- NULL
       if( self$dimensionality == 2 )
@@ -94,7 +93,7 @@ InpaintingDeepFillModel <- R6::R6Class(
 
     discriminativeConvolutionLayer = function( model, numberOfFilters,
                                                kernelSize = 5L, stride = 2L, dilationRate = 1L,
-                                               activation = 'leaky_relu', trainable = TRUE, name = '' )
+                                               activation = 'leaky_relu', trainable = TRUE, name = NULL )
     {
       output <- NULL
       if( self$dimensionality == 2 )
@@ -115,7 +114,7 @@ InpaintingDeepFillModel <- R6::R6Class(
     },
 
     generativeDeconvolutionLayer = function( model, numberOfFilters = 4L,
-                                             trainable = TRUE, name = '' )
+                                             trainable = TRUE, name = NULL )
     {
       K <- keras::backend()
 
@@ -718,10 +717,10 @@ ContextualAttentionLayer2D <- R6::R6Class(
     initialize = function( kernelSize = 3L, stride = 1L,
                            dilationRate = 1L, fusionKernelSize = 3L )
     {
-      self$kernelSize = kernelSize
-      self$stride = stride
-      self$dilationRate = dilationRate
-      self$fusionKernelSize = fusionKernelSize
+      self$kernelSize = as.integer( kernelSize )
+      self$stride = as.integer( stride )
+      self$dilationRate = as.integer( dilationRate )
+      self$fusionKernelSize = as.integer( fusionKernelSize )
       self
     },
 
@@ -771,9 +770,9 @@ ContextualAttentionLayer2D <- R6::R6Class(
 
       backgroundPatches <- tensorflow::tf$image$extract_patches(
         backgroundTensor,
-        sizes = c( 1, backgroundKernelSize, backgroundKernelSize, 1 ),
-        strides = c( 1, stridexRate, stridexRate, 1 ),
-        rates = c( 1, 1, 1, 1 ), padding = 'SAME' )
+        sizes = c( 1L, backgroundKernelSize, backgroundKernelSize, 1L ),
+        strides = c( 1L, stridexRate, stridexRate, 1L ),
+        rates = c( 1L, 1L, 1L, 1L ), padding = 'SAME' )
       backgroundPatches <- tensorflow::tf$reshape(
         backgroundPatches,
         c( tensorflow::tf$shape( backgroundTensor )[1], -1L,
@@ -785,13 +784,13 @@ ContextualAttentionLayer2D <- R6::R6Class(
       # Resample foreground, background, and mask
 
       newForegroundShape <- as.integer(
-        foregroundShape[2:3] / self$dilationRate )
+        unlist( foregroundShape[2:3] ) / self$dilationRate )
       resampledForegroundTensor <- layer_resample_tensor_2d( foregroundTensor,
                                                              shape = newForegroundShape,
                                                              interpolationType = 'nearestNeighbor' )
 
       newBackgroundShape <-
-        as.integer( backgroundShape[2:3] / self$dilationRate )
+        as.integer( unlist( backgroundShape[2:3] ) / self$dilationRate )
       resampledBackgroundTensor <- layer_resample_tensor_2d( backgroundTensor,
                                                              shape = newBackgroundShape,
                                                              interpolationType = 'nearestNeighbor' )
@@ -799,7 +798,7 @@ ContextualAttentionLayer2D <- R6::R6Class(
       newMaskShape <- maskShape
       if( ! is.null( mask ) )
       {
-        newMaskShape <- as.integer( maskShape[2:3] / self$dilationRate )
+        newMaskShape <- as.integer( unlist( maskShape[2:3] ) / self$dilationRate )
         mask <- layer_resample_tensor_2d( mask,
                                           shape = newMaskShape, interpolationType = 'nearestNeighbor' )
       }
@@ -808,9 +807,9 @@ ContextualAttentionLayer2D <- R6::R6Class(
 
       resampledBackgroundPatches <- tensorflow::tf$image$extract_patches(
         resampledBackgroundTensor,
-        sizes = c( 1, self$kernelSize, self$kernelSize, 1 ),
-        strides = c( 1, self$stride, self$stride, 1 ),
-        rates = c( 1, 1, 1, 1 ), padding = 'SAME' )
+        sizes = c( 1L, self$kernelSize, self$kernelSize, 1L ),
+        strides = c( 1L, self$stride, self$stride, 1L ),
+        rates = c( 1L, 1L, 1L, 1L ), padding = 'SAME' )
       resampledBackgroundPatches <- tensorflow::tf$reshape(
         resampledBackgroundPatches,
         c( tensorflow::tf$shape( resampledBackgroundTensor )[1], -1L,
@@ -829,9 +828,9 @@ ContextualAttentionLayer2D <- R6::R6Class(
 
       maskPatches <- tensorflow::tf$image$extract_patches(
         mask,
-        sizes = c( 1, self$kernelSize, self$kernelSize, 1 ),
-        strides = c( 1, self$stride, self$stride, 1 ),
-        rates = c( 1, 1, 1, 1 ), padding = 'SAME' )
+        sizes = c( 1L, self$kernelSize, self$kernelSize, 1L ),
+        strides = c( 1L, self$stride, self$stride, 1L ),
+        rates = c( 1L, 1L, 1L, 1L ), padding = 'SAME' )
       maskPatches <- tensorflow::tf$reshape( maskPatches,
                                              c( 1L, -1L, self$kernelSize, self$kernelSize, 1L ) )
       maskPatches <- tensorflow::tf$transpose( maskPatches, c( 0L, 2L, 3L, 4L, 1L ) )
@@ -866,7 +865,7 @@ ContextualAttentionLayer2D <- R6::R6Class(
           tensorflow::tf$square( rg ), axis = c( 0L, 1L, 2L ) ) ), 1e-4 )
         fg <- resampledForegroundGroups[[i]]
 
-        output <- tensorflow::tf$nn$conv2d( fg, rgNorm, strides = c( 1, 1, 1, 1 ),
+        output <- tensorflow::tf$nn$conv2d( fg, rgNorm, strides = c( 1L, 1L, 1L, 1L ),
                                             padding = 'SAME' )
 
         # fusion to encourage large patches
@@ -880,7 +879,7 @@ ContextualAttentionLayer2D <- R6::R6Class(
                                            as.integer( newForegroundShape[1] * newForegroundShape[2] ),
                                            as.integer( newBackgroundShape[1] * newBackgroundShape[2] ), 1L ) )
           output <- tf$nn$conv2d( output, fusionKernel,
-                                  strides = c( 1, 1, 1, 1 ), padding = 'SAME' )
+                                  strides = c( 1L, 1L, 1L, 1L ), padding = 'SAME' )
           output <- tf$reshape( output, c( 1L, newForegroundShape[1],
                                            newForegroundShape[2], newBackgroundShape[1],
                                            newBackgroundShape[2] ) )
@@ -890,7 +889,7 @@ ContextualAttentionLayer2D <- R6::R6Class(
                                 c( 1L, newForegroundShape[1] * newForegroundShape[2],
                                    newBackgroundShape[1] * newBackgroundShape[2], 1L ) )
           output <- tf$nn$conv2d( output, fusionKernel,
-                                  strides = c( 1, 1, 1, 1 ), padding = 'SAME' )
+                                  strides = c( 1L, 1L, 1L, 1L ), padding = 'SAME' )
           output <- tf$reshape( output, c( 1L, newForegroundShape[2],
                                            newForegroundShape[1], newBackgroundShape[2],
                                            newBackgroundShape[1] ) )
@@ -913,7 +912,7 @@ ContextualAttentionLayer2D <- R6::R6Class(
         output <- tensorflow::tf$nn$conv2d_transpose(
           output, bg,
           tensorflow::tf$concat( list( list( 1L ), foregroundShape[2:4] ), axis = 0L ),
-          strides = c( 1, self$dilationRate, self$dilationRate, 1 ) ) / 4.0
+          strides = c( 1L, self$dilationRate, self$dilationRate, 1L ) ) / 4.0
         outputGroups[[i]] <- output
       }
 
@@ -1048,10 +1047,10 @@ ContextualAttentionLayer3D <- R6::R6Class(
     initialize = function( kernelSize = 3L, stride = 1L,
                            dilationRate = 1L, fusionKernelSize = 3L )
     {
-      self$kernelSize = kernelSize
-      self$stride = stride
-      self$dilationRate = dilationRate
-      self$fusionKernelSize = fusionKernelSize
+      self$kernelSize = as.integer( kernelSize )
+      self$stride = as.integer( stride )
+      self$dilationRate = as.integer( dilationRate )
+      self$fusionKernelSize = as.integer( fusionKernelSize )
       self
     },
 
@@ -1101,10 +1100,10 @@ ContextualAttentionLayer3D <- R6::R6Class(
 
       backgroundPatches <- tensorflow::tf$extract_volume_patches(
         backgroundTensor,
-        ksizes = c( 1, backgroundKernelSize, backgroundKernelSize,
-                    backgroundKernelSize, 1 ),
-        strides = c( 1, stridexRate, stridexRate, stridexRate, 1 ),
-        rates = c( 1, 1, 1, 1, 1 ), padding = 'SAME' )
+        ksizes = c( 1L, backgroundKernelSize, backgroundKernelSize,
+                    backgroundKernelSize, 1L ),
+        strides = c( 1L, stridexRate, stridexRate, stridexRate, 1L ),
+        rates = c( 1L, 1L, 1L, 1L, 1L ), padding = 'SAME' )
       backgroundPatches <- tensorflow::tf$reshape(
         backgroundPatches,
         c( tensorflow::tf$shape( backgroundTensor )[1], -1L,
@@ -1116,14 +1115,14 @@ ContextualAttentionLayer3D <- R6::R6Class(
       # Resample foreground, background, and mask
 
       newForegroundShape <-
-        as.integer( foregroundShape[2:4] / self$dilationRate )
+        as.integer( unlist( foregroundShape[2:4] ) / self$dilationRate )
       resampledForegroundTensor <- layer_resample_tensor_3d(
         foregroundTensor,
         shape = newForegroundShape,
         interpolationType = 'nearestNeighbor' )
 
       newBackgroundShape <-
-        as.integer( backgroundShape[2:4] / self$dilationRate )
+        as.integer( unlist( backgroundShape[2:4] ) / self$dilationRate )
       resampledBackgroundTensor <- layer_resample_tensor_3d(
         backgroundTensor,
         shape = newBackgroundShape,
@@ -1132,7 +1131,7 @@ ContextualAttentionLayer3D <- R6::R6Class(
       newMaskShape <- maskShape
       if( ! is.null( mask ) )
       {
-        newMaskShape <- as.integer( maskShape[2:4] / self$dilationRate )
+        newMaskShape <- as.integer( unlist( maskShape[2:4] ) / self$dilationRate )
         mask <- layer_resample_tensor_3d( mask,
                                           shape = newMaskShape,
                                           interpolationType = 'nearestNeighbor' )
@@ -1142,9 +1141,9 @@ ContextualAttentionLayer3D <- R6::R6Class(
 
       resampledBackgroundPatches <- tensorflow::tf$extract_volume_patches(
         resampledBackgroundTensor, ksizes =
-          c( 1, self$kernelSize, self$kernelSize, self$kernelSize, 1 ),
-        strides = c( 1, self$stride, self$stride, self$stride, 1 ),
-        rates = c( 1, 1, 1, 1, 1 ), padding = 'SAME' )
+          c( 1L, self$kernelSize, self$kernelSize, self$kernelSize, 1L ),
+        strides = c( 1L, self$stride, self$stride, self$stride, 1L ),
+        rates = c( 1L, 1L, 1L, 1L, 1L ), padding = 'SAME' )
       resampledBackgroundPatches <- tensorflow::tf$reshape(
         resampledBackgroundPatches,
         c( tensorflow::tf$shape( resampledBackgroundTensor )[1], -1L,
@@ -1163,9 +1162,9 @@ ContextualAttentionLayer3D <- R6::R6Class(
 
       maskPatches <- tensorflow::tf$extract_volume_patches(
         mask,
-        ksizes = c( 1, self$kernelSize, self$kernelSize, self$kernelSize, 1 ),
-        strides = c( 1, self$stride, self$stride, self$stride, 1 ),
-        rates = c( 1, 1, 1, 1, 1 ), padding = 'SAME' )
+        ksizes = c( 1L, self$kernelSize, self$kernelSize, self$kernelSize, 1L ),
+        strides = c( 1L, self$stride, self$stride, self$stride, 1L ),
+        rates = c( 1L, 1L, 1L, 1L, 1L ), padding = 'SAME' )
       maskPatches <- tensorflow::tf$reshape( maskPatches,
                                              c( 1L, -1L, self$kernelSize, self$kernelSize,
                                                 self$kernelSize, 1L ) )
@@ -1201,7 +1200,7 @@ ContextualAttentionLayer3D <- R6::R6Class(
           tensorflow::tf$square( rg ), axis = c( 0L, 1L, 2L, 3L ) ) ), 1e-4 )
         fg <- resampledForegroundGroups[[i]]
 
-        output <- tensorflow::tf$nn$conv2d( fg, rgNorm, strides = c( 1, 1, 1, 1 ),
+        output <- tensorflow::tf$nn$conv2d( fg, rgNorm, strides = c( 1L, 1L, 1L, 1L ),
                                             padding = 'SAME' )
 
         # fusion to encourage large patches
@@ -1218,7 +1217,7 @@ ContextualAttentionLayer3D <- R6::R6Class(
                                                          newBackgroundShape[3] ),
                                            1L ) )
           output <- tf$nn$conv2d( output, fusionKernel,
-                                  strides = c( 1, 1, 1, 1 ), padding = 'SAME' )
+                                  strides = c( 1L, 1L, 1L, 1L ), padding = 'SAME' )
           output <- tf$reshape( output, c( 1L, newForegroundShape[1],
                                            newForegroundShape[2], newForegroundShape[3],
                                            newBackgroundShape[1], newBackgroundShape[2],
@@ -1230,7 +1229,7 @@ ContextualAttentionLayer3D <- R6::R6Class(
                                            newBackgroundShape[1] * newBackgroundShape[2] *
                                              newBackgroundShape[3], 1L ) )
           output <- tf$nn$conv2d( output, fusionKernel,
-                                  strides = c( 1, 1, 1, 1 ), padding = 'SAME' )
+                                  strides = c( 1L, 1L, 1L, 1L ), padding = 'SAME' )
           output <- tf$reshape( output, c( 1L, newForegroundShape[3],
                                            newForegroundShape[1], newForegroundShape[2],
                                            newBackgroundShape[3], newBackgroundShape[1],
@@ -1242,7 +1241,7 @@ ContextualAttentionLayer3D <- R6::R6Class(
                                            newBackgroundShape[1] * newBackgroundShape[2] *
                                              newBackgroundShape[3], 1L ) )
           output <- tf$nn$conv2d( output, fusionKernel,
-                                  strides = c( 1, 1, 1, 1 ), padding = 'SAME' )
+                                  strides = c( 1L, 1L, 1L, 1L ), padding = 'SAME' )
           output <- tf$reshape( output, c( 1L, newForegroundShape[2],
                                            newForegroundShape[3], newForegroundShape[1],
                                            newBackgroundShape[2], newBackgroundShape[3],
@@ -1268,8 +1267,8 @@ ContextualAttentionLayer3D <- R6::R6Class(
           output, bg,
           tensorflow::tf$concat( list( list( 1L ), foregroundShape[2:5] ),
                                  axis = 0L ),
-          strides = c( 1, self$dilationRate, self$dilationRate,
-                       self$dilationRate, 1 ) ) / 4.0
+          strides = c( 1L, self$dilationRate, self$dilationRate,
+                       self$dilationRate, 1L ) ) / 4.0
         outputGroups[[i]] <- output
       }
 

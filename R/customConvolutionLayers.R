@@ -56,8 +56,6 @@ convOutputLength = function( inputLength, filterSize, stride, dilation = 1,
 #'
 #' @docType class
 #'
-#' @section Arguments:
-#'
 #' @section Details:
 #'   \code{$initialize} instantiates a new class.
 #'
@@ -311,8 +309,6 @@ layer_partial_conv_2d <- function( object, filters, kernelSize,
 #'   \url{https://github.com/MathiasGruber/PConv-Keras}
 #'
 #' @docType class
-#'
-#' @section Arguments:
 #'
 #' @section Details:
 #'   \code{$initialize} instantiates a new class.

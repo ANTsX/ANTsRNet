@@ -24,10 +24,10 @@ https://github.com/JiahuiYu/generative_inpainting
 
 \section{Details}{
 
-\code{$initialize} {instantiates a new class and builds the
-generator and discriminator.}
-\code{$buildGenerator}{build generator.}
-\code{$buildGenerator}{build discriminator.}
+\describe{
+\item{\code{$initialize}}{instantiates a new class.}
+\item{\code{$buildNetwork}}{build the inpainting network.}
+}
 }
 
 \examples{

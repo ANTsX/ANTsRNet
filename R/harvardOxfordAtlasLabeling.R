@@ -6,7 +6,7 @@
 #' https://github.com/HOA-2/SubcorticalParcellations'
 #'
 #' The labeling is as follows:
-#' \itemize{
+#' \describe{
 #' \item{Label 1:}{Lateral Ventricle Left}
 #' \item{Label 2:}{Lateral Ventricle Right}
 #' \item{Label 3:}{CSF}

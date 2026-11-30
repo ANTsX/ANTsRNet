@@ -12,7 +12,7 @@ uvaSegTrain(patches, k, convControl, standardize = TRUE, patches2)
 \item{k}{number of embedding layers}
 
 \item{convControl}{optional named list with control parameters ( see code )
-\itemize{
+\describe{
 \item{hiddenAct}{ activation function for hidden layers eg relu}
 \item{img_chns}{ eg 1 number of channels}
 \item{filters}{ eg 32L}
