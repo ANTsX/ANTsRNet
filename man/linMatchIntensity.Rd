@@ -24,7 +24,7 @@ the \code{fromImg} matched to the \code{toImg}
 regression between two image intensity spaces
 }
 \examples{
-library(ANTsRCore)
+library(ANTsR)
 sourceImage <- antsImageRead( getANTsRData( "r16" ) )
 referenceImage <- antsImageRead( getANTsRData( "r64" ) )
 matchedImage <- linMatchIntensity( sourceImage, referenceImage )
