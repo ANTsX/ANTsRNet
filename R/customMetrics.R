@@ -653,8 +653,6 @@ LossSSD <- R6::R6Class( "LossSSD",
 
     numberOfClassificationLabels = NULL,
 
-    tf = tensorflow::tf,
-
     initialize = function( dimension = 2L, backgroundRatio = 3L,
       minNumberOfBackgroundBoxes = 0L, alpha = 1.0,
       numberOfClassificationLabels = NULL )
@@ -773,6 +771,15 @@ LossSSD <- R6::R6Class( "LossSSD",
 
       return( totalLoss )
       }
+    ),
+
+  # Resolve the TensorFlow module when used rather than storing it as a field
+  # default: R6 evaluates field defaults when the class is created (i.e., at
+  # package build time), which serialized a reticulate module proxy into the
+  # lazy-load database and hard-coded the installation path (requiring
+  # `StagedInstall: no`).
+  active = list(
+    tf = function() tensorflow::tf
     )
   )
 

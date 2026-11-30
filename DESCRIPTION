@@ -32,7 +32,6 @@ Imports:
 Suggests:
     jpeg,
     testthat (>= 2.1.0)
-StagedInstall: no
 Additional_repositories: https://antsx.r-universe.dev
 Remotes:
     ANTsX/ANTsRCore,
