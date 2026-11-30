@@ -1,11 +1,3 @@
-library(httr)
-
-download_with_user_agent <- function(url, destfile) {
-  res <- GET(url, write_disk(destfile, overwrite = TRUE), user_agent("Mozilla/5.0"))
-  stop_for_status(res)
-  return(destfile)
-}
-
 test_that("SYSU Media WMH segmentation runs", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
@@ -13,8 +5,8 @@ test_that("SYSU Media WMH segmentation runs", {
 
   t1_file <- tempfile(fileext = ".nii.gz")
   flair_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/40251796", t1_file)
-  download_with_user_agent("https://figshare.com/ndownloader/files/40251793", flair_file)
+  download_test_file("https://ndownloader.figshare.com/files/40251796", t1_file)
+  download_test_file("https://ndownloader.figshare.com/files/40251793", flair_file)
 
   t1 <- antsImageRead(t1_file)
   flair <- antsImageRead(flair_file)
@@ -30,8 +22,8 @@ test_that("Hypermapp3r WMH segmentation runs", {
 
   t1_file <- tempfile(fileext = ".nii.gz")
   flair_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/40251796", t1_file)
-  download_with_user_agent("https://figshare.com/ndownloader/files/40251793", flair_file)
+  download_test_file("https://ndownloader.figshare.com/files/40251796", t1_file)
+  download_test_file("https://ndownloader.figshare.com/files/40251793", flair_file)
 
   t1 <- antsImageRead(t1_file)
   flair <- antsImageRead(flair_file)
@@ -47,8 +39,8 @@ test_that("SHIVA WMH segmentation runs with all models", {
 
   t1_file <- tempfile(fileext = ".nii.gz")
   flair_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/40251796", t1_file)
-  download_with_user_agent("https://figshare.com/ndownloader/files/40251793", flair_file)
+  download_test_file("https://ndownloader.figshare.com/files/40251796", t1_file)
+  download_test_file("https://ndownloader.figshare.com/files/40251793", flair_file)
 
   t1 <- antsImageRead(t1_file)
   flair <- antsImageRead(flair_file)
@@ -64,8 +56,8 @@ test_that("SHIVA PVS segmentation runs with all models", {
 
   t1_file <- tempfile(fileext = ".nii.gz")
   flair_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/48675367", t1_file)
-  download_with_user_agent("https://figshare.com/ndownloader/files/48675352", flair_file)
+  download_test_file("https://ndownloader.figshare.com/files/48675367", t1_file)
+  download_test_file("https://ndownloader.figshare.com/files/48675352", flair_file)
 
   t1 <- antsImageRead(t1_file)
   flair <- antsImageRead(flair_file)

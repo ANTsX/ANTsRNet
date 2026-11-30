@@ -449,7 +449,7 @@ binary_surface_loss <- function( y_true, y_pred, dimensionality = 3L )
       {
       distance <- np$zeros_like( segmentation )
 
-      positiveMask <- segmentation$astype( np$bool )
+      positiveMask <- segmentation$astype( np$bool_ )
       if( reticulate::py_to_r( positiveMask$any() ) )
         {
         negativeMask <- np$logical_not( positiveMask )
