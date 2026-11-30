@@ -364,15 +364,7 @@ getPretrainedNetwork <- function(
     targetFileName <- paste0( fileId, ".h5" )
     }
 
-  cacheDir <- getANTsXNetCacheDirectory()
-
-  targetFileNamePath <- fs::path_join( path.expand( c( cacheDir, targetFileName ) ) )
-
-  if( ! fs::file_exists( targetFileNamePath ) )
-    {
-    targetFileNamePath <- tensorflow::tf$keras$utils$get_file(
-      targetFileName, url, cache_subdir=cacheDir )
-    }
+  targetFileNamePath <- downloadToANTsXNetCache( url, targetFileName )
 
   return( targetFileNamePath )
 }

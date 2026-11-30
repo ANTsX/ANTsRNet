@@ -19,7 +19,7 @@
 #' T1, these steps can be performed by the internal preprocessing, i.e. set
 #' \code{doPreprocessing = TRUE}
 #'
-#' @param image input 3-D T1-weighted brain image.
+#' @param t1 input 3-D T1-weighted brain image.
 #' @param doPreprocessing perform preprocessing.  See description above.
 #' @param verbose print progress.
 #' @return labeled hippocampal mask (ANTsR image)

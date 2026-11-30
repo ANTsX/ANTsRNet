@@ -25,10 +25,15 @@ https://github.com/eriklindernoren/Keras-GAN/blob/master/wgan_gp/wgan_gp.py
 
 \section{Details}{
 
-\code{$initialize} {instantiates a new class and builds the
+\describe{
+\item{\code{$initialize}}{instantiates a new class and builds the
 generator and critic.}
-\code{$buildGenerator}{build generator.}
-\code{$buildGenerator}{build critic.}
+\item{\code{$buildGenerator}}{build generator.}
+\item{\code{$buildCritic}}{build critic.}
+\item{\code{$trainCriticOnBatch}}{one critic update (Wasserstein loss
+plus gradient penalty) using \code{tf$GradientTape}.}
+\item{\code{$train}}{train the critic and generator.}
+}
 }
 
 \examples{
@@ -60,8 +65,6 @@ ganModel <- ImprovedWassersteinGanModel$new(
 \dontrun{
 ganModel$train( x, numberOfEpochs = 2 )
 }
-tryCatch({tensorflow::tf$compat$v1$enable_eager_execution()},
-silent = TRUE, error = function(e) {})
 }
 \author{
 Tustison NJ

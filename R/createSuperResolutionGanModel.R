@@ -18,11 +18,13 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class and builds the
 #'       generator and discriminator.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build discriminator.}
+#'   \item{\code{$buildGenerator}}{build generator.}
+#'   \item{\code{$buildDiscriminator}}{build discriminator.}
 #'
+#' }
 #' @author Tustison NJ
 #'
 #' @examples
@@ -74,7 +76,7 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
       numberOfResidualBlocks = 16, numberOfFiltersAtBaseLayer = c( 64, 64 ) )
       {
       self$lowResolutionImageSize <- lowResolutionImageSize
-      self$numberOfChannels <- tail( self$lowResolutionImageSize, 1 )
+      self$numberOfChannels <- utils::tail( self$lowResolutionImageSize, 1 )
       self$numberOfResidualBlocks <- numberOfResidualBlocks
       self$numberOfFiltersAtBaseLayer <- numberOfFiltersAtBaseLayer
       self$useImageNetWeights <- useImageNetWeights
@@ -100,7 +102,8 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
         stop( "Incorrect size for lowResolutionImageSize.\n" )
         }
 
-      optimizer <- optimizer_adam( lr = 0.0002, beta_1 = 0.5 )
+      # a separate optimizer per compiled model (Keras >= 2.11 optimizers cannot be shared)
+      makeOptimizer <- function() optimizer_adam( learning_rate = 0.0002, beta_1 = 0.5 )
 
       # Images
 
@@ -121,22 +124,18 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
 
       self$discriminator <- self$buildDiscriminator()
       self$discriminator$compile( loss = 'mse',
-        optimizer = optimizer, metrics = list( 'acc' ) )
+        optimizer = makeOptimizer(), metrics = list( 'acc' ) )
 
       # Vgg
 
       self$vggModel <- self$buildTruncatedVggModel()
       self$vggModel$trainable <- FALSE
-      self$vggModel$compile( loss = 'mse', optimizer = optimizer,
+      self$vggModel$compile( loss = 'mse', optimizer = makeOptimizer(),
         metrics = list( 'accuracy') )
 
-      if( self$dimensionality == 2 )
-        {
-        self$discriminatorPatchSize <- c( 16, 16, 1 )
-        } else {
-        self$discriminatorPatchSize <- c( 16, 16, 16, 1 )
-        }
-      # unlist( self$vggModel$output_shape )[1:self$dimensionality], 1 )
+      # Patch size of the discriminator output (high resolution size / 2^4);
+      # previously hard-coded to 16, which only matched 256-voxel inputs.
+      self$discriminatorPatchSize <- unlist( self$discriminator$output_shape )
 
       # Discriminator
 
@@ -152,12 +151,12 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
         self$combinedModel = keras_model( inputs = list( lowResolutionImage, highResolutionImage ),
                                           outputs = list( validity, fakeFeatures ) )
         self$combinedModel$compile( loss = list( 'binary_crossentropy', 'mse' ),
-          loss_weights = list( 1e-3, 1 ), optimizer = optimizer )
+          loss_weights = list( 1e-3, 1 ), optimizer = makeOptimizer() )
         } else {
         self$combinedModel = keras_model( inputs = list( lowResolutionImage, highResolutionImage ),
                                           outputs = validity )
         self$combinedModel$compile( loss = list( 'binary_crossentropy' ),
-          optimizer = optimizer )
+          optimizer = makeOptimizer() )
         }
       },
 
@@ -179,10 +178,13 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
         vggTmp <- createVggModel3D( self$highResolutionImageSize, style = '19' )
         }
 
-      vggTmp$outputs = list( vggTmp$layers[[10]]$output )
+      # Truncate by building a new functional model; reassigning `$outputs` on an
+      # existing model is not supported by TF-Keras >= 2.11.
+      vggTruncated <- keras_model( inputs = vggTmp$inputs,
+        outputs = vggTmp$layers[[10]]$output )
 
       highResolutionImage <- layer_input( self$highResolutionImageSize )
-      highResolutionImageFeatures <- vggTmp( highResolutionImage )
+      highResolutionImageFeatures <- vggTruncated( highResolutionImage )
 
       vggModel <- keras_model( inputs = highResolutionImage,
         outputs = highResolutionImageFeatures )

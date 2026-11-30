@@ -224,7 +224,7 @@ createHippMapp3rUnetModel3D <- function( inputImageSize,
 
   # Decoding path
 
-  outputs <- unlist( tail( encodingConvolutionLayers, 1 ) )[[1]]
+  outputs <- unlist( utils::tail( encodingConvolutionLayers, 1 ) )[[1]]
 
   # 256
   numberOfFilters <- numberOfFiltersAtBaseLayer * 2 ^ ( numberOfLayers - 2 )
@@ -541,7 +541,7 @@ createHyperMapp3rUnetModel3D <- function( inputImageSize,
 
   # Decoding path
 
-  outputs <- unlist( tail( encodingConvolutionLayers, 1 ) )[[1]]
+  outputs <- unlist( utils::tail( encodingConvolutionLayers, 1 ) )[[1]]
 
   # 64
   numberOfFilters <- numberOfFiltersAtBaseLayer * 2 ^ ( numberOfLayers - 2 )
@@ -620,6 +620,8 @@ createHyperMapp3rUnetModel3D <- function( inputImageSize,
 #' @export
 createSysuMediaUnetModel2D <- function( inputImageSize, anatomy = c( "wmh", "claustrum" ) )
 {
+  anatomy <- match.arg( anatomy )
+
   getCropShape <- function( targetLayer, referenceLayer )
     {
     K <- tensorflow::tf$keras$backend

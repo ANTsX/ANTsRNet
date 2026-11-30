@@ -4,7 +4,7 @@
 #'
 #' @param image input 3-D brain image (or list of images for multi-modal scenarios).
 #' @param modality image type.  Options include:
-#' \itemize{
+#' \describe{
 #'   \item{"t2": }{T2-weighted MRI}
 #'   \item{"ex5coronal": }{E13.5 and E15.5 mouse embroyonic histology data.}
 #'   \item{"ex5sagittal": }{E13.5 and E15.5 mouse embroyonic histology data.}
@@ -97,41 +97,40 @@ mouseBrainExtraction <- function( image,
 #' function specific to the mouse brain.  Setting this to true, the output
 #' images are returned isotropically resampled.
 #' @param whichParcellation Brain parcellation type:
-#' \itemize{
-#'   \item{"nick":
+#' \describe{
+#'   \item{"nick"}{
 #'     \itemize{
-#'       \item{Label 0:}{background}
-#'       \item{Label 1:}{cerebral cortex}
-#'       \item{Label 2:}{cerebral nuclei}
-#'       \item{Label 3:}{brain stem}
-#'       \item{Label 4:}{cerebellum}
-#'       \item{Label 5:}{main olfactory bulb}
-#'       \item{Label 6:}{hippocampal formation}
-#'     }}
+#'       \item Label 0: background
+#'       \item Label 1: cerebral cortex
+#'       \item Label 2: cerebral nuclei
+#'       \item Label 3: brain stem
+#'       \item Label 4: cerebellum
+#'       \item Label 5: main olfactory bulb
+#'       \item Label 6: hippocampal formation
+#'     }
 #'   }
-#' \itemize{
-#'   \item{"tct":
+#'   \item{"tct"}{
 #'     \itemize{
-#'       \item{Label 0:}{}
-#'       \item{Label 1:}{background}
-#'       \item{Label 2:}{Infralimbic area}
-#'       \item{Label 3:}{Prelimbic area}
-#'       \item{Label 4:}{Medial group of the dorsal thalamus}
-#'       \item{Label 5:}{Reticular nucleus of the thalamus}
-#'       \item{Label 6:}{Hippocampal formation}
-#'       \item{Label 7:}{Cerebellum}
-#'     }}
+#'       \item Label 0: (unspecified)
+#'       \item Label 1: background
+#'       \item Label 2: Infralimbic area
+#'       \item Label 3: Prelimbic area
+#'       \item Label 4: Medial group of the dorsal thalamus
+#'       \item Label 5: Reticular nucleus of the thalamus
+#'       \item Label 6: Hippocampal formation
+#'       \item Label 7: Cerebellum
+#'     }
 #'   }
-#' \itemize{
-#'   \item{"jay":
+#'   \item{"jay"}{
 #'     \itemize{
-#'       \item{Label 0:}{background}
-#'       \item{Label 1:}{}
-#'       \item{Label 2:}{}
-#'       \item{Label 3:}{}
-#'       \item{Label 4:}{}
-#'     }}
+#'       \item Label 0: background
+#'       \item Label 1: (unspecified)
+#'       \item Label 2: (unspecified)
+#'       \item Label 3: (unspecified)
+#'       \item Label 4: (unspecified)
+#'     }
 #'   }
+#' }
 #' @param verbose print progress.
 #' @return brain probability mask
 #' @author Tustison NJ
@@ -326,7 +325,7 @@ mouseCorticalThickness <- function( t2, mask = NULL,
   otherMatter <- parcellation$probabilityImages[[3]] + parcellation$probabilityImages[[4]]
 
   kk <- kellyKapowski( s = kkSegmentation, g = corticalMatter, w = otherMatter,
-                      its = 45, r = 0.0025, m = 1.5, x = 0, t = 10, verbose = verbose )
+                      its = 45, r = 0.0025, m = 1.5, x = 0, timeSigma = 10, verbose = verbose )
 
   if( ! returnIsotropicOutput )
     {

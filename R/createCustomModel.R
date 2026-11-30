@@ -11,6 +11,8 @@
 #' @param numberOfFiltersPerLayer number of filters for the convolutional layers
 #' @param numberOfBins number of bins for final softmax output.
 #' @param dropoutRate dropout rate before final convolution layer. 
+#' @param doExperimentalVariant if \code{TRUE}, replace the final softmax with a
+#' single linear dense unit (regression).
 #'
 #' @return a SCFN keras model
 #' @author Tustison NJ
@@ -82,6 +84,7 @@ createSimpleFullyConvolutionalNeuralNetworkModel3D <- function(
 #'
 #'         \url{https://github.com/Jireh-Jam/R-MNet-Inpainting-keras}
 #'
+#' @param numberOfChannels number of channels of the input image. Default = 3.
 #' @return a keras model
 #' @author Tustison NJ
 #' @examples

@@ -6,6 +6,9 @@
 \usage{
 createRmnetGenerator(numberOfChannels = 3)
 }
+\arguments{
+\item{numberOfChannels}{number of channels of the input image. Default = 3.}
+}
 \value{
 a keras model
 }

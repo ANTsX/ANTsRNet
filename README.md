@@ -35,9 +35,16 @@ You will need R (>=3.2) and C/C++ development tools including [CMake](https://cm
 First, install keras in R
 
 ```R
-> install.packages(keras)
-> keras::install_keras()
+> install.packages("keras")
 ```
+
+No separate Python setup is needed: when ANTsRNet is loaded it declares its
+Python requirements (TensorFlow, legacy Keras via `tf-keras`, `numpy<2`,
+`h5py`, `scipy`, `tensorflow-probability[tf]`) with `reticulate::py_require()`,
+and reticulate provisions a matching environment on first use.  To use your
+own Python environment instead, set `RETICULATE_PYTHON` (and optionally
+`Sys.setenv(ANTSXNET_PY_REQUIRE = "false")`) before loading the package, and
+make sure it has those packages installed with `TF_USE_LEGACY_KERAS=1`.
 
 Then from the command line:
 

@@ -248,6 +248,8 @@ sysuMediaWmhSegmentation <- function( flair, t1 = NULL,
 #' @param flair input 3-D flair MR image.  Assumed to be aligned with the t1.
 #' @param doPreprocessing perform preprocessing.  See description above.
 #' @param verbose print progress.
+#' @param numberOfMonteCarloIterations number of Monte Carlo (dropout)
+#' samples to average for the prediction. Default = 30.
 #' @return white matter hyperintensity probability mask
 #' @author Tustison NJ
 #' @examples
@@ -553,14 +555,14 @@ wmhSegmentation <- function( flair, t1, whiteMatterMask = NULL,
     {
     message( "Total number of patches: ", totalNumberOfPatches )
     message( "Prediction batch size: ", predictionBatchSize )
-    message( "Number of batches: ", numberOfFullBatches )
+    message( "Number of batches: ", numberOfBatches )
     }
 
   prediction <- array( data = 0, dim = c( totalNumberOfPatches, patchSize, 1 ) )
   for( b in seq.int( numberOfBatches ) )
     {
     batchX <- NULL
-    if( b < numberOfFullBatches || residualNumberOfPatches == 0 )
+    if( b < numberOfBatches || residualNumberOfPatches == 0 )
       {
       batchX <- array( data = 0, dim = c( predictionBatchSize, patchSize, channelSize ) )
       } else {

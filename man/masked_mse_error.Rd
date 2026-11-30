@@ -10,6 +10,9 @@ masked_mse_error(y_true, y_pred, maskExcludeValue = 1)
 \item{y_true}{True labels (Tensor)}
 
 \item{y_pred}{Predictions (Tensor of the same shape as \code{y_true})}
+
+\item{maskExcludeValue}{voxels where \code{y_true} equals this value are
+excluded from the mean squared error. Default = 1.}
 }
 \value{
 masked mse value

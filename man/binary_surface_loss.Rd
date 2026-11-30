@@ -10,6 +10,8 @@ binary_surface_loss(y_true, y_pred, dimensionality = 3L)
 \item{y_true}{True labels (Tensor)}
 
 \item{y_pred}{Predictions (Tensor of the same shape as \code{y_true})}
+
+\item{dimensionality}{image dimension (2 or 3) of the distance maps. Default = 3.}
 }
 \value{
 function value
@@ -34,7 +36,7 @@ library( keras )
 model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 
 model \%>\% compile( loss = binary_surface_loss,
- optimizer = optimizer_adam( lr = 0.0001 ),
+ optimizer = optimizer_adam( learning_rate = 0.0001 ),
    metrics = "accuracy" )
 
 ########################################

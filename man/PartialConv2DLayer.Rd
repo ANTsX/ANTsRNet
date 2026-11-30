@@ -17,10 +17,6 @@ with the implementation ported from the following python implementation
 
 \url{https://github.com/MathiasGruber/PConv-Keras}
 }
-\section{Arguments}{
-
-}
-
 \section{Details}{
 
 \code{$initialize} instantiates a new class.

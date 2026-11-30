@@ -58,6 +58,9 @@ LogSoftmaxLayer <- R6::R6Class( "LogSoftmaxLayer",
 #'
 #' @param axis Integer specifying which axis.
 #' @param trainable Whether the layer weights will be updated during training.
+#' @param object Object to compose layer with. This is either a
+#' [keras::keras_model_sequential] to add the layer to,
+#' or another Layer which this layer will call.
 #' @return a keras layer tensor
 #' @author Tustison NJ
 #' @import keras

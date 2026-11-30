@@ -7,6 +7,10 @@
 layer_activation_log_softmax(object, axis = -1, trainable = TRUE)
 }
 \arguments{
+\item{object}{Object to compose layer with. This is either a
+\link[keras:keras_model_sequential]{keras::keras_model_sequential} to add the layer to,
+or another Layer which this layer will call.}
+
 \item{axis}{Integer specifying which axis.}
 
 \item{trainable}{Whether the layer weights will be updated during training.}

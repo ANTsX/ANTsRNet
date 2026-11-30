@@ -1,7 +1,41 @@
 
-# Set default options when package is loaded
-.onLoad <- function( libname, pkgname ) 
+# Python packages required by ANTsRNet in addition to the legacy Keras stack
+# declared by `keras::py_require_legacy_keras()` (tf-keras, tensorflow,
+# numpy < 2).
+antsxnetPythonPackages <- function()
 {
+  # TensorFlow stopped publishing macOS x86_64 wheels after 2.16, while
+  # tensorflow-probability >= 0.25 requires TensorFlow >= 2.18 (checked at
+  # import time, not in its package metadata), so cap it on that platform.
+  tfp <- "tensorflow-probability[tf]"
+  if( Sys.info()[["sysname"]] == "Darwin" && Sys.info()[["machine"]] == "x86_64" )
+    {
+    tfp <- "tensorflow-probability[tf]<0.25"
+    }
+  c( "h5py", "scipy", tfp )
+}
+
+# Set default options when package is loaded
+.onLoad <- function( libname, pkgname )
+{
+  # ANTsRNet is written against the Keras 2 API (R6 custom layers, legacy
+  # HDF5 pretrained weights), so with TensorFlow >= 2.16 the legacy
+  # 'tf-keras' implementation must be used rather than Keras 3.  Declare the
+  # Python requirements with reticulate's `py_require()` so that, by default,
+  # reticulate provisions a matching ephemeral environment.  Users managing
+  # their own Python environment (e.g. via RETICULATE_PYTHON) can opt out with
+  # `Sys.setenv(ANTSXNET_PY_REQUIRE = "false")` before loading the package.
+  pyRequire <- tolower( Sys.getenv( "ANTSXNET_PY_REQUIRE", "true" ) )
+  if( ! pyRequire %in% c( "0", "false", "no" ) )
+    {
+    try( {
+      keras::py_require_legacy_keras( extra_packages = FALSE )
+      reticulate::py_require( antsxnetPythonPackages() )
+      }, silent = TRUE )
+    } else if( Sys.getenv( "TF_USE_LEGACY_KERAS" ) == "" ) {
+    Sys.setenv( TF_USE_LEGACY_KERAS = "1" )
+    }
+
   op <- options()
   op.antsxnet <- list(
     antsxnet.deterministic = FALSE,
@@ -24,11 +58,9 @@ setANTsXNetDeterministic <- function( on = TRUE, seedValue = 123 )
 {
   options( antsxnet.deterministic = on )
   if( on ) {
-    if( "ANTs" %in% rownames( installed.packages() ) ) {
-          try({
-            ANTsR::setANTsDeterministic( on, seedValue = seedValue )
-          }, silent = TRUE )
-    }    
+    try({
+      ANTsR::setANTsDeterministic( on, seedValue = seedValue )
+    }, silent = TRUE )
     if( !is.null( seedValue ) ) {
       set.seed( seedValue )
       options( antsxnet.randomSeed = seedValue )

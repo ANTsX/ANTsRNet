@@ -6,7 +6,7 @@
 #' @param patches input patch matrix, see \code{getNeighborhoodInMask}
 #' @param k number of embedding layers
 #' @param convControl optional named list with control parameters ( see code )
-#' \itemize{
+#' \describe{
 #' \item{hiddenAct}{ activation function for hidden layers eg relu}
 #' \item{img_chns}{ eg 1 number of channels}
 #' \item{filters}{ eg 32L}
@@ -226,7 +226,7 @@ uvaSegTrain <- function( patches,
 
   ## variational autoencoder
   vae <- keras_model(x, x_decoded_mean_squash)
-#  vae %>% compile( optimizer = optimizer_adam( lr = 0.0001 ), loss = vae_loss )
+#  vae %>% compile( optimizer = optimizer_adam( learning_rate = 0.0001 ), loss = vae_loss )
   vae %>% compile( optimizer = "rmsprop", loss = vae_loss )
 
   ## build a generator that can sample from the learned distribution
@@ -321,7 +321,7 @@ uvaSeg <- function(
     iMath( img, "Normalize" )
     }
 
-  Rcpp::cppFunction("
+  fuzzyClustering <- Rcpp::cppFunction("
 #include <Rcpp.h>
 #include <math.h>
 using namespace Rcpp;
@@ -358,7 +358,7 @@ NumericMatrix fuzzyClustering(NumericMatrix data, NumericMatrix centers, int m) 
 } ")
   img_chns = 1L
   p = as.integer( model$encoder$input_shape[[ 2 ]] )
-  patches = ANTsRCore::getNeighborhoodInMask(
+  patches = ANTsR::getNeighborhoodInMask(
     image = image,
     mask = mask,
     radius = rep( floor( p / 2 ), image@dimension ),

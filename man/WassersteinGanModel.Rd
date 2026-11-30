@@ -24,10 +24,12 @@ https://github.com/eriklindernoren/Keras-GAN/blob/master/wgan/wgan.py
 
 \section{Details}{
 
-\code{$initialize} {instantiates a new class and builds the
+\describe{
+\item{\code{$initialize}}{instantiates a new class and builds the
 generator and critic.}
-\code{$buildGenerator}{build generator.}
-\code{$buildGenerator}{build critic.}
+\item{\code{$buildGenerator}}{build generator.}
+\item{\code{$buildCritic}}{build critic.}
+}
 }
 
 \examples{
