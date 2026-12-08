@@ -30,7 +30,11 @@ antsxnetPythonPackages <- function()
     {
     try( {
       keras::py_require_legacy_keras( extra_packages = FALSE )
-      reticulate::py_require( antsxnetPythonPackages() )
+      # Legacy Keras needs numpy < 2, and no TensorFlow release has wheels
+      # for both numpy < 2 and Python >= 3.13, so cap the Python version
+      # (reticulate's default may otherwise be 3.13+, which cannot resolve).
+      reticulate::py_require( antsxnetPythonPackages(),
+                              python_version = ">=3.10,<3.13" )
       }, silent = TRUE )
     } else if( Sys.getenv( "TF_USE_LEGACY_KERAS" ) == "" ) {
     Sys.setenv( TF_USE_LEGACY_KERAS = "1" )
