@@ -18,7 +18,7 @@
 #'
 #' @return a keras model for ResNet image super resolution
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' createResNetSuperResolutionModel2D(c(256, 256, 3))
 #' @import keras
 #' @export
@@ -119,7 +119,7 @@ createResNetSuperResolutionModel2D <- function( inputImageSize,
 #'
 #' @return a keras model for ResNet image super resolution
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' inputImageSize = c(256, 256, 30, 1)
 #' createResNetSuperResolutionModel3D(inputImageSize)
 #' @import keras

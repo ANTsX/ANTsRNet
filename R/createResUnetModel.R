@@ -32,7 +32,7 @@
 #'
 #' @return a res/u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsR )
 #' library( ANTsRNet )
@@ -450,7 +450,7 @@ createResUnetModel2D <- function( inputImageSize,
 #'
 #' @return a res/u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )

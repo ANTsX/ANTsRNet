@@ -28,7 +28,7 @@
 #' @return an AlexNet keras model
 #' @param batch_size batch size to pass to first layer
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )

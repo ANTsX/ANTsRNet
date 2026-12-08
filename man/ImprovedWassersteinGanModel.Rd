@@ -37,6 +37,7 @@ plus gradient penalty) using \code{tf$GradientTape}.}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( keras )
 library( ANTsRNet )
@@ -65,6 +66,7 @@ ganModel <- ImprovedWassersteinGanModel$new(
 \dontrun{
 ganModel$train( x, numberOfEpochs = 2 )
 }
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

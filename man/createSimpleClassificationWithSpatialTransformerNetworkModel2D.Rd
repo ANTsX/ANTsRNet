@@ -37,6 +37,7 @@ based on the following python Keras model:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -63,6 +64,7 @@ model <- createSimpleClassificationWithSpatialTransformerNetworkModel2D(
   inputImageSize = inputImageSize,
   resampledSize = c( 30, 30 ), numberOfClassificationLabels = numberOfLabels )
 }
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

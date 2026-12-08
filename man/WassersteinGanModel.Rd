@@ -33,6 +33,7 @@ generator and critic.}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 library( keras )
 library( ANTsRNet )
 
@@ -59,7 +60,7 @@ ganModel <- WassersteinGanModel$new(
 \donttest{
 ganModel$train( x, numberOfEpochs = 5 )
 }
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

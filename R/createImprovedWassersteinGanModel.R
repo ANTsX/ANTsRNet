@@ -30,7 +30,7 @@
 #' }
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( keras )
 #' library( ANTsRNet )

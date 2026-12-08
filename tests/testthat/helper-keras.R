@@ -14,7 +14,8 @@ kerasIsUsable <- local( {
       usable <<- tryCatch( {
         tensorflow::tf$constant( 1 )
         keras::optimizer_adam( learning_rate = 0.001 )
-        TRUE
+        # pretrained networks are stored as HDF5
+        reticulate::py_module_available( "h5py" )
         }, error = function( e ) FALSE )
       }
     usable

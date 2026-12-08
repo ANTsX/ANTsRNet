@@ -14,6 +14,7 @@
 test_that("lungExtraction works with proton and derived masks", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   proton_file <- tempfile(fileext = ".nii.gz")
@@ -33,6 +34,7 @@ test_that("lungExtraction works with proton and derived masks", {
 test_that("lungExtraction works with X-ray (CXR) input", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   cxr_file <- tempfile(fileext = ".nii.gz")
@@ -46,6 +48,7 @@ test_that("lungExtraction works with X-ray (CXR) input", {
 test_that("lungExtraction works with ventilation images", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   vent_file <- tempfile(fileext = ".nii.gz")
@@ -59,6 +62,7 @@ test_that("lungExtraction works with ventilation images", {
 test_that("elBicho runs on ventilation + mask", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   proton_file <- tempfile(fileext = ".nii.gz")
@@ -78,6 +82,7 @@ test_that("elBicho runs on ventilation + mask", {
 test_that("chexNet returns prediction scores with/without TB", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   cxr_file <- tempfile(fileext = ".nii.gz")

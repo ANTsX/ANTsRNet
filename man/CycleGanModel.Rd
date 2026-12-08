@@ -34,6 +34,7 @@ generator and discriminator.}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( keras )
 library( ANTsRNet )
@@ -42,7 +43,7 @@ keras::backend()$clear_session()
 ganModel <- CycleGanModel$new(
    inputImageSize = c( 128, 128, 3 ) )
 ganModel$buildGenerator()
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

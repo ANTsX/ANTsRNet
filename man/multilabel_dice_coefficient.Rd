@@ -29,6 +29,7 @@ of the segmentation batch.  The background (label 0) should
 be included but is not used in the calculation.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsR )
 library( ANTsRNet )
@@ -65,6 +66,7 @@ loss_value <- dice_loss( r16tensor, r64tensor )$numpy()
 # overlap_value <- labelOverlapMeasures( r16seg, r64seg )$MeanOverlap[1]
 
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

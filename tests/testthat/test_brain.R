@@ -47,6 +47,7 @@
 test_that("deepFlash returns expected segmentation", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   t1 <- antsImageRead(getANTsXNetData('mprage_hippmapp3r'))
@@ -57,6 +58,7 @@ test_that("deepFlash returns expected segmentation", {
 test_that("claustrum segmentation runs", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   t1 <- antsImageRead(getANTsXNetData('mprage_hippmapp3r'))

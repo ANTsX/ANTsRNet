@@ -34,7 +34,9 @@ a keras model for image super resolution
 2-D implementation of the denoising autoencoder image super resolution architecture.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 createDenoisingAutoEncoderSuperResolutionModel2D(c( 28, 28, 1 ))
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

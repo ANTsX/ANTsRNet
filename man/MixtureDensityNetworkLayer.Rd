@@ -42,9 +42,10 @@ https://github.com/keras-team/keras/blob/master/keras/layers/core.py#L796-L937
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 MixtureDensityNetworkLayer$new(outputDimension = c(50, 48),
  numberOfMixtures = 3)
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

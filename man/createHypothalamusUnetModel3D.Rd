@@ -34,6 +34,7 @@ The network has is characterized by the following parameters:
 }
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 # Simple examples, must run successfully and quickly. These will be tested.
 
 library( ANTsRNet )
@@ -41,7 +42,7 @@ library( ANTsRNet )
 model <- createHypothalamusUnetModel3D( c( 160, 160, 160 ) )
 
 print( model )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

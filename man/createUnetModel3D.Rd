@@ -97,6 +97,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 # Simple examples, must run successfully and quickly. These will be tested.
 
 library( ANTsRNet )
@@ -118,7 +119,7 @@ model \%>\% compile( loss = loss_dice,
   metrics = metric_multilabel_dice_coefficient )
 
 print( model )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

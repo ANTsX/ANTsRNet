@@ -34,12 +34,13 @@ Keras R from the Keras python implementation here:
 \url{https://github.com/XifengGuo/DCEC}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
 
 ae <- createConvolutionalAutoencoderModel2D( c( 32, 32, 1 ) )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

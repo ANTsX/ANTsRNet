@@ -63,6 +63,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsR )
 library( ANTsRNet )
@@ -140,7 +141,7 @@ rm(Y_train); gc()
 # save_model_hdf5( model, filepath = 'resUnetModel.h5' )
 # save_model_weights_hdf5( unetModel, filepath = 'resUnetModelWeights.h5' ) )
 rm(model); gc()
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

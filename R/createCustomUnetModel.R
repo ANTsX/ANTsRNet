@@ -11,7 +11,7 @@
 #'
 #' @return a u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #'
@@ -858,7 +858,7 @@ createSysuMediaUnetModel3D <- function( inputImageSize,
 #'
 #' @return a u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' # Simple examples, must run successfully and quickly. These will be tested.
 #'
 #' library( ANTsRNet )

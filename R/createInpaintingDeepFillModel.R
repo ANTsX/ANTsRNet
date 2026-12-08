@@ -947,7 +947,7 @@ ContextualAttentionLayer2D <- R6::R6Class(
 #' @param trainable Whether the layer weights will be updated during training.
 #'
 #' @return a keras layer tensor
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' layer_contextual_attention_2d()
 #' layer_contextual_attention_3d()
 #' keras::keras_model_sequential() %>%

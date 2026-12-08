@@ -23,11 +23,12 @@ avaialable here:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 
 model <- createNoBrainerUnetModel3D( list( NULL, NULL, NULL, 1 ) )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

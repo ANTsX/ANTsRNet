@@ -29,6 +29,7 @@ of the segmentation batch.  The background (label 0) should
 be included but is not used in the calculation.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -58,7 +59,7 @@ r64tensor <- tensorflow::tf$convert_to_tensor( encodeUnet( r64array, c( 0, 1, 2,
 
 surface_loss <- binary_surface_loss( r16tensor, r64tensor, dimensionality = 2L )
 loss_value <- surface_loss( r16tensor, r64tensor )$numpy()
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

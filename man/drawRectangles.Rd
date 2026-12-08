@@ -31,7 +31,7 @@ each element is the caption rendered with each box.}
 Renders boxes on objects within rasterized images.
 }
 \examples{
-jpg = ANTsRCore::getANTsRData("r16")
+jpg = ANTsR::getANTsRData("r16")
 if (requireNamespace("jpeg", quietly = TRUE)) {
 image = jpeg::readJPEG(jpg)
 vec2d = c(1, 10, 1, 10)

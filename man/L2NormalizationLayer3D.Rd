@@ -52,10 +52,12 @@ layer$compute_output_shape( input_shape )
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 x = L2NormalizationLayer3D$new()
 \dontrun{
 x$build(input_shape = c(20, 20, 20, 20, 4))
 }
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

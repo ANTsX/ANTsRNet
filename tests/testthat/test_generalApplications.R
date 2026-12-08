@@ -1,6 +1,7 @@
 test_that("MRI super-resolution runs and returns antsImage", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
 
   library(ANTsRNet)
   library(ANTsR)
@@ -14,6 +15,7 @@ test_that("MRI super-resolution runs and returns antsImage", {
 test_that("T1w neural image QA returns numeric score", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
 
   library(ANTsRNet)
   library(ANTsR)

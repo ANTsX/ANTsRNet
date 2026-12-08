@@ -43,8 +43,10 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 createImageSuperResolutionModel2D(c( 100, 100, 1 ))
 gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

@@ -27,7 +27,7 @@
 #'
 #' @return a GoogLeNet keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )

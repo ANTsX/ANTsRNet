@@ -24,7 +24,7 @@
 #'
 #' @return a keras model for image super resolution
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' createImageSuperResolutionModel2D(c( 100, 100, 1 ))
 #' gc()
 #' @import keras
@@ -87,7 +87,7 @@ createImageSuperResolutionModel2D <- function( inputImageSize,
 #'
 #' @return a keras model for image super resolution
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' createImageSuperResolutionModel3D(c( 100, 100, 100, 1 ))
 #' @import keras
 #' @export

@@ -32,7 +32,7 @@
 #' @param mode 'classification' or 'regression'.  Default = 'classification'.
 #' @return an DenseNet keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )

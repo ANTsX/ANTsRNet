@@ -63,6 +63,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -84,7 +85,7 @@ model \%>\% compile( loss = loss_dice,
     metric_categorical_crossentropy ) )
 
 print( model )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

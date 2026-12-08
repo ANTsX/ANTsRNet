@@ -60,6 +60,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -98,6 +99,7 @@ model \%>\% compile( loss = 'categorical_crossentropy',
 # testingMetrics <- model \%>\% evaluate( X_testSmall, Y_testSmall )
 # predictedData <- model \%>\% predict( X_testSmall, verbose = 1 )
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

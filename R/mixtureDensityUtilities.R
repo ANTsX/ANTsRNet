@@ -34,7 +34,7 @@
 #'
 #' @return A Keras Layer
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' MixtureDensityNetworkLayer$new(outputDimension = c(50, 48),
 #'  numberOfMixtures = 3)
 #'

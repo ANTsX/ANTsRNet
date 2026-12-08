@@ -1,6 +1,7 @@
 test_that("mouse brain extraction (T2) runs correctly", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   mouse_file <- tempfile(fileext = ".nii.gz")
@@ -20,6 +21,7 @@ test_that("mouse brain extraction (T2) runs correctly", {
 test_that("mouse brain parcellation (nick and tct) works", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   mouse_file <- tempfile(fileext = ".nii.gz")

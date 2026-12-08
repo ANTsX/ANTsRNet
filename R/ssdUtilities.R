@@ -162,7 +162,7 @@ convertCoordinates <- function(
 #'
 #' @return the Jaccard simliarity
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' vec2d = c(1, 10, 1, 10)
 #' vec2d_2 = c(1, 8, 1, 5)
 #' jaccardSimilarity(vec2d, vec2d_2)
@@ -233,7 +233,7 @@ jaccardSimilarity <- function( boxes1, boxes2 )
 #' @importFrom graphics rasterImage rect plot.new text
 #' @export
 #' @examples
-#' jpg = ANTsRCore::getANTsRData("r16")
+#' jpg = ANTsR::getANTsRData("r16")
 #' if (requireNamespace("jpeg", quietly = TRUE)) {
 #' image = jpeg::readJPEG(jpg)
 #' vec2d = c(1, 10, 1, 10)
@@ -635,7 +635,7 @@ decodeSsd2D <- function( yPredicted, imageSize, confidenceThreshold = 0.5,
 #' @author Tustison NJ
 #'
 #' @return output tensor with the same shape as the input.
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' x = L2NormalizationLayer2D$new()
 #' \dontrun{
 #' x$build(input_shape = c(20, 20, 20, 3))
@@ -766,7 +766,7 @@ layer_l2_normalization_3d <- function( object, scale = 20, name = NULL,
 #' In the last dimension, the first 4 values correspond to the
 #' 2-D coordinates of the bounding boxes and the other 4 are the variances.
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' x = AnchorBoxLayer2D$new(imageSize = c(20, 20),
 #' scale = 2, nextScale = 2)
 #' x$build()
@@ -1332,7 +1332,7 @@ decodeSsd3D <- function( yPredicted, imageSize, confidenceThreshold = 0.5,
 #'
 #' @return output tensor with the same shape as the input.
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' x = L2NormalizationLayer3D$new()
 #' \dontrun{
 #' x$build(input_shape = c(20, 20, 20, 20, 4))
@@ -1437,7 +1437,7 @@ public = list(
 #' In the last dimension, the first 6 values correspond to the
 #' 3-D coordinates of the bounding boxes and the other 6 are the variances.
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' x = AnchorBoxLayer3D$new(imageSize = c(20, 20, 20),
 #' scale = 2, nextScale = 2)
 #' x$build()

@@ -46,6 +46,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -103,6 +104,7 @@ rm(model); gc()
 model <- createGoogLeNetModel2D( inputImageSize = c( resampledImageSize, 1 ),
   mode = "regression" )
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

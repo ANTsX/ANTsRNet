@@ -31,6 +31,7 @@ including the samples axis.}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 library(keras)
 inputImageSize = c( 256L, 256L, 1L )
 inputs <- keras::layer_input( shape = inputImageSize )
@@ -42,6 +43,7 @@ lay = ScaleLayer$new()
 \dontrun{
 lay$build(input_shape = inputImageSize)
 }
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

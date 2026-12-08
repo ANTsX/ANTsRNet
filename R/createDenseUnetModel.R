@@ -36,7 +36,7 @@
 #' \code{mode = "regression"} then function is \code{linear}
 #' @return an DenseUnet keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' library( ANTsR )
 #' library( ANTsRNet )
 #' library( keras )
@@ -377,7 +377,7 @@ createDenseUnetModel2D <- function( inputImageSize,
 #' \code{mode = "regression"} then function is \code{linear}
 #' @return an DenseUnet keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )

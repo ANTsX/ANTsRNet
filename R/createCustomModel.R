@@ -16,7 +16,7 @@
 #'
 #' @return a SCFN keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #'
@@ -87,7 +87,7 @@ createSimpleFullyConvolutionalNeuralNetworkModel3D <- function(
 #' @param numberOfChannels number of channels of the input image. Default = 3.
 #' @return a keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #'

@@ -70,6 +70,7 @@ with the author's implementation available at:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -92,7 +93,7 @@ model \%>\% compile( loss = loss_dice,
 
 print( model )
 rm(model); gc()
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

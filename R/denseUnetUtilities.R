@@ -21,7 +21,7 @@
 #' @author Tustison NJ
 #'
 #' @return A keras layer
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' library(keras)
 #' inputImageSize = c( 256L, 256L, 1L )
 #' inputs <- keras::layer_input( shape = inputImageSize )

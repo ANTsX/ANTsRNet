@@ -41,7 +41,7 @@
 #' @author Tustison NJ
 #' @import keras
 #' @export
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' createSsd7Model2D(c(250, 250, 3), 2)
 #' createSsd7Model3D(c(250, 250, 250, 3), 2)
 createSsd7Model2D <- function( inputImageSize,
