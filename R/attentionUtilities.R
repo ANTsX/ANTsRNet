@@ -887,6 +887,10 @@ AttentionAugmentationLayer2D <- R6::R6Class(
 
   inherit = KerasLayer,
 
+  # initialize()/build() assign fields (channelAxis, weights, ...) that are
+  # not declared below
+  lock_objects = FALSE,
+
   public = list(
 
     depthOfQueries = NA,

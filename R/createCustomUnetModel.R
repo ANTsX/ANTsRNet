@@ -863,7 +863,7 @@ createSysuMediaUnetModel3D <- function( inputImageSize,
 #'
 #' library( ANTsRNet )
 #'
-#' model <- createHypothalamusUnetModel3d( c( 160, 160, 160 ) )
+#' model <- createHypothalamusUnetModel3D( c( 160, 160, 160 ) )
 #'
 #' print( model )
 #'
