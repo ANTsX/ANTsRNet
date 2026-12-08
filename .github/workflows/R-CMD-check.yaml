@@ -58,16 +58,19 @@ jobs:
           mv DESCRIPTION.new DESCRIPTION
           cat DESCRIPTION
 
-      - uses: actions/setup-python@v5
+      # No pre-installed Python: ANTsRNet's .onLoad declares its Python stack
+      # with reticulate::py_require() (legacy tf-keras, numpy < 2, h5py, scipy,
+      # tensorflow-probability), and reticulate provisions it with uv, exactly
+      # as for users. Setting RETICULATE_PYTHON would disable py_require().
+      - name: Cache uv (reticulate's Python environments)
+        uses: actions/cache@v4
         with:
-          python-version: '3.10'
-
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip "tensorflow>=2.13,<2.16" "numpy<2" h5py
-
-      - name: Point reticulate at this Python
-        shell: bash
-        run: echo "RETICULATE_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+          path: |
+            ~/.cache/uv
+            ~/Library/Caches/uv
+            ~/AppData/Local/uv/cache
+          key: uv-${{ runner.os }}-${{ hashFiles('R/config.R') }}
+          restore-keys: uv-${{ runner.os }}-
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
