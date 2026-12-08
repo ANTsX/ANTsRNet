@@ -681,7 +681,7 @@ public = list(
   call = function( x, mask = NULL )
   {
     K <- keras::backend()
-    output <- K$l2_normalize( x, self$channelAxis )
+    output <- K$l2_normalize( x, axis = as.integer( self$channelAxis - 1L ) )  # channelAxis is 1-based (R); TF axes are 0-based integers
     output <- output * self$gamma
     return( output )
   },
@@ -1379,7 +1379,7 @@ public = list(
   {
     K <- keras::backend()
 
-    output <- K$l2_normalize( x, self$channelAxis )
+    output <- K$l2_normalize( x, axis = as.integer( self$channelAxis - 1L ) )  # channelAxis is 1-based (R); TF axes are 0-based integers
     output <- output * self$gamma
     return( output )
   },

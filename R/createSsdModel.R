@@ -87,11 +87,12 @@ createSsdModel2D <- function( inputImageSize,
   numberOfBoxesPerLayer <- rep( 0, numberOfPredictorLayers )
   for( i in 1:numberOfPredictorLayers )
     {
-    numberOfBoxesPerLayer[i] <- length( aspectRatiosPerLayer[[i]] )  
-    if( 1 %in% aspectRatiosPerLayer[[i]] )
-      {
-      numberOfBoxesPerLayer[i] <- numberOfBoxesPerLayer[i] + 1   
-      }
+    # The anchor box layer generates one box per aspect ratio plus an extra
+    # box (scale sqrt( scale * nextScale )) for each ratio whose parts are
+    # all equal (e.g. '1:1' or '1:1:1'), so the predictor heads must match.
+    isSquare <- vapply( strsplit( aspectRatiosPerLayer[[i]], ':' ),
+      function( r ) { r <- as.numeric( r ); max( r ) == min( r ) }, logical( 1 ) )
+    numberOfBoxesPerLayer[i] <- length( aspectRatiosPerLayer[[i]] ) + sum( isSquare )
     }
 
   scales <- seq( from = minScale, to = maxScale, 
@@ -155,7 +156,7 @@ createSsdModel2D <- function( inputImageSize,
           name = "conv4_3_norm_mbox_conf" )
 
         boxLocations[[1]] <- l2NormalizedOutputs %>% layer_conv_2d( 
-          filters = numberOfBoxesPerLayer[1] * numberOfOutputs,
+          filters = numberOfBoxesPerLayer[1] * numberOfCoordinates,
           kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
           padding = 'same', kernel_initializer = initializer_he_normal(),
           kernel_regularizer = regularizer_l2( l2Regularization ), 
@@ -571,11 +572,12 @@ createSsdModel3D <- function( inputImageSize,
   numberOfBoxesPerLayer <- rep( 0, numberOfPredictorLayers )
   for( i in 1:numberOfPredictorLayers )
     {
-    numberOfBoxesPerLayer[i] <- length( aspectRatiosPerLayer[[i]] )  
-    if( 1 %in% aspectRatiosPerLayer[[i]] )
-      {
-      numberOfBoxesPerLayer[i] <- numberOfBoxesPerLayer[i] + 1   
-      }
+    # The anchor box layer generates one box per aspect ratio plus an extra
+    # box (scale sqrt( scale * nextScale )) for each ratio whose parts are
+    # all equal (e.g. '1:1' or '1:1:1'), so the predictor heads must match.
+    isSquare <- vapply( strsplit( aspectRatiosPerLayer[[i]], ':' ),
+      function( r ) { r <- as.numeric( r ); max( r ) == min( r ) }, logical( 1 ) )
+    numberOfBoxesPerLayer[i] <- length( aspectRatiosPerLayer[[i]] ) + sum( isSquare )
     }
 
   scales <- seq( from = minScale, to = maxScale, 
@@ -639,7 +641,7 @@ createSsdModel3D <- function( inputImageSize,
           name = "conv4_3_norm_mbox_conf" )
 
         boxLocations[[1]] <- l2NormalizedOutputs %>% layer_conv_3d( 
-          filters = numberOfBoxesPerLayer[1] * numberOfOutputs,
+          filters = numberOfBoxesPerLayer[1] * numberOfCoordinates,
           kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
           padding = 'same', kernel_initializer = initializer_he_normal(),
           kernel_regularizer = regularizer_l2( l2Regularization ), 
@@ -792,7 +794,7 @@ createSsdModel3D <- function( inputImageSize,
     }
 
   outputs <- outputs %>% layer_conv_3d( filters = filterSizes[3],
-    kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
+    kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
     strides = c( 1, 1, 1 ), activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
