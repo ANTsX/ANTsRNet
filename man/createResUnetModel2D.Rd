@@ -117,7 +117,7 @@ loss_dice <- function( y_true, y_pred ) {
 }
 attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 
-model \%>\% compile( loss = loss_dice,
+model |> compile( loss = loss_dice,
   optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( metric_multilabel_dice_coefficient,
     metric_categorical_crossentropy ) )
@@ -126,7 +126,7 @@ model \%>\% compile( loss = loss_dice,
 
 # Fit the model
 
-# track <- model \%>\% fit( X_train, Y_train,
+# track <- model |> fit( X_train, Y_train,
 #              epochs = 100, batch_size = 4, verbose = 1, shuffle = TRUE,
 #              callbacks = list(
 #                callback_model_checkpoint( "resUnetModelInterimWeights.h5",

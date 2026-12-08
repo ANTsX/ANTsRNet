@@ -75,13 +75,13 @@ InpaintingDeepFillModel <- R6::R6Class(
       output <- NULL
       if( self$dimensionality == 2 )
       {
-        output <- model %>%
+        output <- model |>
           layer_conv_2d( filters = numberOfFilters,
                          kernel_size = kernelSize, strides = stride,
                          dilation_rate = dilationRate, activation = activation,
                          padding = 'same', trainable = trainable, name = name )
       } else {
-        output <- model %>%
+        output <- model |>
           layer_conv_3d( filters = numberOfFilters,
                          kernel_size = kernelSize, strides = stride,
                          dilation_rate = dilationRate, activation = activation,
@@ -98,13 +98,13 @@ InpaintingDeepFillModel <- R6::R6Class(
       output <- NULL
       if( self$dimensionality == 2 )
       {
-        output <- model %>%
+        output <- model |>
           layer_conv_2d( filters = numberOfFilters,
                          kernel_size = kernelSize, strides = stride,
                          dilation_rate = dilationRate, activation = activation,
                          padding = 'same', trainable = trainable, name = name )
       } else {
-        output <- model %>%
+        output <- model |>
           layer_conv_3d( filters = numberOfFilters,
                          kernel_size = kernelSize, strides = stride,
                          dilation_rate = dilationRate, activation = activation,
@@ -151,15 +151,15 @@ InpaintingDeepFillModel <- R6::R6Class(
       ones <- NULL
       if( self$dimensionality == 2 )
       {
-        ones <- output %>% layer_lambda( f = function( X )
+        ones <- output |> layer_lambda( f = function( X )
         { K$ones_like( X )[,,,1, drop = FALSE] } )
       } else {
         # ones <- K$ones_like( output )[,,,,1, drop = FALSE]
-        ones <- output %>% layer_lambda( f = function( X )
+        ones <- output |> layer_lambda( f = function( X )
         { K$ones_like( X )[,,,1, drop = FALSE] } )
       }
 
-      maskedOnes <- list( ones, maskInput ) %>% layer_lambda(
+      maskedOnes <- list( ones, maskInput ) |> layer_lambda(
         f = function( inputs )
         { return( inputs[[1]] * inputs[[2]] ) } )
       output <- layer_concatenate( list( output, ones, maskedOnes ),
@@ -227,7 +227,7 @@ InpaintingDeepFillModel <- R6::R6Class(
       output <- self$generativeConvolutionLayer(
         output, 3L, 3L, 1L, activation = NULL )
 
-      output <- output %>% layer_lambda( function( X )
+      output <- output |> layer_lambda( function( X )
       { return( tensorflow::tf$clip_by_value( X, -1.0, 1.0 ) ) } )
 
       modelStage1 <- keras_model( inputs = list( imageInput, maskInput ),
@@ -235,11 +235,11 @@ InpaintingDeepFillModel <- R6::R6Class(
 
       # Stage 2
 
-      maskedOnes <- list( ones, maskInput ) %>%
+      maskedOnes <- list( ones, maskInput ) |>
         layer_lambda( f = function( inputs )
         { return( inputs[[1]] * inputs[[2]] ) } )
 
-      output <- list( output, maskInput, imageInput ) %>%
+      output <- list( output, maskInput, imageInput ) |>
         layer_lambda( f = function( inputs )
         { return( inputs[[1]] * inputs[[2]] + inputs[[3]] *
                     ( 1.0 - inputs[[2]] ) )
@@ -324,7 +324,7 @@ InpaintingDeepFillModel <- R6::R6Class(
         output, as.integer( 0.5 * self$numberOfFiltersBaseLayer ), 3L, 1L, 1L )
       output <- self$generativeConvolutionLayer( output, 3L, 3L, 1L, 1L )
 
-      output <- output %>% layer_lambda( function( X )
+      output <- output |> layer_lambda( function( X )
       { return( tensorflow::tf$clip_by_value( X, -1.0, 1.0 ) ) } )
 
       modelStage2 <- keras_model( inputs = list( imageInput, maskInput ),
@@ -347,7 +347,7 @@ InpaintingDeepFillModel <- R6::R6Class(
           model <- discriminativeConvolutionLayer( model,
                                                    localNumberOfFilters, trainable = trainable )
         }
-        model <- model %>% layer_flatten()
+        model <- model |> layer_flatten()
       }
     },
 
@@ -366,7 +366,7 @@ InpaintingDeepFillModel <- R6::R6Class(
             model,
             localNumberOfFilters[i], trainable = trainable )
         }
-        model <- model %>% layer_flatten()
+        model <- model |> layer_flatten()
       }
     },
 
@@ -381,8 +381,8 @@ InpaintingDeepFillModel <- R6::R6Class(
         globalDiscriminator <- self$buildGlobalWganGpDiscriminator(
           globalModel, reuse = reuse, trainable = trainable )
 
-        localDiscriminator <- localDiscriminator %>% layer_dense( 1 )
-        globalDiscriminator <- globalDiscriminator %>% layer_dense( 1 )
+        localDiscriminator <- localDiscriminator |> layer_dense( 1 )
+        globalDiscriminator <- globalDiscriminator |> layer_dense( 1 )
 
         return( list( localDiscriminator, globalDiscriminator ) )
       }
@@ -585,7 +585,7 @@ InpaintingDeepFillModel <- R6::R6Class(
 
         modelBatch <- layer_input( batch_shape = dim( X_batch ) )
         modelComplete <- layer_input( batch_shape = dim( X_complete ) )
-        modelPositiveNegative <- list( modelBatch, modelComplete ) %>%
+        modelPositiveNegative <- list( modelBatch, modelComplete ) |>
           layer_concatenate( axis = 0, trainable = TRUE )
         mask <- layer_input( shape = dim( X_mask ) )
 
@@ -594,7 +594,7 @@ InpaintingDeepFillModel <- R6::R6Class(
         modelCompleteLocalPatch <-
           layer_input( batch_shape = dim( X_completeLocalPatch ) )
         modelPositiveNegativeLocalPatch <-
-          list( modelBatchLocalPatch, modelCompleteLocalPatch ) %>%
+          list( modelBatchLocalPatch, modelCompleteLocalPatch ) |>
           layer_concatenate( axis = 0, trainable = TRUE )
 
         wganGpModel <- self$buildCombinedWganGpDiscriminator(
@@ -950,9 +950,9 @@ ContextualAttentionLayer2D <- R6::R6Class(
 #' @examplesIf reticulate::py_module_available("tensorflow")
 #' layer_contextual_attention_2d()
 #' layer_contextual_attention_3d()
-#' keras::keras_model_sequential() %>%
+#' keras::keras_model_sequential() |>
 #'     layer_contextual_attention_2d(fusionKernelSize = 2)
-#' keras::keras_model_sequential() %>%
+#' keras::keras_model_sequential() |>
 #'     layer_contextual_attention_3d()
 #' @export
 layer_contextual_attention_2d <- function(

@@ -121,17 +121,17 @@ tidNeuralImageAssessment <- function( image, mask, patchSize = 101L,
     {
     if( whichModel == "tidsQualityAssessment" )
       {
-      evaluationImage <- paddedImage %>% iMath( "Normalize" ) * 255
+      evaluationImage <- paddedImage |> iMath( "Normalize" ) * 255
       }
 
     if( isKoniq )
       {
-      evaluationImage <- ( paddedImage %>% iMath( "Normalize" ) ) * 2.0 - 1.0
+      evaluationImage <- ( paddedImage |> iMath( "Normalize" ) ) * 2.0 - 1.0
       }
 
     if( whichModel == "userInput" )
       {
-      evaluationImage <- paddedImage %>% iMath( "Normalize" ) * imageScaling[1] - imageScaling[2]
+      evaluationImage <- paddedImage |> iMath( "Normalize" ) * imageScaling[1] - imageScaling[2]
       }
 
 
@@ -215,17 +215,17 @@ tidNeuralImageAssessment <- function( image, mask, patchSize = 101L,
     evaluationImage <- paddedImage
     if( whichModel == "tidsQualityAssessment" )
       {
-      evaluationImage <- paddedImage %>% iMath( "Normalize" ) * 255
+      evaluationImage <- paddedImage |> iMath( "Normalize" ) * 255
       }
 
     if( isKoniq )
       {
-      evaluationImage <- ( paddedImage %>% iMath( "Normalize" ) ) * 2.0 - 1.0
+      evaluationImage <- ( paddedImage |> iMath( "Normalize" ) ) * 2.0 - 1.0
       }
 
     if( whichModel == "userInput" )
       {
-      evaluationImage <- paddedImage %>% iMath( "Normalize" ) * imageScaling[1] - imageScaling[2]
+      evaluationImage <- paddedImage |> iMath( "Normalize" ) * imageScaling[1] - imageScaling[2]
       }
 
 

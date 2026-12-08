@@ -30,7 +30,7 @@ library( keras )
 
 model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 
-model \%>\% compile( loss = weighted_categorical_crossentropy( weights = c( 1, 1 ) ),
+model |> compile( loss = weighted_categorical_crossentropy( weights = c( 1, 1 ) ),
  optimizer = optimizer_adam( learning_rate = 0.0001 ),
    metrics = "accuracy" )
 \dontshow{\}) # examplesIf}

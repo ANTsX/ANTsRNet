@@ -236,17 +236,17 @@ deepFlash <- function( t1, t2 = NULL, whichParcellation = "yassa",
     penultimateLayer <- unetModel$layers[[length( unetModel$layers ) - 1]]$output
 
     # medial temporal lobe
-    output1 <- penultimateLayer %>% keras::layer_conv_3d( filters = 1, kernel_size = 1L,
+    output1 <- penultimateLayer |> keras::layer_conv_3d( filters = 1, kernel_size = 1L,
       activation = 'sigmoid', kernel_regularizer = keras::regularizer_l2( 0.0 ) )
 
     if( useHierarchicalParcellation )
       {
       # EC, perirhinal, and parahippo.
-      output2 <- penultimateLayer %>% keras::layer_conv_3d( filters = 1, kernel_size = 1L,
+      output2 <- penultimateLayer |> keras::layer_conv_3d( filters = 1, kernel_size = 1L,
         activation = 'sigmoid', kernel_regularizer = keras::regularizer_l2( 0.0 ) )
 
       # Hippocampus
-      output3 <- penultimateLayer %>% keras::layer_conv_3d( filters = 1, kernel_size = 1L,
+      output3 <- penultimateLayer |> keras::layer_conv_3d( filters = 1, kernel_size = 1L,
         activation = 'sigmoid', kernel_regularizer = keras::regularizer_l2( 0.0 ) )
 
       unetModel <- keras::keras_model( inputs = unetModel$input, outputs = list( unetModel$output, output1, output2, output3 ) )
@@ -353,7 +353,7 @@ deepFlash <- function( t1, t2 = NULL, whichParcellation = "yassa",
         }
       }
 
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     probabilityImagesList <- list()
     for( j in seq.int( dim( predictedData[[1]] )[1] ) )
@@ -541,7 +541,7 @@ deepFlash <- function( t1, t2 = NULL, whichParcellation = "yassa",
         }
       }
 
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     probabilityImagesList <- list()
     for( j in seq.int( dim( predictedData[[1]] )[1] ) )
@@ -841,15 +841,15 @@ deepFlash <- function( t1, t2 = NULL, whichParcellation = "yassa",
     penultimateLayer <- unetModel$layers[[length( unetModel$layers ) - 1]]$output
 
     # whole complex
-    output1 <- penultimateLayer %>% keras::layer_conv_3d( filters = 1, kernel_size = 1L,
+    output1 <- penultimateLayer |> keras::layer_conv_3d( filters = 1, kernel_size = 1L,
       activation = 'sigmoid', kernel_regularizer = keras::regularizer_l2( 0.0 ) )
 
     # hippocampus
-    output2 <- penultimateLayer %>% keras::layer_conv_3d( filters = 1, kernel_size = 1L,
+    output2 <- penultimateLayer |> keras::layer_conv_3d( filters = 1, kernel_size = 1L,
       activation = 'sigmoid', kernel_regularizer = keras::regularizer_l2( 0.0 ) )
 
     # amygdala
-    output3 <- penultimateLayer %>% keras::layer_conv_3d( filters = 1, kernel_size = 1L,
+    output3 <- penultimateLayer |> keras::layer_conv_3d( filters = 1, kernel_size = 1L,
       activation = 'sigmoid', kernel_regularizer = keras::regularizer_l2( 0.0 ) )
 
     unetModel <- keras::keras_model( inputs = unetModel$input,
@@ -909,7 +909,7 @@ deepFlash <- function( t1, t2 = NULL, whichParcellation = "yassa",
         }
       }
 
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     probabilityImagesList <- list()
     for( j in seq.int( dim( predictedData[[1]] )[1] ) )
@@ -1051,7 +1051,7 @@ deepFlash <- function( t1, t2 = NULL, whichParcellation = "yassa",
         }
       }
 
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     probabilityImagesList <- list()
     for( j in seq.int( dim( predictedData[[1]] )[1] ) )

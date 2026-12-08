@@ -44,6 +44,19 @@ antsxnetPythonPackages <- function()
     Sys.setenv( TF_USE_LEGACY_KERAS = "1" )
     }
 
+  # TensorFlow's autograph writes __autograph_generated_file*.py (and a
+  # __pycache__) into Python's temp dir and removes them only from a Python
+  # atexit hook, which never runs because R exits without finalizing Python.
+  # Under R CMD check that leaves "detritus in the temp directory", so point
+  # Python at R's per-session tempdir() (deleted when R exits). Only done
+  # during R CMD check, and only before Python is initialized (Python reads
+  # TMPDIR once).
+  if( nzchar( Sys.getenv( "_R_CHECK_PACKAGE_NAME_" ) ) &&
+      !reticulate::py_available( initialize = FALSE ) )
+    {
+    Sys.setenv( TMPDIR = tempdir() )
+    }
+
   op <- options()
   op.antsxnet <- list(
     antsxnet.deterministic = FALSE,

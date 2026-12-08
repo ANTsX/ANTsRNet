@@ -64,19 +64,19 @@
 #'   numberOfOutputs = numberOfLabels )
 #'
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
+#' model |> compile( loss = 'categorical_crossentropy',
 #'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
 #' # Comment out the rest due to travis build constraints
 #'
-#' # track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' # track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #' #   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' # testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' # predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #' rm(model); gc()
 #' model <- createGoogLeNetModel2D( inputImageSize = c( resampledImageSize, 1 ),
 #'   numberOfOutputs = 2 )
@@ -110,13 +110,13 @@ createGoogLeNetModel2D <- function( inputImageSize,
       channelAxis <- 3
     }
 
-    model <- model %>% layer_conv_2d(
+    model <- model |> layer_conv_2d(
       numberOfFilters,
       kernel_size = kernelSize, padding = padding, strides = strides,
       use_bias = TRUE )
-    model <- model %>% layer_batch_normalization( axis = channelAxis,
+    model <- model |> layer_batch_normalization( axis = channelAxis,
                                                   scale = FALSE )
-    model <- model %>% layer_activation( activation = 'relu' )
+    model <- model |> layer_activation( activation = 'relu' )
 
     return( model )
   }
@@ -135,14 +135,14 @@ createGoogLeNetModel2D <- function( inputImageSize,
                                                  kernelSize = c( 3, 3 ), padding = 'valid' )
   outputs <- convolutionAndBatchNormalization2D( outputs, numberOfFilters = 64,
                                                  kernelSize = c( 3, 3 ) )
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ),
                                                strides = c( 2, 2 ) )
 
   outputs <- convolutionAndBatchNormalization2D( outputs, numberOfFilters = 80,
                                                  kernelSize = c( 1, 1 ), padding = 'valid' )
   outputs <- convolutionAndBatchNormalization2D( outputs, numberOfFilters = 192,
                                                  kernelSize = c( 3, 3 ) )
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ),
                                                strides = c( 2, 2 ) )
 
   # mixed 0, 1, 2: 35x35x256
@@ -165,7 +165,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
   branchLayers[[3]] <- convolutionAndBatchNormalization2D(
     branchLayers[[3]],
     numberOfFilters = 96, kernelSize = c( 3, 3 ) )
-  branchLayers[[4]] <- outputs %>% layer_average_pooling_2d(
+  branchLayers[[4]] <- outputs |> layer_average_pooling_2d(
     pool_size = c( 3, 3 ),
     strides = c( 1, 1 ), padding = 'same' )
   branchLayers[[4]] <- convolutionAndBatchNormalization2D(
@@ -193,7 +193,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
   branchLayers[[3]] <- convolutionAndBatchNormalization2D(
     branchLayers[[3]],
     numberOfFilters = 96, kernelSize = c( 3, 3 ) )
-  branchLayers[[4]] <- outputs %>% layer_average_pooling_2d(
+  branchLayers[[4]] <- outputs |> layer_average_pooling_2d(
     pool_size = c( 3, 3 ),
     strides = c( 1, 1 ), padding = 'same' )
   branchLayers[[4]] <- convolutionAndBatchNormalization2D(
@@ -221,7 +221,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
   branchLayers[[3]] <- convolutionAndBatchNormalization2D(
     branchLayers[[3]],
     numberOfFilters = 96, kernelSize = c( 3, 3 ) )
-  branchLayers[[4]] <- outputs %>% layer_average_pooling_2d(
+  branchLayers[[4]] <- outputs |> layer_average_pooling_2d(
     pool_size = c( 3, 3 ),
     strides = c( 1, 1 ), padding = 'same' )
   branchLayers[[4]] <- convolutionAndBatchNormalization2D(
@@ -239,7 +239,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
                                                            numberOfFilters = 96, kernelSize = c( 3, 3 ) )
   branchLayers[[2]] <- convolutionAndBatchNormalization2D( branchLayers[[2]],
                                                            numberOfFilters = 96, kernelSize = c( 3, 3 ), strides = c( 2, 2 ), padding = 'valid' )
-  branchLayers[[3]] <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ),
+  branchLayers[[3]] <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ),
                                                          strides = c( 2, 2 ) )
   outputs <- layer_concatenate( branchLayers, axis = channelAxis, trainable = TRUE )
 
@@ -263,7 +263,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
                                                            numberOfFilters = 128, kernelSize = c( 7, 1 ) )
   branchLayers[[3]] <- convolutionAndBatchNormalization2D( branchLayers[[3]],
                                                            numberOfFilters = 192, kernelSize = c( 1, 7 ) )
-  branchLayers[[4]] <- outputs %>% layer_average_pooling_2d( pool_size = c( 3, 3 ),
+  branchLayers[[4]] <- outputs |> layer_average_pooling_2d( pool_size = c( 3, 3 ),
                                                              strides = c( 1, 1 ), padding = 'same' )
   branchLayers[[4]] <- convolutionAndBatchNormalization2D( branchLayers[[4]],
                                                            numberOfFilters = 192, kernelSize = c( 1, 1 ) )
@@ -291,7 +291,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
                                                              numberOfFilters = 160, kernelSize = c( 7, 1 ) )
     branchLayers[[3]] <- convolutionAndBatchNormalization2D( branchLayers[[3]],
                                                              numberOfFilters = 192, kernelSize = c( 1, 7 ) )
-    branchLayers[[4]] <- outputs %>% layer_average_pooling_2d( pool_size = c( 3, 3 ),
+    branchLayers[[4]] <- outputs |> layer_average_pooling_2d( pool_size = c( 3, 3 ),
                                                                strides = c( 1, 1 ), padding = 'same' )
     branchLayers[[4]] <- convolutionAndBatchNormalization2D( branchLayers[[4]],
                                                              numberOfFilters = 192, kernelSize = c( 1, 1 ) )
@@ -318,7 +318,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
                                                            numberOfFilters = 192, kernelSize = c( 7, 1 ) )
   branchLayers[[3]] <- convolutionAndBatchNormalization2D( branchLayers[[3]],
                                                            numberOfFilters = 192, kernelSize = c( 1, 7 ) )
-  branchLayers[[4]] <- outputs %>% layer_average_pooling_2d( pool_size = c( 3, 3 ),
+  branchLayers[[4]] <- outputs |> layer_average_pooling_2d( pool_size = c( 3, 3 ),
                                                              strides = c( 1, 1 ), padding = 'same' )
   branchLayers[[4]] <- convolutionAndBatchNormalization2D( branchLayers[[4]],
                                                            numberOfFilters = 192, kernelSize = c( 1, 1 ) )
@@ -340,7 +340,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
   branchLayers[[2]] <- convolutionAndBatchNormalization2D( branchLayers[[2]],
                                                            numberOfFilters = 192, kernelSize = c( 3, 3 ), strides = c( 2, 2 ),
                                                            padding = 'valid' )
-  branchLayers[[3]] <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ),
+  branchLayers[[3]] <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ),
                                                          strides = c( 2, 2 ) )
   outputs <- layer_concatenate( branchLayers, axis = channelAxis, trainable = TRUE)
 
@@ -373,14 +373,14 @@ createGoogLeNetModel2D <- function( inputImageSize,
     branchLayers[[3]] <- layer_concatenate( list( branchLayer1, branchLayer2 ),
                                             axis = channelAxis, trainable = TRUE )
 
-    branchLayers[[4]] <- outputs %>% layer_average_pooling_2d( pool_size = c( 3, 3 ),
+    branchLayers[[4]] <- outputs |> layer_average_pooling_2d( pool_size = c( 3, 3 ),
                                                                strides = c( 1, 1 ), padding = 'same' )
     branchLayers[[4]] <- convolutionAndBatchNormalization2D( branchLayers[[4]],
                                                              numberOfFilters = 192, kernelSize = c( 1, 1 ) )
 
     outputs <- layer_concatenate( branchLayers, axis = channelAxis, trainable = TRUE )
   }
-  outputs <- outputs %>% layer_global_average_pooling_2d()
+  outputs <- outputs |> layer_global_average_pooling_2d()
 
 
   layerActivation <- ''
@@ -392,7 +392,7 @@ createGoogLeNetModel2D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_dense( units = numberOfOutputs, activation = layerActivation )
 
   googLeNetModel <- keras_model( inputs = inputs, outputs = outputs )

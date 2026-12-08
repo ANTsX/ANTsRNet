@@ -104,31 +104,31 @@ createSsd7Model2D <- function( inputImageSize,
       kernelSize <- c( 3, 3 )
       }
 
-    convolutionLayer <- outputs %>% layer_conv_2d( filters = filterSizes[i],
+    convolutionLayer <- outputs |> layer_conv_2d( filters = filterSizes[i],
       kernel_size = kernelSize, strides = c( 1, 1 ),
       padding = 'same', name = paste0( 'conv', i ) )
 
-    convolutionLayer <- convolutionLayer %>% layer_batch_normalization(
+    convolutionLayer <- convolutionLayer |> layer_batch_normalization(
       axis = 3, momentum = 0.99, name = paste0( 'bn', i ) )
 
-    convolutionLayer <- convolutionLayer %>%
+    convolutionLayer <- convolutionLayer |>
       layer_activation_elu( name = paste0( 'elu', i ) )
 
     if( i < length( filterSizes ) )
       {
-      outputs <- convolutionLayer %>% layer_max_pooling_2d(
+      outputs <- convolutionLayer |> layer_max_pooling_2d(
         pool_size = c( 2, 2 ), name = paste0( 'pool', i ) )
       }
 
     if( i >= 4 )
       {
       index <- i - 3
-      boxClasses[[index]] <- convolutionLayer %>% layer_conv_2d(
+      boxClasses[[index]] <- convolutionLayer |> layer_conv_2d(
         filters = numberOfBoxesPerLayer[index] * numberOfOutputs,
         kernel_size = c( 3, 3 ), strides = c( 1, 1 ),
         padding = 'valid', name = paste0( 'classes', i ) )
 
-      boxLocations[[index]] <- convolutionLayer %>% layer_conv_2d(
+      boxLocations[[index]] <- convolutionLayer |> layer_conv_2d(
         filters = numberOfBoxesPerLayer[index] * numberOfCoordinates,
         kernel_size = c( 3, 3 ), strides = c( 1, 1 ),
         padding = 'valid', name = paste0( 'boxes', i ) )
@@ -149,7 +149,7 @@ createSsd7Model2D <- function( inputImageSize,
       scale = scales[i], nextScale = scales[i + 1],
       aspectRatios = aspectRatiosPerLayer[[i]], variances = variances,
       name = paste0( 'anchors', i + 3 ) )
-    anchorBoxLayers[[i]] <- boxLocations[[i]] %>% anchorBoxLayer
+    anchorBoxLayers[[i]] <- boxLocations[[i]] |> anchorBoxLayer()
 
     # We calculate the anchor box values again to return as output for
     # encoding Y_train.  I'm guessing there's a better way to do this
@@ -173,18 +173,18 @@ createSsd7Model2D <- function( inputImageSize,
     numberOfBoxes <-
       as.integer( inputShape[[4]] / numberOfOutputs )
 
-    boxClassesReshaped[[i]] <- boxClasses[[i]] %>% layer_reshape(
+    boxClassesReshaped[[i]] <- boxClasses[[i]] |> layer_reshape(
       target_shape = c( -1, numberOfOutputs ),
       name = paste0( 'classes', i + 3, '_reshape' ) )
 
     # reshape \code{( batch, height, width, numberOfBoxes * 4 )}
     #   to \code{( batch, height * width * numberOfBoxes, 4 )}
-    boxLocationsReshaped[[i]] <- boxLocations[[i]] %>% layer_reshape(
+    boxLocationsReshaped[[i]] <- boxLocations[[i]] |> layer_reshape(
       target_shape = c( -1, 4L ), name = paste0( 'boxes', i + 3, '_reshape' ) )
 
     # reshape \code{( batch, height, width, numberOfBoxes * 8 )}
     #   to \code{( batch, height * width * numberOfBoxes, 8 )}
-    anchorBoxLayersReshaped[[i]] <- anchorBoxLayers[[i]] %>% layer_reshape(
+    anchorBoxLayersReshaped[[i]] <- anchorBoxLayers[[i]] |> layer_reshape(
       target_shape = c( -1, 8L ),
       name = paste0( 'anchors', i + 3, '_reshape' ) )
     }
@@ -198,7 +198,7 @@ createSsd7Model2D <- function( inputImageSize,
   outputAnchorBoxes <- layer_concatenate( anchorBoxLayersReshaped, axis = 1,
     name = 'anchors_concat', trainable = TRUE )
 
-  confidenceActivation <- outputClasses %>%
+  confidenceActivation <- outputClasses |>
     layer_activation( activation = "softmax", name = "classes_softmax" )
 
   predictions <- layer_concatenate( list( confidenceActivation,
@@ -316,31 +316,31 @@ createSsd7Model3D <- function( inputImageSize,
       kernelSize <- c( 3, 3, 3 )
       }
 
-    convolutionLayer <- outputs %>% layer_conv_3d( filters = filterSizes[i],
+    convolutionLayer <- outputs |> layer_conv_3d( filters = filterSizes[i],
       kernel_size = kernelSize, strides = c( 1, 1, 1 ),
       padding = 'same', name = paste0( 'conv', i ) )
 
-    convolutionLayer <- convolutionLayer %>% layer_batch_normalization(
+    convolutionLayer <- convolutionLayer |> layer_batch_normalization(
       axis = 4, momentum = 0.99, name = paste0( 'bn', i ) )
 
-    convolutionLayer <- convolutionLayer %>%
+    convolutionLayer <- convolutionLayer |>
       layer_activation_elu( name = paste0( 'elu', i ) )
 
     if( i < length( filterSizes ) )
       {
-      outputs <- convolutionLayer %>% layer_max_pooling_3d(
+      outputs <- convolutionLayer |> layer_max_pooling_3d(
         pool_size = c( 2, 2, 2 ), name = paste0( 'pool', i ) )
       }
 
     if( i >= 4 )
       {
       index <- i - 3
-      boxClasses[[index]] <- convolutionLayer %>% layer_conv_3d(
+      boxClasses[[index]] <- convolutionLayer |> layer_conv_3d(
         filters = numberOfBoxesPerLayer[index] * numberOfOutputs,
         kernel_size = c( 3, 3, 3 ), strides = c( 1, 1, 1 ),
         padding = 'valid', name = paste0( 'classes', i ) )
 
-      boxLocations[[index]] <- convolutionLayer %>% layer_conv_3d(
+      boxLocations[[index]] <- convolutionLayer |> layer_conv_3d(
         filters = numberOfBoxesPerLayer[index] * numberOfCoordinates,
         kernel_size = c( 3, 3, 3 ), strides = c( 1, 1, 1 ),
         padding = 'valid', name = paste0( 'boxes', i ) )
@@ -361,7 +361,7 @@ createSsd7Model3D <- function( inputImageSize,
       scale = scales[i], nextScale = scales[i + 1],
       aspectRatios = aspectRatiosPerLayer[[i]], variances = variances,
       name = paste0( 'anchors', i + 3 ) )
-    anchorBoxLayers[[i]] <- boxLocations[[i]] %>% anchorBoxLayer
+    anchorBoxLayers[[i]] <- boxLocations[[i]] |> anchorBoxLayer()
 
     # We calculate the anchor box values again to return as output for
     # encoding Y_train.  I'm guessing there's a better way to do this
@@ -385,18 +385,18 @@ createSsd7Model3D <- function( inputImageSize,
     numberOfBoxes <-
       as.integer( inputShape[[4]] / numberOfOutputs )
 
-    boxClassesReshaped[[i]] <- boxClasses[[i]] %>% layer_reshape(
+    boxClassesReshaped[[i]] <- boxClasses[[i]] |> layer_reshape(
       target_shape = c( -1, numberOfOutputs ),
       name = paste0( 'classes', i + 3, '_reshape' ) )
 
     # reshape \code{( batch, height, width, depth, numberOfBoxes * 6L )}
     #   to \code{( batch, height * width * depth * numberOfBoxes, 6L )}
-    boxLocationsReshaped[[i]] <- boxLocations[[i]] %>% layer_reshape(
+    boxLocationsReshaped[[i]] <- boxLocations[[i]] |> layer_reshape(
       target_shape = c( -1, 6L ), name = paste0( 'boxes', i + 3, '_reshape' ) )
 
     # reshape \code{( batch, height, width, depth, numberOfBoxes * 12 )}
     #   to \code{( batch, height * width * depth * numberOfBoxes, 12 )}
-    anchorBoxLayersReshaped[[i]] <- anchorBoxLayers[[i]] %>% layer_reshape(
+    anchorBoxLayersReshaped[[i]] <- anchorBoxLayers[[i]] |> layer_reshape(
       target_shape = c( -1, 12L ),
       name = paste0( 'anchors', i + 3, '_reshape' ) )
     }
@@ -410,7 +410,7 @@ createSsd7Model3D <- function( inputImageSize,
   outputAnchorBoxes <- layer_concatenate( anchorBoxLayersReshaped, axis = 1,
     name = 'anchors_concat', trainable = TRUE )
 
-  confidenceActivation <- outputClasses %>%
+  confidenceActivation <- outputClasses |>
     layer_activation( activation = "softmax", name = "classes_softmax" )
 
   predictions <- layer_concatenate( list( confidenceActivation,

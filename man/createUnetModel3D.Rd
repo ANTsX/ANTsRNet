@@ -114,7 +114,7 @@ loss_dice <- function( y_true, y_pred ) {
 }
 attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 
-model \%>\% compile( loss = loss_dice,
+model |> compile( loss = loss_dice,
   optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = metric_multilabel_dice_coefficient )
 

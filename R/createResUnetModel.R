@@ -86,7 +86,7 @@
 #' }
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
-#' model %>% compile( loss = loss_dice,
+#' model |> compile( loss = loss_dice,
 #'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( metric_multilabel_dice_coefficient,
 #'     metric_categorical_crossentropy ) )
@@ -95,7 +95,7 @@
 #'
 #' # Fit the model
 #'
-#' # track <- model %>% fit( X_train, Y_train,
+#' # track <- model |> fit( X_train, Y_train,
 #' #              epochs = 100, batch_size = 4, verbose = 1, shuffle = TRUE,
 #' #              callbacks = list(
 #' #                callback_model_checkpoint( "resUnetModelInterimWeights.h5",
@@ -131,46 +131,46 @@ createResUnetModel2D <- function( inputImageSize,
     {
     numberOfOutputFilters <- numberOfFilters
 
-    output <- input %>% layer_batch_normalization()
-    output <- output %>% layer_activation_thresholded_relu( theta = 0 )
+    output <- input |> layer_batch_normalization()
+    output <- output |> layer_activation_thresholded_relu( theta = 0 )
 
     if( downsample )
       {
-      output <- output %>% layer_max_pooling_2d( pool_size = c( 2, 2 ) )
+      output <- output |> layer_max_pooling_2d( pool_size = c( 2, 2 ) )
       }
 
-    output <- output %>% layer_conv_2d( filters = numberOfFilters,
+    output <- output |> layer_conv_2d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, padding = 'same',
       kernel_regularizer = regularizer_l2( weightDecay ) )
 
     if( upsample )
       {
-      output <- output %>%
+      output <- output |>
         layer_conv_2d_transpose( filters = numberOfFilters,
           kernel_size = deconvolutionKernelSize, padding = 'same',
           kernel_initializer = initializer_he_normal(),
           kernel_regularizer = regularizer_l2( weightDecay ) )
-      output <- output %>% layer_upsampling_2d( size = c( 2, 2 ) )
+      output <- output |> layer_upsampling_2d( size = c( 2, 2 ) )
       }
 
     if( dropoutRate > 0.0 )
       {
-      output <- output %>% layer_dropout( rate = dropoutRate )
+      output <- output |> layer_dropout( rate = dropoutRate )
       }
 
     # Modify the input so that it has the same size as the output
 
     if( downsample )
       {
-      input <- input %>% layer_conv_2d( filters = numberOfOutputFilters,
+      input <- input |> layer_conv_2d( filters = numberOfOutputFilters,
         kernel_size = c( 1, 1 ), strides = c( 2, 2 ), padding = 'same' )
       } else if( upsample ) {
-      input <- input %>%
+      input <- input |>
         layer_conv_2d_transpose( filters = numberOfOutputFilters,
           kernel_size = c( 1, 1 ), padding = 'same' )
-      input <- input %>% layer_upsampling_2d( size = c( 2, 2 ) )
+      input <- input |> layer_upsampling_2d( size = c( 2, 2 ) )
       } else if( numberOfFilters != numberOfOutputFilters ) {
-      input <- input %>% layer_conv_2d( filters = numberOfOutputFilters,
+      input <- input |> layer_conv_2d( filters = numberOfOutputFilters,
         kernel_size = c( 1, 1 ), padding = 'same' )
       }
 
@@ -189,38 +189,38 @@ createResUnetModel2D <- function( inputImageSize,
 
     if( downsample )
       {
-      output <- output %>% layer_batch_normalization()
-      output <- output %>% layer_activation_thresholded_relu( theta = 0 )
+      output <- output |> layer_batch_normalization()
+      output <- output |> layer_activation_thresholded_relu( theta = 0 )
 
-      output <- output %>% layer_conv_2d(
+      output <- output |> layer_conv_2d(
         filters = numberOfFilters,
         kernel_size = c( 1, 1 ), strides = c( 2, 2 ),
         kernel_initializer = initializer_he_normal(),
         kernel_regularizer = regularizer_l2( weightDecay ) )
       }
 
-    output <- output %>% layer_batch_normalization()
-    output <- output %>% layer_activation_thresholded_relu( theta = 0 )
+    output <- output |> layer_batch_normalization()
+    output <- output |> layer_activation_thresholded_relu( theta = 0 )
 
-    output <- output %>% layer_conv_2d(
+    output <- output |> layer_conv_2d(
       filters = numberOfFilters, kernel_size = c( 1, 1 ),
       kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( weightDecay ) )
 
-    output <- output %>% layer_batch_normalization()
-    output <- output %>% layer_activation_thresholded_relu( theta = 0 )
+    output <- output |> layer_batch_normalization()
+    output <- output |> layer_activation_thresholded_relu( theta = 0 )
 
     if( upsample )
       {
-      output <- output %>%
+      output <- output |>
         layer_conv_2d_transpose( filters = numberOfFilters,
           kernel_size = deconvolutionKernelSize, padding = 'same',
           kernel_initializer = initializer_he_normal(),
           kernel_regularizer = regularizer_l2( weightDecay ) )
-      output <- output %>% layer_upsampling_2d( size = c( 2, 2 ) )
+      output <- output |> layer_upsampling_2d( size = c( 2, 2 ) )
       }
 
-    output <- output %>% layer_conv_2d(
+    output <- output |> layer_conv_2d(
       filters = numberOfFilters * 4, kernel_size = c( 1, 1 ),
       kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -229,22 +229,22 @@ createResUnetModel2D <- function( inputImageSize,
 
     if( dropoutRate > 0.0 )
       {
-      output <- output %>% layer_dropout( rate = dropoutRate )
+      output <- output |> layer_dropout( rate = dropoutRate )
       }
 
     # Modify the input so that it has the same size as the output
 
     if( downsample )
       {
-      input <- input %>% layer_conv_2d( filters = numberOfOutputFilters,
+      input <- input |> layer_conv_2d( filters = numberOfOutputFilters,
         kernel_size = c( 1, 1 ), strides = c( 2, 2 ), padding = 'same' )
       } else if( upsample ) {
-      input <- input %>%
+      input <- input |>
         layer_conv_2d_transpose( filters = numberOfOutputFilters,
           kernel_size = c( 1, 1 ), padding = 'same' )
-      input <- input %>% layer_upsampling_2d( size = c( 2, 2 ) )
+      input <- input |> layer_upsampling_2d( size = c( 2, 2 ) )
       } else if( numberOfFilters != numberOfOutputFilters ) {
-      input <- input %>% layer_conv_2d( filters = numberOfOutputFilters,
+      input <- input |> layer_conv_2d( filters = numberOfOutputFilters,
         kernel_size = c( 1, 1 ), padding = 'valid' )
       }
 
@@ -280,7 +280,7 @@ createResUnetModel2D <- function( inputImageSize,
 
   # Preprocessing layer
 
-  model <- inputs %>% layer_conv_2d( filters = numberOfFiltersAtBaseLayer,
+  model <- inputs |> layer_conv_2d( filters = numberOfFiltersAtBaseLayer,
     kernel_size = convolutionKernelSize, activation = 'relu', padding = 'same',
     kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -290,7 +290,7 @@ createResUnetModel2D <- function( inputImageSize,
 
   # Encoding initialization path
 
-  model <- model %>% simpleBlock2D( numberOfFiltersAtBaseLayer,
+  model <- model |> simpleBlock2D( numberOfFiltersAtBaseLayer,
     downsample = TRUE,
     convolutionKernelSize = convolutionKernelSize,
     deconvolutionKernelSize = deconvolutionKernelSize,
@@ -314,7 +314,7 @@ createResUnetModel2D <- function( inputImageSize,
         } else {
         doDownsample <- FALSE
         }
-      model <- model %>% bottleNeckBlock2D( numberOfFilters = numberOfFilters,
+      model <- model |> bottleNeckBlock2D( numberOfFilters = numberOfFilters,
         downsample = doDownsample,
         deconvolutionKernelSize = deconvolutionKernelSize,
         weightDecay = weightDecay, dropoutRate = dropoutRate )
@@ -331,13 +331,13 @@ createResUnetModel2D <- function( inputImageSize,
   # Transition path
 
   numberOfFilters <- numberOfFiltersAtBaseLayer * 2 ^ numberOfBottleNeckLayers
-  model <- model %>%
+  model <- model |>
     bottleNeckBlock2D( numberOfFilters = numberOfFilters,
       downsample = TRUE,
       deconvolutionKernelSize = deconvolutionKernelSize,
       weightDecay = weightDecay, dropoutRate = dropoutRate )
 
-  model <- model %>%
+  model <- model |>
     bottleNeckBlock2D( numberOfFilters = numberOfFilters,
       upsample = TRUE,
       deconvolutionKernelSize = deconvolutionKernelSize,
@@ -359,14 +359,14 @@ createResUnetModel2D <- function( inputImageSize,
         } else {
         doUpsample <- FALSE
         }
-      model <- model %>% bottleNeckBlock2D( numberOfFilters = numberOfFilters,
+      model <- model |> bottleNeckBlock2D( numberOfFilters = numberOfFilters,
         upsample = doUpsample,
         deconvolutionKernelSize = deconvolutionKernelSize,
         weightDecay = weightDecay, dropoutRate = dropoutRate )
 
       if( j == 1 )
         {
-        model <- model %>% layer_conv_2d( filters = numberOfFilters * 4,
+        model <- model |> layer_conv_2d( filters = numberOfFilters * 4,
           kernel_size = c( 1, 1 ), padding = 'same' )
         model <- skipConnection( encodingLayersWithLongSkipConnections[[encodingLayerCount]], model )
         encodingLayerCount <- encodingLayerCount - 1
@@ -376,7 +376,7 @@ createResUnetModel2D <- function( inputImageSize,
 
   # Decoding initialization path
 
-  model <- model %>% simpleBlock2D( numberOfFiltersAtBaseLayer,
+  model <- model |> simpleBlock2D( numberOfFiltersAtBaseLayer,
     upsample = TRUE,
     convolutionKernelSize = convolutionKernelSize,
     deconvolutionKernelSize = deconvolutionKernelSize,
@@ -384,7 +384,7 @@ createResUnetModel2D <- function( inputImageSize,
 
   # Postprocessing layer
 
-  model <- model %>% layer_conv_2d( filters = numberOfFiltersAtBaseLayer,
+  model <- model |> layer_conv_2d( filters = numberOfFiltersAtBaseLayer,
     kernel_size = convolutionKernelSize, activation = 'relu',
     padding = 'same',
     kernel_initializer = initializer_he_normal(),
@@ -394,8 +394,8 @@ createResUnetModel2D <- function( inputImageSize,
 
   model <- skipConnection( encodingLayersWithLongSkipConnections[[encodingLayerCount]], model )
 
-  model <- model %>% layer_batch_normalization()
-  model <- model %>% layer_activation_thresholded_relu( theta = 0 )
+  model <- model |> layer_batch_normalization()
+  model <- model |> layer_activation_thresholded_relu( theta = 0 )
 
   convActivation <- ''
   if( mode == 'classification' ) {
@@ -406,7 +406,7 @@ createResUnetModel2D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- model %>%
+  outputs <- model |>
     layer_conv_2d( filters = numberOfOutputs,
       kernel_size = c( 1, 1 ), activation = convActivation,
       kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -466,7 +466,7 @@ createResUnetModel2D <- function( inputImageSize,
 #' }
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
-#' model %>% compile( loss = loss_dice,
+#' model |> compile( loss = loss_dice,
 #'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( metric_multilabel_dice_coefficient,
 #'     metric_categorical_crossentropy ) )
@@ -493,46 +493,46 @@ createResUnetModel3D <- function( inputImageSize,
     {
     numberOfOutputFilters <- numberOfFilters
 
-    output <- input %>% layer_batch_normalization()
-    output <- output %>% layer_activation_thresholded_relu( theta = 0 )
+    output <- input |> layer_batch_normalization()
+    output <- output |> layer_activation_thresholded_relu( theta = 0 )
 
     if( downsample )
       {
-      output <- output %>% layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
+      output <- output |> layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
       }
 
-    output <- output %>% layer_conv_3d( filters = numberOfFilters,
+    output <- output |> layer_conv_3d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, padding = 'same',
       kernel_regularizer = regularizer_l2( weightDecay ) )
 
     if( upsample )
       {
-      output <- output %>%
+      output <- output |>
         layer_conv_3d_transpose( filters = numberOfFilters,
           kernel_size = deconvolutionKernelSize, padding = 'same',
           kernel_initializer = initializer_he_normal(),
           kernel_regularizer = regularizer_l2( weightDecay ) )
-      output <- output %>% layer_upsampling_3d( size = c( 2, 2, 2 ) )
+      output <- output |> layer_upsampling_3d( size = c( 2, 2, 2 ) )
       }
 
     if( dropoutRate > 0.0 )
       {
-      output <- output %>% layer_dropout( rate = dropoutRate )
+      output <- output |> layer_dropout( rate = dropoutRate )
       }
 
     # Modify the input so that it has the same size as the output
 
     if( downsample )
       {
-      input <- input %>% layer_conv_3d( filters = numberOfOutputFilters,
+      input <- input |> layer_conv_3d( filters = numberOfOutputFilters,
         kernel_size = c( 1, 1, 1 ), strides = c( 2, 2, 2 ), padding = 'same' )
       } else if( upsample ) {
-      input <- input %>%
+      input <- input |>
         layer_conv_3d_transpose( filters = numberOfOutputFilters,
           kernel_size = c( 1, 1, 1 ), padding = 'same' )
-      input <- input %>% layer_upsampling_3d( size = c( 2, 2, 2 ) )
+      input <- input |> layer_upsampling_3d( size = c( 2, 2, 2 ) )
       } else if( numberOfFilters != numberOfOutputFilters ) {
-      input <- input %>% layer_conv_3d( filters = numberOfOutputFilters,
+      input <- input |> layer_conv_3d( filters = numberOfOutputFilters,
         kernel_size = c( 1, 1, 1 ), padding = 'same' )
       }
 
@@ -551,38 +551,38 @@ createResUnetModel3D <- function( inputImageSize,
 
     if( downsample )
       {
-      output <- output %>% layer_batch_normalization()
-      output <- output %>% layer_activation_thresholded_relu( theta = 0 )
+      output <- output |> layer_batch_normalization()
+      output <- output |> layer_activation_thresholded_relu( theta = 0 )
 
-      output <- output %>% layer_conv_3d(
+      output <- output |> layer_conv_3d(
         filters = numberOfFilters,
         kernel_size = c( 1, 1, 1 ), strides = c( 2, 2, 2 ),
         kernel_initializer = initializer_he_normal(),
         kernel_regularizer = regularizer_l2( weightDecay ) )
       }
 
-    output <- output %>% layer_batch_normalization()
-    output <- output %>% layer_activation_thresholded_relu( theta = 0 )
+    output <- output |> layer_batch_normalization()
+    output <- output |> layer_activation_thresholded_relu( theta = 0 )
 
-    output <- output %>% layer_conv_3d(
+    output <- output |> layer_conv_3d(
       filters = numberOfFilters, kernel_size = c( 1, 1, 1 ),
       kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( weightDecay ) )
 
-    output <- output %>% layer_batch_normalization()
-    output <- output %>% layer_activation_thresholded_relu( theta = 0 )
+    output <- output |> layer_batch_normalization()
+    output <- output |> layer_activation_thresholded_relu( theta = 0 )
 
     if( upsample )
       {
-      output <- output %>%
+      output <- output |>
         layer_conv_3d_transpose( filters = numberOfFilters,
           kernel_size = deconvolutionKernelSize, padding = 'same',
           kernel_initializer = initializer_he_normal(),
           kernel_regularizer = regularizer_l2( weightDecay ) )
-      output <- output %>% layer_upsampling_3d( size = c( 2, 2, 2 ) )
+      output <- output |> layer_upsampling_3d( size = c( 2, 2, 2 ) )
       }
 
-    output <- output %>% layer_conv_3d(
+    output <- output |> layer_conv_3d(
       filters = numberOfFilters * 4, kernel_size = c( 1, 1, 1 ),
       kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -591,22 +591,22 @@ createResUnetModel3D <- function( inputImageSize,
 
     if( dropoutRate > 0.0 )
       {
-      output <- output %>% layer_dropout( rate = dropoutRate )
+      output <- output |> layer_dropout( rate = dropoutRate )
       }
 
     # Modify the input so that it has the same size as the output
 
     if( downsample )
       {
-      input <- input %>% layer_conv_3d( filters = numberOfOutputFilters,
+      input <- input |> layer_conv_3d( filters = numberOfOutputFilters,
         kernel_size = c( 1, 1, 1 ), strides = c( 2, 2, 2 ), padding = 'same' )
       } else if( upsample ) {
-      input <- input %>%
+      input <- input |>
         layer_conv_3d_transpose( filters = numberOfOutputFilters,
           kernel_size = c( 1, 1, 1 ), padding = 'same' )
-      input <- input %>% layer_upsampling_3d( size = c( 2, 2, 2 ) )
+      input <- input |> layer_upsampling_3d( size = c( 2, 2, 2 ) )
       } else if( numberOfFilters != numberOfOutputFilters ) {
-      input <- input %>% layer_conv_3d( filters = numberOfOutputFilters,
+      input <- input |> layer_conv_3d( filters = numberOfOutputFilters,
         kernel_size = c( 1, 1, 1 ), padding = 'valid' )
       }
 
@@ -642,7 +642,7 @@ createResUnetModel3D <- function( inputImageSize,
 
   # Preprocessing layer
 
-  model <- inputs %>% layer_conv_3d( filters = numberOfFiltersAtBaseLayer,
+  model <- inputs |> layer_conv_3d( filters = numberOfFiltersAtBaseLayer,
     kernel_size = convolutionKernelSize, activation = 'relu', padding = 'same',
     kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -652,7 +652,7 @@ createResUnetModel3D <- function( inputImageSize,
 
   # Encoding initialization path
 
-  model <- model %>% simpleBlock3D( numberOfFiltersAtBaseLayer,
+  model <- model |> simpleBlock3D( numberOfFiltersAtBaseLayer,
     downsample = TRUE,
     convolutionKernelSize = convolutionKernelSize,
     deconvolutionKernelSize = deconvolutionKernelSize,
@@ -676,7 +676,7 @@ createResUnetModel3D <- function( inputImageSize,
         } else {
         doDownsample <- FALSE
         }
-      model <- model %>% bottleNeckBlock3D( numberOfFilters = numberOfFilters,
+      model <- model |> bottleNeckBlock3D( numberOfFilters = numberOfFilters,
         downsample = doDownsample,
         deconvolutionKernelSize = deconvolutionKernelSize,
         weightDecay = weightDecay, dropoutRate = dropoutRate )
@@ -693,13 +693,13 @@ createResUnetModel3D <- function( inputImageSize,
   # Transition path
 
   numberOfFilters <- numberOfFiltersAtBaseLayer * 2 ^ numberOfBottleNeckLayers
-  model <- model %>%
+  model <- model |>
     bottleNeckBlock3D( numberOfFilters = numberOfFilters,
       downsample = TRUE,
       deconvolutionKernelSize = deconvolutionKernelSize,
       weightDecay = weightDecay, dropoutRate = dropoutRate )
 
-  model <- model %>%
+  model <- model |>
     bottleNeckBlock3D( numberOfFilters = numberOfFilters,
       upsample = TRUE,
       deconvolutionKernelSize = deconvolutionKernelSize,
@@ -721,14 +721,14 @@ createResUnetModel3D <- function( inputImageSize,
         } else {
         doUpsample <- FALSE
         }
-      model <- model %>% bottleNeckBlock3D( numberOfFilters = numberOfFilters,
+      model <- model |> bottleNeckBlock3D( numberOfFilters = numberOfFilters,
         upsample = doUpsample,
         deconvolutionKernelSize = deconvolutionKernelSize,
         weightDecay = weightDecay, dropoutRate = dropoutRate )
 
       if( j == 1 )
         {
-        model <- model %>% layer_conv_3d( filters = numberOfFilters * 4,
+        model <- model |> layer_conv_3d( filters = numberOfFilters * 4,
           kernel_size = c( 1, 1, 1 ), padding = 'same' )
         model <- skipConnection( encodingLayersWithLongSkipConnections[[encodingLayerCount]], model )
         encodingLayerCount <- encodingLayerCount - 1
@@ -738,7 +738,7 @@ createResUnetModel3D <- function( inputImageSize,
 
   # Decoding initialization path
 
-  model <- model %>% simpleBlock3D( numberOfFiltersAtBaseLayer,
+  model <- model |> simpleBlock3D( numberOfFiltersAtBaseLayer,
     upsample = TRUE,
     convolutionKernelSize = convolutionKernelSize,
     deconvolutionKernelSize = deconvolutionKernelSize,
@@ -746,7 +746,7 @@ createResUnetModel3D <- function( inputImageSize,
 
   # Postprocessing layer
 
-  model <- model %>% layer_conv_3d( filters = numberOfFiltersAtBaseLayer,
+  model <- model |> layer_conv_3d( filters = numberOfFiltersAtBaseLayer,
     kernel_size = convolutionKernelSize, activation = 'relu',
     padding = 'same',
     kernel_initializer = initializer_he_normal(),
@@ -756,8 +756,8 @@ createResUnetModel3D <- function( inputImageSize,
 
   model <- skipConnection( encodingLayersWithLongSkipConnections[[encodingLayerCount]], model )
 
-  model <- model %>% layer_batch_normalization()
-  model <- model %>% layer_activation_thresholded_relu( theta = 0 )
+  model <- model |> layer_batch_normalization()
+  model <- model |> layer_activation_thresholded_relu( theta = 0 )
 
   convActivation <- ''
   if( mode == 'classification' ) {
@@ -768,7 +768,7 @@ createResUnetModel3D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- model %>%
+  outputs <- model |>
     layer_conv_3d( filters = numberOfOutputs,
       kernel_size = c( 1, 1, 1 ), activation = convActivation,
       kernel_regularizer = regularizer_l2( weightDecay ) )

@@ -252,7 +252,7 @@ DeepEmbeddedClusteringModel <- R6::R6Class( "DeepEmbeddedClusteringModel",
         self$encoder <- ae$encoderModel
         }
 
-      clusteringLayer <- self$encoder$output %>%
+      clusteringLayer <- self$encoder$output |>
         layer_clustering( self$numberOfClusters, name = "clustering" )
 
       if( self$convolutional == TRUE )

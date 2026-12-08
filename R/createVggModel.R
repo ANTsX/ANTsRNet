@@ -70,19 +70,19 @@
 #' model <- createVggModel2D( inputImageSize = c( resampledImageSize, 1 ),
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
+#' model |> compile( loss = 'categorical_crossentropy',
 #'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
 #' # Comment out the rest due to travis build constraints
 #'
-#' # track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' # track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #' #   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' # testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' # predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #'
 #' @import keras
 #' @export
@@ -114,46 +114,46 @@ createVggModel2D <- function( inputImageSize,
 
     if( i == 1 )
       {
-      vggModel %>%
+      vggModel |>
         layer_conv_2d( input_shape = inputImageSize, filters = numberOfFilters,
                       kernel_size = convolutionKernelSize, activation = 'relu',
-                      padding = 'same' ) %>%
+                      padding = 'same' ) |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = 'relu', padding = 'same' )
       } else if( i == 2 ) {
-      vggModel %>%
+      vggModel |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = 'relu', padding = 'same' ) %>%
+                      activation = 'relu', padding = 'same' ) |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = 'relu', padding = 'same' )
       } else {
-      vggModel %>%
+      vggModel |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = 'relu', padding = 'same' ) %>%
+                      activation = 'relu', padding = 'same' ) |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = 'relu', padding = 'same' ) %>%
+                      activation = 'relu', padding = 'same' ) |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = 'relu', padding = 'same' )
       if( style == 19 )
         {
-        vggModel %>%
+        vggModel |>
           layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                         activation = 'relu', padding = 'same' )
         }
       }
-    vggModel %>% layer_max_pooling_2d( pool_size = poolSize, strides = strides )
+    vggModel |> layer_max_pooling_2d( pool_size = poolSize, strides = strides )
     }
 
-  vggModel %>% layer_flatten()
-  vggModel %>% layer_dense( units = numberOfDenseUnits, activation = 'relu' )
+  vggModel |> layer_flatten()
+  vggModel |> layer_dense( units = numberOfDenseUnits, activation = 'relu' )
   if( dropoutRate > 0.0 )
     {
-    vggModel %>% layer_dropout( rate = dropoutRate )
+    vggModel |> layer_dropout( rate = dropoutRate )
     }
-  vggModel %>% layer_dense( units = numberOfDenseUnits, activation = 'relu' )
+  vggModel |> layer_dense( units = numberOfDenseUnits, activation = 'relu' )
   if( dropoutRate > 0.0 )
     {
-    vggModel %>% layer_dropout( rate = dropoutRate )
+    vggModel |> layer_dropout( rate = dropoutRate )
     }
 
   layerActivation <- ''
@@ -165,7 +165,7 @@ createVggModel2D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  vggModel %>% layer_dense( units = numberOfOutputs,
+  vggModel |> layer_dense( units = numberOfOutputs,
     activation = layerActivation )
 
   return( vggModel )
@@ -234,17 +234,17 @@ createVggModel2D <- function( inputImageSize,
 #' model <- createVggModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
+#' model |> compile( loss = 'categorical_crossentropy',
 #'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
-#' track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #'   epochs = 2, batch_size = 20, shuffle = TRUE, validation_split = 0.25 )
 #'
 #' # Now test the model
 #'
-#' testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #'
 #' }
 #' @import keras
@@ -278,46 +278,46 @@ createVggModel3D <- function( inputImageSize,
 
     if( i == 1 )
       {
-      vggModel %>%
+      vggModel |>
         layer_conv_3d( input_shape = inputImageSize, filters = numberOfFilters,
                       kernel_size = convolutionKernelSize, activation = 'relu',
-                      padding = 'same' ) %>%
+                      padding = 'same' ) |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = 'relu', padding = 'same' )
       } else if( i == 2 ) {
-      vggModel %>%
+      vggModel |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = 'relu', padding = 'same' ) %>%
+                      activation = 'relu', padding = 'same' ) |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = 'relu', padding = 'same' )
       } else {
-      vggModel %>%
+      vggModel |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = 'relu', padding = 'same' ) %>%
+                      activation = 'relu', padding = 'same' ) |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = 'relu', padding = 'same' ) %>%
+                      activation = 'relu', padding = 'same' ) |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = 'relu', padding = 'same' )
       if( style == 19 )
         {
-        vggModel %>%
+        vggModel |>
           layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                         activation = 'relu', padding = 'same' )
         }
       }
-    vggModel %>% layer_max_pooling_3d( pool_size = poolSize, strides = strides )
+    vggModel |> layer_max_pooling_3d( pool_size = poolSize, strides = strides )
     }
 
-  vggModel %>% layer_flatten()
-  vggModel %>% layer_dense( units = numberOfDenseUnits, activation = 'relu' )
+  vggModel |> layer_flatten()
+  vggModel |> layer_dense( units = numberOfDenseUnits, activation = 'relu' )
   if( dropoutRate > 0.0 )
     {
-    vggModel %>% layer_dropout( rate = dropoutRate )
+    vggModel |> layer_dropout( rate = dropoutRate )
     }
-  vggModel %>% layer_dense( units = numberOfDenseUnits, activation = 'relu' )
+  vggModel |> layer_dense( units = numberOfDenseUnits, activation = 'relu' )
   if( dropoutRate > 0.0 )
     {
-    vggModel %>% layer_dropout( rate = dropoutRate )
+    vggModel |> layer_dropout( rate = dropoutRate )
     }
 
   layerActivation <- ''
@@ -329,7 +329,7 @@ createVggModel3D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  vggModel %>% layer_dense( units = numberOfOutputs,
+  vggModel |> layer_dense( units = numberOfOutputs,
     activation = layerActivation )
 
   return( vggModel )
@@ -399,34 +399,34 @@ createFullyConvolutionalVggModel2D <- function( inputImageSize,
 
     if( i == 1 )
       {
-      vggModel %>%
+      vggModel |>
         layer_conv_2d( input_shape = inputImageSize, filters = numberOfFilters,
                       kernel_size = convolutionKernelSize, activation = activation,
-                      padding = 'same' ) %>%
+                      padding = 'same' ) |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = activation, padding = 'same' )
       } else if( i == 2 ) {
-      vggModel %>%
+      vggModel |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = activation, padding = 'same' ) %>%
+                      activation = activation, padding = 'same' ) |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = activation, padding = 'same' )
       } else {
-      vggModel %>%
+      vggModel |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = activation, padding = 'same' ) %>%
+                      activation = activation, padding = 'same' ) |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = activation, padding = 'same' ) %>%
+                      activation = activation, padding = 'same' ) |>
         layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = activation, padding = 'same' )
       if( style == 19 )
         {
-        vggModel %>%
+        vggModel |>
           layer_conv_2d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                         activation = activation, padding = 'same' )
         }
       }
-    vggModel %>% layer_max_pooling_2d( pool_size = poolSize, strides = strides )
+    vggModel |> layer_max_pooling_2d( pool_size = poolSize, strides = strides )
     }
 
   return( vggModel )
@@ -494,34 +494,34 @@ createFullyConvolutionalVggModel3D <- function( inputImageSize,
 
     if( i == 1 )
       {
-      vggModel %>%
+      vggModel |>
         layer_conv_3d( input_shape = inputImageSize, filters = numberOfFilters,
                       kernel_size = convolutionKernelSize, activation = activation,
-                      padding = 'same' ) %>%
+                      padding = 'same' ) |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = activation, padding = 'same' )
       } else if( i == 2 ) {
-      vggModel %>%
+      vggModel |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = activation, padding = 'same' ) %>%
+                      activation = activation, padding = 'same' ) |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = activation, padding = 'same' )
       } else {
-      vggModel %>%
+      vggModel |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = activation, padding = 'same' ) %>%
+                      activation = activation, padding = 'same' ) |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
-                      activation = activation, padding = 'same' ) %>%
+                      activation = activation, padding = 'same' ) |>
         layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                       activation = activation, padding = 'same' )
       if( style == 19 )
         {
-        vggModel %>%
+        vggModel |>
           layer_conv_3d( filters = numberOfFilters, kernel_size = convolutionKernelSize,
                         activation = activation, padding = 'same' )
         }
       }
-    vggModel %>% layer_max_pooling_3d( pool_size = poolSize, strides = strides )
+    vggModel |> layer_max_pooling_3d( pool_size = poolSize, strides = strides )
     }
   return( vggModel )
 }

@@ -113,12 +113,12 @@ test_that( "layer_resample_tensor_* and layer_resample_tensor_to_target_tensor_*
 test_that( "layer_spatial_transformer_2d / 3d with an identity transform", {
   skip_if_no_keras()
   expectLayerOutput( s2, function( x ) {
-    localization <- x %>% keras::layer_flatten() %>%
+    localization <- x |> keras::layer_flatten() |>
       keras::layer_dense( 6L, weights = list( matrix( 0, prod( s2 ), 6 ), array( c( 1, 0, 0, 0, 1, 0 ) ) ) )
     layer_spatial_transformer_2d( list( x, localization ), resampledSize = c( 16L, 16L ) )
     }, expectedShape = s2 )
   expectLayerOutput( s3, function( x ) {
-    localization <- x %>% keras::layer_flatten() %>%
+    localization <- x |> keras::layer_flatten() |>
       keras::layer_dense( 12L, weights = list( matrix( 0, prod( s3 ), 12 ),
         array( c( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 ) ) ) )
     layer_spatial_transformer_3d( list( x, localization ), resampledSize = c( 8L, 8L, 8L ) )

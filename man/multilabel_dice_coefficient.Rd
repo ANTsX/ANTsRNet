@@ -39,7 +39,7 @@ model <- createUnetModel2D( c( 64, 64, 1 ) )
 
 dice_loss <- multilabel_dice_coefficient( smoothingFactor = 0.1 )
 
-model \%>\% compile( loss = dice_loss,
+model |> compile( loss = dice_loss,
   optimizer = optimizer_adam( learning_rate = 0.0001 ) )
 
 ########################################

@@ -149,7 +149,7 @@ brainMraVesselSegmentation <- function( mra, mask = NULL,
       {
       message( "  Predicting batch ", b, " of ", numberOfBatches )
       }
-    prediction[indices,,,,] <- model %>% predict( batchX, verbose = verbose )
+    prediction[indices,,,,] <- model |> predict( batchX, verbose = verbose )
     }
 
   if( verbose )

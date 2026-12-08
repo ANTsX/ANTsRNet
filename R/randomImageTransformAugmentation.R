@@ -136,9 +136,9 @@ randomImageTransformAugmentation <- function(
       randMask = randomMask( mymask, nsamples )
       aaDist = iMath( randMask, "MaurerDistance") +
         makeImage( mymask, rnorm( sum( mymask  ), sd=sdval ))
-      bb = iMath( randMask, "MD", mdval ) %>% smoothImage( smval )
+      bb = iMath( randMask, "MD", mdval ) |> smoothImage( smval )
       fields[[ k ]] =  bb
-      # * ( iMath( img, "Grad", 1.5 ) %>% iMath("Normalize") )
+      # * ( iMath( img, "Grad", 1.5 ) |> iMath("Normalize") )
       }
     warpTx = antsrTransformFromDisplacementField( mergeChannels( fields ) )
     fields = list( )
@@ -239,8 +239,8 @@ randomImageTransformAugmentation <- function(
 #' @examples
 #' \dontrun{
 #' library( ANTsR )
-#' i1 = ri( 1 ) %>% resampleImage( 4 )
-#' i2 = ri( 2 ) %>% resampleImage( 4 )
+#' i1 = ri( 1 ) |> resampleImage( 4 )
+#' i2 = ri( 2 ) |> resampleImage( 4 )
 #' reg = antsRegistration( i1, i2, 'SyN' )
 #' w =  composeTransformsToField( i1, reg$fwd )
 #' bw = basisWarp( list( w, w ), c( 0.25, 0.25 ), 2, 0 )

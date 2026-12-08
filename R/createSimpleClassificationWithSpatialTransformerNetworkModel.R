@@ -71,34 +71,34 @@ createSimpleClassificationWithSpatialTransformerNetworkModel2D <- function( inpu
   inputs <- layer_input( shape = inputImageSize )
 
   localization <- inputs
-  localization <- localization %>% layer_max_pooling_2d( pool_size = c( 2, 2 ) )
-  localization <- localization %>% layer_conv_2d( filters = 20, kernel_size = c( 5, 5 ) )
-  localization <- localization %>% layer_max_pooling_2d( pool_size = c( 2, 2 ) )
-  localization <- localization %>% layer_conv_2d( filters = 20, kernel_size = c( 5, 5 ) )
+  localization <- localization |> layer_max_pooling_2d( pool_size = c( 2, 2 ) )
+  localization <- localization |> layer_conv_2d( filters = 20, kernel_size = c( 5, 5 ) )
+  localization <- localization |> layer_max_pooling_2d( pool_size = c( 2, 2 ) )
+  localization <- localization |> layer_conv_2d( filters = 20, kernel_size = c( 5, 5 ) )
 
-  localization <- localization %>% layer_flatten()
-  localization <- localization %>% layer_dense( units = 50L )
-  localization <- localization %>% layer_activation( 'relu' )
+  localization <- localization |> layer_flatten()
+  localization <- localization |> layer_dense( units = 50L )
+  localization <- localization |> layer_activation( 'relu' )
 
   weights <- getInitialWeights2D( outputSize = 50L )
-  localization <- localization %>% layer_dense( units = 6L, weights = weights )
+  localization <- localization |> layer_dense( units = 6L, weights = weights )
 
   outputs <- layer_spatial_transformer_2d( list( inputs, localization ),
     resampledSize, transformType = 'affine', interpolatorType = 'linear',
     name = "layer_spatial_transformer" )
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_conv_2d( filters = 32L, kernel_size = c( 3, 3 ), padding = 'same' )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 2, 2 ) )
-  outputs <- outputs %>% layer_conv_2d( filters = 32L, kernel_size = c( 3, 3 ) )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 2, 2 ) )
-  outputs <- outputs %>% layer_flatten()
-  outputs <- outputs %>% layer_dense( units = 256L )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
-  outputs <- outputs %>% layer_dense( units = numberOfClassificationLabels )
+  outputs <- outputs |> layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 2, 2 ) )
+  outputs <- outputs |> layer_conv_2d( filters = 32L, kernel_size = c( 3, 3 ) )
+  outputs <- outputs |> layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 2, 2 ) )
+  outputs <- outputs |> layer_flatten()
+  outputs <- outputs |> layer_dense( units = 256L )
+  outputs <- outputs |> layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_dense( units = numberOfClassificationLabels )
 
-  outputs <- outputs %>% layer_activation('softmax')
+  outputs <- outputs |> layer_activation('softmax')
 
   stnModel <- keras_model( inputs = inputs, outputs = outputs )
 
@@ -181,34 +181,34 @@ createSimpleClassificationWithSpatialTransformerNetworkModel3D <- function( inpu
   inputs <- layer_input( shape = inputImageSize )
 
   localization <- inputs
-  localization <- localization %>% layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
-  localization <- localization %>% layer_conv_3d( filters = 20, kernel_size = c( 5, 5, 5 ) )
-  localization <- localization %>% layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
-  localization <- localization %>% layer_conv_3d( filters = 20, kernel_size = c( 5, 5, 5 ) )
+  localization <- localization |> layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
+  localization <- localization |> layer_conv_3d( filters = 20, kernel_size = c( 5, 5, 5 ) )
+  localization <- localization |> layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
+  localization <- localization |> layer_conv_3d( filters = 20, kernel_size = c( 5, 5, 5 ) )
 
-  localization <- localization %>% layer_flatten()
-  localization <- localization %>% layer_dense( units = 50L )
-  localization <- localization %>% layer_activation( 'relu' )
+  localization <- localization |> layer_flatten()
+  localization <- localization |> layer_dense( units = 50L )
+  localization <- localization |> layer_activation( 'relu' )
 
   weights <- getInitialWeights3D( outputSize = 50L )
-  localization <- localization %>% layer_dense( units = 12L, weights = weights )
+  localization <- localization |> layer_dense( units = 12L, weights = weights )
 
   outputs <- layer_spatial_transformer_3d( list( inputs, localization ),
     resampledSize, transformType = 'affine', interpolatorType = 'linear',
     name = "layer_spatial_transformer" )
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_conv_3d( filters = 32L, kernel_size = c( 3, 3, 3 ), padding = 'same' )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
-  outputs <- outputs %>% layer_conv_3d( filters = 32L, kernel_size = c( 3, 3, 3 ) )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
-  outputs <- outputs %>% layer_flatten()
-  outputs <- outputs %>% layer_dense( units = 256L )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
-  outputs <- outputs %>% layer_dense( units = numberOfClassificationLabels )
+  outputs <- outputs |> layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
+  outputs <- outputs |> layer_conv_3d( filters = 32L, kernel_size = c( 3, 3, 3 ) )
+  outputs <- outputs |> layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
+  outputs <- outputs |> layer_flatten()
+  outputs <- outputs |> layer_dense( units = 256L )
+  outputs <- outputs |> layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_dense( units = numberOfClassificationLabels )
 
-  outputs <- outputs %>% layer_activation_softmax()
+  outputs <- outputs |> layer_activation_softmax()
 
   stnModel <- keras_model( inputs = inputs, outputs = outputs )
 

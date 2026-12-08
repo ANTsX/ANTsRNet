@@ -42,11 +42,11 @@ followed by k-means clustering to produce a segmentation and probabilities.
 \examples{
 \dontrun{
 library(ANTsR)
-img <- ri( 1 )  \%>\% resampleImage( c(4,4) )  \%>\% iMath( "Normalize" )
+img <- ri( 1 )  |> resampleImage( c(4,4) )  |> iMath( "Normalize" )
 mask = randomMask( getMask( img ), 50 )
 patch = getNeighborhoodInMask( img, mask, c(3,3), boundary.condition = "NA" )
 uvaSegModel = uvaSegTrain( patch, k = 6 )
-tarImg = ri( 3 ) \%>\% resampleImage( c(4,4) )
+tarImg = ri( 3 ) |> resampleImage( c(4,4) )
 uvaSegmentation = uvaSeg(tarImg, uvaSegModel, k = 3, getMask( tarImg ) )
 }
 }

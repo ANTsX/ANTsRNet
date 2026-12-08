@@ -56,7 +56,7 @@ inputShape <- c( 100, 100, 100, 3 )
 input <- layer_input( shape = inputShape )
 
 numberOfFiltersFG <- 64L
-outputs <- input \%>\% layer_efficient_attention_3d( numberOfFiltersFG )
+outputs <- input |> layer_efficient_attention_3d( numberOfFiltersFG )
 
 model <- keras_model( inputs = input, outputs = outputs )
 }
