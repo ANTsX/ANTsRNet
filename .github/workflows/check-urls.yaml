@@ -21,21 +21,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check URLs (one HEAD request each, sequential, with delay)
+      - name: Check URLs (one HEAD request each, no download, sequential)
         shell: bash
         run: |
           grep -ohE 'https://ndownloader\.figshare\.com/files/[0-9]+' \
             R/getPretrainedNetwork.R R/getANTsXNetData.R | sort -u > urls.txt
           echo "Checking $(wc -l < urls.txt) URLs"
-          # figshare answers 403 to requests from GitHub's runners, so a 403
-          # means "blocked", not "missing": report it, but fail only on other codes.
+          # One HEAD request per URL, without following redirects: figshare
+          # answers an existing file with 302 to a presigned storage URL, and a
+          # missing one with 404. Following the redirect (-L) would send HEAD to
+          # the presigned URL, which is signed for GET only and always 403s.
+          # A 403 from figshare itself means the runner was blocked, not that
+          # the file is missing: report it, but do not count it as a failure.
           fail=0; blocked=0
           while read -r u; do
-            code=$(curl -s -o /dev/null -L -I --retry 2 --max-time 30 -w '%{http_code}' "$u")
-            if [ "$code" = "403" ]; then blocked=$((blocked+1))
-            elif [ "$code" != "200" ]; then echo "::warning::$u -> $code"; fail=$((fail+1)); fi
+            out=$(curl -s -o /dev/null -I --retry 2 --max-time 30 \
+                    -w '%{http_code} %{redirect_url}' "$u")
+            code=${out%% *}; loc=${out#* }
+            case "$code" in
+              200) ;;
+              30[1278]) if [ -z "$loc" ]; then echo "::warning::$u -> $code without Location"; fail=$((fail+1)); fi ;;
+              403) blocked=$((blocked+1)) ;;
+              *) echo "::warning::$u -> $code"; fail=$((fail+1)) ;;
+            esac
             sleep 0.5
           done < urls.txt
           echo "$fail URL(s) failed; $blocked blocked (403)"
-          if [ "$blocked" -gt 0 ]; then echo "::warning::$blocked URL(s) returned 403 (figshare blocks CI); not counted as failures"; fi
+          if [ "$blocked" -gt 0 ]; then echo "::warning::$blocked URL(s) returned 403 (figshare blocked the runner); not counted as failures"; fi
           [ "$fail" -eq 0 ]
