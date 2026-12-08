@@ -1,7 +1,7 @@
 
 # Python packages required by ANTsRNet in addition to the legacy Keras stack
 # declared by `keras::py_require_legacy_keras()` (tf-keras, tensorflow,
-# numpy < 2).
+# numpy < 2), plus the TensorFlow cap that numpy < 2 requires.
 antsxnetPythonPackages <- function()
 {
   # TensorFlow stopped publishing macOS x86_64 wheels after 2.16, while
@@ -12,7 +12,11 @@ antsxnetPythonPackages <- function()
     {
     tfp <- "tensorflow-probability[tf]<0.25"
     }
-  c( "h5py", "scipy", tfp )
+  # TensorFlow >= 2.20 wheels declare numpy >= 1.26 but are built against the
+  # NumPy 2 C-API, so with the numpy < 2 that legacy Keras needs they fail at
+  # import ("compiled against NumPy C-API version 0x12") and segfault when
+  # converting arrays.  2.19 is the last release that works with numpy 1.x.
+  c( "tensorflow<2.20", "h5py", "scipy", tfp )
 }
 
 # Set default options when package is loaded

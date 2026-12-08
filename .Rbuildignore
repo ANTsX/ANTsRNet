@@ -13,3 +13,5 @@ docs
 ^pkgdown$
 ^codecov\.yml$
 ^appveyor\.yml$
+^LICENSE\.md$
+^code_of_conduct\.md$

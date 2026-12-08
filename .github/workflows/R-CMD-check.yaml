@@ -59,7 +59,7 @@ jobs:
           cat DESCRIPTION
 
       # No pre-installed Python: ANTsRNet's .onLoad declares its Python stack
-      # with reticulate::py_require() (legacy tf-keras, numpy < 2, h5py, scipy,
+      # with reticulate::py_require() (legacy tf-keras, tensorflow < 2.20, numpy < 2, h5py, scipy,
       # tensorflow-probability), and reticulate provisions it with uv, exactly
       # as for users. Setting RETICULATE_PYTHON would disable py_require().
       - name: Cache uv (reticulate's Python environments)
