@@ -278,7 +278,7 @@ cerebellumMorphology <- function( t1, cerebellumMask = NULL,
         }
       }
 
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     decropToCerebellumTemplateSpace <- function( targetImage, referenceImage )
       {

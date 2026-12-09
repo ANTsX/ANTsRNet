@@ -553,14 +553,14 @@ wmhSegmentation <- function( flair, t1, whiteMatterMask = NULL,
     {
     message( "Total number of patches: ", totalNumberOfPatches )
     message( "Prediction batch size: ", predictionBatchSize )
-    message( "Number of batches: ", numberOfFullBatches )
+    message( "Number of batches: ", numberOfBatches )
     }
 
   prediction <- array( data = 0, dim = c( totalNumberOfPatches, patchSize, 1 ) )
   for( b in seq.int( numberOfBatches ) )
     {
     batchX <- NULL
-    if( b < numberOfFullBatches || residualNumberOfPatches == 0 )
+    if( b < numberOfBatches || residualNumberOfPatches == 0 )
       {
       batchX <- array( data = 0, dim = c( predictionBatchSize, patchSize, channelSize ) )
       } else {
@@ -576,7 +576,7 @@ wmhSegmentation <- function( flair, t1, whiteMatterMask = NULL,
       {
       message( "Predicting batch ", b, " of ", numberOfBatches )
       }
-    prediction[indices,,,,] <- model %>% predict( batchX, verbose = verbose )
+    prediction[indices,,,,] <- model |> predict( batchX, verbose = verbose )
     }
 
   wmhProbabilityImage <- reconstructImageFromPatches( drop( prediction ),

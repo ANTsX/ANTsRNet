@@ -326,7 +326,7 @@ mouseCorticalThickness <- function( t2, mask = NULL,
   otherMatter <- parcellation$probabilityImages[[3]] + parcellation$probabilityImages[[4]]
 
   kk <- kellyKapowski( s = kkSegmentation, g = corticalMatter, w = otherMatter,
-                      its = 45, r = 0.0025, m = 1.5, x = 0, t = 10, verbose = verbose )
+                      its = 45, r = 0.0025, m = 1.5, x = 0, timeSigma = 10, verbose = verbose )
 
   if( ! returnIsotropicOutput )
     {

@@ -74,7 +74,7 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
       numberOfResidualBlocks = 16, numberOfFiltersAtBaseLayer = c( 64, 64 ) )
       {
       self$lowResolutionImageSize <- lowResolutionImageSize
-      self$numberOfChannels <- tail( self$lowResolutionImageSize, 1 )
+      self$numberOfChannels <- utils::tail( self$lowResolutionImageSize, 1 )
       self$numberOfResidualBlocks <- numberOfResidualBlocks
       self$numberOfFiltersAtBaseLayer <- numberOfFiltersAtBaseLayer
       self$useImageNetWeights <- useImageNetWeights
@@ -198,24 +198,24 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
 
         if( self$dimensionality == 2 )
           {
-          input <- input %>% layer_conv_2d( filters = numberOfFilters,
+          input <- input |> layer_conv_2d( filters = numberOfFilters,
             kernel_size = kernelSize, strides = 1, padding = 'same' )
           } else {
-          input <- input %>% layer_conv_3d( filters = numberOfFilters,
+          input <- input |> layer_conv_3d( filters = numberOfFilters,
             kernel_size = kernelSize, strides = 1, padding = 'same' )
           }
-        input <- input %>% layer_activation_relu()
-        input <- input %>% layer_batch_normalization( momentum = 0.8 )
+        input <- input |> layer_activation_relu()
+        input <- input |> layer_batch_normalization( momentum = 0.8 )
         if( self$dimensionality == 2 )
           {
-          input <- input %>% layer_conv_2d( filters = numberOfFilters,
+          input <- input |> layer_conv_2d( filters = numberOfFilters,
             kernel_size = kernelSize, strides = 1, padding = 'same' )
           } else {
-          input <- input %>% layer_conv_3d( filters = numberOfFilters,
+          input <- input |> layer_conv_3d( filters = numberOfFilters,
             kernel_size = kernelSize, strides = 1, padding = 'same' )
           }
-        input <- input %>% layer_batch_normalization( momentum = 0.8 )
-        input <- list( input, shortcut ) %>% layer_add()
+        input <- input |> layer_batch_normalization( momentum = 0.8 )
+        input <- list( input, shortcut ) |> layer_add()
         return( input )
         }
 
@@ -224,15 +224,15 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
         model <- input
         if( self$dimensionality == 2 )
           {
-          model <- model %>% layer_upsampling_2d( size = 2 )
-          model <- model %>% layer_conv_2d( filters = numberOfFilters,
+          model <- model |> layer_upsampling_2d( size = 2 )
+          model <- model |> layer_conv_2d( filters = numberOfFilters,
             kernel_size = kernelSize, strides = 1, padding = 'same' )
           } else {
-          model <- model %>% layer_upsampling_3d( size = 2 )
-          model <- model %>% layer_conv_3d( filters = numberOfFilters,
+          model <- model |> layer_upsampling_3d( size = 2 )
+          model <- model |> layer_conv_3d( filters = numberOfFilters,
             kernel_size = kernelSize, strides = 1, padding = 'same' )
           }
-        model <- model %>% layer_activation_relu()
+        model <- model |> layer_activation_relu()
         return( model )
         }
 
@@ -241,33 +241,33 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
       preResidual <- image
       if( self$dimensionality == 2 )
         {
-        preResidual <- preResidual %>% layer_conv_2d( filters = numberOfFilters,
+        preResidual <- preResidual |> layer_conv_2d( filters = numberOfFilters,
           kernel_size = 9, strides = 1, padding = 'same' )
         } else {
-        preResidual <- preResidual %>% layer_conv_3d( filters = numberOfFilters,
+        preResidual <- preResidual |> layer_conv_3d( filters = numberOfFilters,
           kernel_size = 9, strides = 1, padding = 'same' )
         }
-      preResidual <- preResidual %>% layer_activation_relu()
+      preResidual <- preResidual |> layer_activation_relu()
 
-      residuals <- preResidual %>% buildResidualBlock(
+      residuals <- preResidual |> buildResidualBlock(
         numberOfFilters = self$numberOfFiltersAtBaseLayer[1] )
       for( i in seq_len( self$numberOfResidualBlocks - 1 ) )
         {
-        residuals <- residuals %>% buildResidualBlock(
+        residuals <- residuals |> buildResidualBlock(
           numberOfFilters = self$numberOfFiltersAtBaseLayer[1] )
         }
 
       postResidual <- residuals
       if( self$dimensionality == 2 )
         {
-        postResidual <- postResidual %>% layer_conv_2d( filters = numberOfFilters,
+        postResidual <- postResidual |> layer_conv_2d( filters = numberOfFilters,
           kernel_size = 3, strides = 1, padding = 'same' )
         } else {
-        postResidual <- postResidual %>% layer_conv_3d( filters = numberOfFilters,
+        postResidual <- postResidual |> layer_conv_3d( filters = numberOfFilters,
           kernel_size = 3, strides = 1, padding = 'same' )
         }
-      postResidual <- postResidual %>% layer_batch_normalization( momentum = 0.8 )
-      model <- list( postResidual, preResidual ) %>% layer_add()
+      postResidual <- postResidual |> layer_batch_normalization( momentum = 0.8 )
+      model <- list( postResidual, preResidual ) |> layer_add()
 
       # upsampling
 
@@ -286,11 +286,11 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
 
       if( self$dimensionality == 2 )
         {
-        model <- model %>% layer_conv_2d( filters = self$numberOfChannels,
+        model <- model |> layer_conv_2d( filters = self$numberOfChannels,
           kernel_size = 9, strides = 1, padding = 'same',
           activation = 'tanh' )
         } else {
-        postResidual <- model %>% layer_conv_3d( filters = self$numberOfChannels,
+        postResidual <- model |> layer_conv_3d( filters = self$numberOfChannels,
           kernel_size = 9, strides = 1, padding = 'same',
           activation = 'tanh' )
         }
@@ -308,40 +308,40 @@ SuperResolutionGanModel <- R6::R6Class( "SuperResolutionGanModel",
         layer <- input
         if( self$dimensionality == 2 )
           {
-          layer <- layer %>% layer_conv_2d( numberOfFilters,
+          layer <- layer |> layer_conv_2d( numberOfFilters,
              kernel_size = kernelSize, strides = strides, padding = 'same' )
           } else {
-          layer <- layer %>% layer_conv_3d( numberOfFilters,
+          layer <- layer |> layer_conv_3d( numberOfFilters,
              kernel_size = kernelSize, strides = strides, padding = 'same' )
           }
-        layer <- layer %>% layer_activation_leaky_relu( alpha = 0.2 )
+        layer <- layer |> layer_activation_leaky_relu( alpha = 0.2 )
         if( normalization == TRUE )
           {
-          layer <- layer %>% layer_batch_normalization( momentum = 0.8 )
+          layer <- layer |> layer_batch_normalization( momentum = 0.8 )
           }
         return( layer )
         }
 
       image <- layer_input( shape = self$highResolutionImageSize )
 
-      model <- image %>% buildLayer( self$numberOfFiltersAtBaseLayer[2],
+      model <- image |> buildLayer( self$numberOfFiltersAtBaseLayer[2],
         normalization = FALSE )
-      model <- model %>% buildLayer( self$numberOfFiltersAtBaseLayer[2],
+      model <- model |> buildLayer( self$numberOfFiltersAtBaseLayer[2],
         strides = 2 )
-      model <- model %>% buildLayer( self$numberOfFiltersAtBaseLayer[2] * 2 )
-      model <- model %>% buildLayer( self$numberOfFiltersAtBaseLayer[2] * 2,
+      model <- model |> buildLayer( self$numberOfFiltersAtBaseLayer[2] * 2 )
+      model <- model |> buildLayer( self$numberOfFiltersAtBaseLayer[2] * 2,
         strides = 2 )
-      model <- model %>% buildLayer( self$numberOfFiltersAtBaseLayer[2] * 4 )
-      model <- model %>% buildLayer( self$numberOfFiltersAtBaseLayer[2] * 4,
+      model <- model |> buildLayer( self$numberOfFiltersAtBaseLayer[2] * 4 )
+      model <- model |> buildLayer( self$numberOfFiltersAtBaseLayer[2] * 4,
         strides = 2 )
-      model <- model %>% buildLayer( self$numberOfFiltersAtBaseLayer[2] * 8 )
-      model <- model %>% buildLayer( self$numberOfFiltersAtBaseLayer[2] * 8,
+      model <- model |> buildLayer( self$numberOfFiltersAtBaseLayer[2] * 8 )
+      model <- model |> buildLayer( self$numberOfFiltersAtBaseLayer[2] * 8,
         strides = 2 )
 
-      model <- model %>%
+      model <- model |>
         layer_dense( units = self$numberOfFiltersAtBaseLayer[2] * 16 )
-      model <- model %>% layer_activation_leaky_relu( alpha = 0.2 )
-      validity <- model %>% layer_dense( units = 1, activation = 'sigmoid' )
+      model <- model |> layer_activation_leaky_relu( alpha = 0.2 )
+      validity <- model |> layer_dense( units = 1, activation = 'sigmoid' )
 
       discriminator <- keras_model( inputs = image, outputs = validity )
       return( discriminator )

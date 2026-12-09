@@ -29,16 +29,16 @@ createResNetSuperResolutionModel2D <- function( inputImageSize,
 
   residualBlock2D <- function( model, numberOfFilters, convolutionKernelSize )
     {
-    block <- model %>% layer_conv_2d( filters = numberOfFilters,
+    block <- model |> layer_conv_2d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, activation = 'linear',
       padding = 'same' )
 
-    block <- block %>% layer_batch_normalization()
-    block <- block %>% layer_activation( activation = 'relu' )
-    block <- block %>% layer_conv_2d( filters = numberOfFilters,
+    block <- block |> layer_batch_normalization()
+    block <- block |> layer_activation( activation = 'relu' )
+    block <- block |> layer_conv_2d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, activation = 'linear',
       padding = 'same' )
-    block <- block %>% layer_batch_normalization()
+    block <- block |> layer_batch_normalization()
     block <- layer_add( list( model, block ) )
 
     return( block )
@@ -46,8 +46,8 @@ createResNetSuperResolutionModel2D <- function( inputImageSize,
 
   upscaleBlock2D <- function( model, numberOfFilters, convolutionKernelSize )
     {
-    block <- model %>% layer_upsampling_2d()
-    block <- block %>% layer_conv_2d( filters = numberOfFilters,
+    block <- model |> layer_upsampling_2d()
+    block <- block |> layer_conv_2d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, activation = 'relu',
       padding = 'same' )
     return( block )
@@ -56,7 +56,7 @@ createResNetSuperResolutionModel2D <- function( inputImageSize,
   resNetBlock2D <- function( inputs,  numberOfFilters,
     convolutionKernelSize, numberOfResidualBlocks  )
   {
-  outputs <- inputs %>% layer_conv_2d( filters = numberOfFilters,
+  outputs <- inputs |> layer_conv_2d( filters = numberOfFilters,
     kernel_size = convolutionKernelSize, activation = 'relu',
     padding = 'same' )
 
@@ -88,9 +88,9 @@ createResNetSuperResolutionModel2D <- function( inputImageSize,
       }
     }
 
-  numberOfChannels <- tail( inputImageSize, 1 )
+  numberOfChannels <- utils::tail( inputImageSize, 1 )
 
-  outputs <- outputs %>% layer_conv_2d( filters = numberOfChannels,
+  outputs <- outputs |> layer_conv_2d( filters = numberOfChannels,
     kernel_size = convolutionKernelSize, activation = 'linear',
     padding = 'same' )
 
@@ -131,16 +131,16 @@ createResNetSuperResolutionModel3D <- function( inputImageSize,
 
   residualBlock3D <- function( model, numberOfFilters, convolutionKernelSize )
     {
-    block <- model %>% layer_conv_3d( filters = numberOfFilters,
+    block <- model |> layer_conv_3d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, activation = 'linear',
       padding = 'same' )
 
-    block <- block %>% layer_batch_normalization()
-    block <- block %>% layer_activation( activation = 'relu' )
-    block <- block %>% layer_conv_3d( filters = numberOfFilters,
+    block <- block |> layer_batch_normalization()
+    block <- block |> layer_activation( activation = 'relu' )
+    block <- block |> layer_conv_3d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, activation = 'linear',
       padding = 'same' )
-    block <- block %>% layer_batch_normalization()
+    block <- block |> layer_batch_normalization()
     block <- layer_add( list( model, block ) )
 
     return( block )
@@ -148,8 +148,8 @@ createResNetSuperResolutionModel3D <- function( inputImageSize,
 
   upscaleBlock3D <- function( model, numberOfFilters, convolutionKernelSize )
     {
-    block <- model %>% layer_upsampling_3d()
-    block <- block %>% layer_conv_3d( filters = numberOfFilters,
+    block <- model |> layer_upsampling_3d()
+    block <- block |> layer_conv_3d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, activation = 'relu',
       padding = 'same' )
 
@@ -159,7 +159,7 @@ createResNetSuperResolutionModel3D <- function( inputImageSize,
   resNetBlock3D <- function( model,  numberOfFilters,
     convolutionKernelSize, numberOfResidualBlocks  )
     {
-    outputs <- model %>% layer_conv_3d( filters = numberOfFilters,
+    outputs <- model |> layer_conv_3d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize, activation = 'relu',
       padding = 'same' )
 
@@ -188,9 +188,9 @@ createResNetSuperResolutionModel3D <- function( inputImageSize,
       }
     }
 
-  numberOfChannels <- tail( inputImageSize, 1 )
+  numberOfChannels <- utils::tail( inputImageSize, 1 )
 
-  outputs <- outputs %>% layer_conv_3d( filters = numberOfChannels,
+  outputs <- outputs |> layer_conv_3d( filters = numberOfChannels,
     kernel_size = convolutionKernelSize, activation = 'linear',
     padding = 'same' )
 

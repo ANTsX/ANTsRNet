@@ -88,7 +88,7 @@
 #' }
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
-#' model %>% compile( loss = loss_dice,
+#' model |> compile( loss = loss_dice,
 #'   optimizer = optimizer_adam( lr = 0.0001 ),
 #'   metrics = c( metric_multilabel_dice_coefficient,
 #'     metric_categorical_crossentropy ) )
@@ -98,7 +98,7 @@
 #' # Fit the model
 #' 
 #' # checkpoint_file = tempfile(fileext = ".h5")
-#' # track <- model %>% fit( X_train, Y_train,
+#' # track <- model |> fit( X_train, Y_train,
 #' #              epochs = 5, batch_size = 4, verbose = 1, shuffle = TRUE,
 #' #              callbacks = list(
 #' #                callback_model_checkpoint( checkpoint_file,
@@ -144,30 +144,30 @@ createDenseUnetModel2D <- function( inputImageSize,
   {
     # Bottleneck layer
 
-    model <- model %>% layer_batch_normalization( axis = concatenationAxis )
-    model <- model %>% layer_scale( axis = concatenationAxis )
-    model <- model %>% layer_activation( activation = 'relu' )
-    model <- model %>% layer_conv_2d( filters = as.integer(numberOfFilters * 4),
+    model <- model |> layer_batch_normalization( axis = concatenationAxis )
+    model <- model |> layer_scale( axis = concatenationAxis )
+    model <- model |> layer_activation( activation = 'relu' )
+    model <- model |> layer_conv_2d( filters = as.integer(numberOfFilters * 4),
                                       kernel_size = c( 1L, 1L ), use_bias = FALSE )
 
     if( dropoutRate > 0.0 )
     {
-      model <- model %>% layer_dropout( rate = dropoutRate )
+      model <- model |> layer_dropout( rate = dropoutRate )
     }
 
     # Convolution layer
 
-    model <- model %>% layer_batch_normalization( axis = concatenationAxis,
+    model <- model |> layer_batch_normalization( axis = concatenationAxis,
                                                   epsilon = 1.1e-5 )
-    model <- model %>% layer_scale( axis = concatenationAxis )
-    model <- model %>% layer_activation( activation = 'relu' )
-    model <- model %>% layer_zero_padding_2d( padding = c( 1L, 1L ) )
-    model <- model %>% layer_conv_2d( filters = as.integer(numberOfFilters),
+    model <- model |> layer_scale( axis = concatenationAxis )
+    model <- model |> layer_activation( activation = 'relu' )
+    model <- model |> layer_zero_padding_2d( padding = c( 1L, 1L ) )
+    model <- model |> layer_conv_2d( filters = as.integer(numberOfFilters),
                                       kernel_size = kernelSize, use_bias = FALSE )
 
     if( dropoutRate > 0.0 )
     {
-      model <- model %>% layer_dropout( rate = dropoutRate )
+      model <- model |> layer_dropout( rate = dropoutRate )
     }
 
     return( model )
@@ -176,21 +176,21 @@ createDenseUnetModel2D <- function( inputImageSize,
   transition2D <- function( model, numberOfFilters, compressionRate = 1.0,
                             dropoutRate = 0.0, weightDecay = 1e-4 )
   {
-    model <- model %>% layer_batch_normalization( axis = concatenationAxis,
+    model <- model |> layer_batch_normalization( axis = concatenationAxis,
                                                   gamma_regularizer = regularizer_l2( weightDecay ),
                                                   beta_regularizer = regularizer_l2( weightDecay ) )
-    model <- model %>% layer_scale( axis = concatenationAxis )
-    model <- model %>% layer_activation( activation = 'relu' )
-    model <- model %>% layer_conv_2d( filters =
+    model <- model |> layer_scale( axis = concatenationAxis )
+    model <- model |> layer_activation( activation = 'relu' )
+    model <- model |> layer_conv_2d( filters =
                                         as.integer( numberOfFilters * compressionRate ),
                                       kernel_size = c( 1L, 1L ), use_bias = FALSE )
 
     if( dropoutRate > 0.0 )
     {
-      model <- model %>% layer_dropout( rate = dropoutRate )
+      model <- model |> layer_dropout( rate = dropoutRate )
     }
 
-    model <- model %>% layer_average_pooling_2d( pool_size = c( 2L, 2L ),
+    model <- model |> layer_average_pooling_2d( pool_size = c( 2L, 2L ),
                                                  strides = c( 2L, 2L ) )
     return( model )
   }
@@ -228,20 +228,20 @@ createDenseUnetModel2D <- function( inputImageSize,
   # Initial convolution
 
   concatenationAxis = as.integer(concatenationAxis)
-  outputs <- inputs %>% layer_zero_padding_2d( padding = c( 3L, 3L ) )
-  outputs <- outputs %>% layer_conv_2d( filters = initialNumberOfFilters,
+  outputs <- inputs |> layer_zero_padding_2d( padding = c( 3L, 3L ) )
+  outputs <- outputs |> layer_conv_2d( filters = initialNumberOfFilters,
                                         kernel_size = c( 7L, 7L ),
                                         strides = c( 2L, 2L ), use_bias = FALSE )
-  outputs <- outputs %>% layer_batch_normalization( epsilon = 1.1e-5,
+  outputs <- outputs |> layer_batch_normalization( epsilon = 1.1e-5,
                                                     axis = concatenationAxis )
-  outputs <- outputs %>% layer_scale( axis = concatenationAxis )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_scale( axis = concatenationAxis )
+  outputs <- outputs |> layer_activation( activation = "relu" )
 
   boxLayers[[boxCount]] <- outputs
   boxCount <- boxCount + 1
 
-  outputs <- outputs %>% layer_zero_padding_2d( padding = c( 1L, 1L ) )
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 3L, 3L ),
+  outputs <- outputs |> layer_zero_padding_2d( padding = c( 1L, 1L ) )
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 3L, 3L ),
                                                strides = c( 2L, 2L ) )
 
   # Add dense blocks
@@ -276,18 +276,18 @@ createDenseUnetModel2D <- function( inputImageSize,
   outputs <- denseBlockLayer$model
   nFilters <- denseBlockLayer$numberOfFilters
 
-  outputs <- outputs %>% layer_batch_normalization(
+  outputs <- outputs |> layer_batch_normalization(
     epsilon = 1.1e-5,
     axis = concatenationAxis )
-  outputs <- outputs %>% layer_scale( axis = concatenationAxis )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_scale( axis = concatenationAxis )
+  outputs <- outputs |> layer_activation( activation = "relu" )
 
   boxLayers[[boxCount]] <- outputs
   boxCount <- boxCount - 1
 
-  localNumberOfFilters <- tail( unlist(
+  localNumberOfFilters <- utils::tail( unlist(
     K$int_shape( boxLayers[[boxCount+1]] ) ), 1 )
-  localLayer <- boxLayers[[boxCount]] %>% layer_conv_2d(
+  localLayer <- boxLayers[[boxCount]] |> layer_conv_2d(
     filters = localNumberOfFilters,
     kernel_size = c( 1L, 1L ), padding = 'same',
     kernel_initializer = 'normal' )
@@ -295,23 +295,23 @@ createDenseUnetModel2D <- function( inputImageSize,
 
   for( i in seq_len( numberOfDenseBlocks - 1 ) )
   {
-    upsamplingLayer <- outputs %>% layer_upsampling_2d( size = c( 2L, 2L ) )
+    upsamplingLayer <- outputs |> layer_upsampling_2d( size = c( 2L, 2L ) )
     outputs <- layer_add( list( localLayer, upsamplingLayer ) )
 
     localLayer <- boxLayers[[boxCount]]
     boxCount <- boxCount - 1
 
-    localNumberOfFilters <- tail( unlist( K$int_shape( boxLayers[[boxCount+1]] ) ), 1 )
-    outputs <- outputs %>% layer_conv_2d( filters = localNumberOfFilters,
+    localNumberOfFilters <- utils::tail( unlist( K$int_shape( boxLayers[[boxCount+1]] ) ), 1 )
+    outputs <- outputs |> layer_conv_2d( filters = localNumberOfFilters,
                                           kernel_size = c( 3L, 3L ), padding = 'same', kernel_initializer = 'normal' )
 
     if( i == numberOfDenseBlocks - 1 )
     {
-      outputs <- outputs %>% layer_dropout( rate = 0.3 )
+      outputs <- outputs |> layer_dropout( rate = 0.3 )
     }
 
-    outputs <- outputs %>% layer_batch_normalization()
-    outputs <- outputs %>% layer_activation( activation = "relu" )
+    outputs <- outputs |> layer_batch_normalization()
+    outputs <- outputs |> layer_activation( activation = "relu" )
   }
 
   convActivation <- ''
@@ -328,7 +328,7 @@ createDenseUnetModel2D <- function( inputImageSize,
     }
 
   numberOfOutputs = as.integer(numberOfOutputs)
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_conv_2d( filters = numberOfOutputs,
                    kernel_size = c( 1L, 1L ),
                    activation = convActivation,
@@ -393,7 +393,7 @@ createDenseUnetModel2D <- function( inputImageSize,
 #' }
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
-#' model %>% compile( loss = loss_dice,
+#' model |> compile( loss = loss_dice,
 #'   optimizer = optimizer_adam( lr = 0.0001 ),
 #'   metrics = c( metric_multilabel_dice_coefficient,
 #'     metric_categorical_crossentropy ) )
@@ -432,31 +432,31 @@ createDenseUnetModel3D <- function( inputImageSize,
     # Bottleneck layer
     concatenationAxis = as.integer(concatenationAxis)
 
-    model <- model %>% layer_batch_normalization( axis = concatenationAxis )
-    model <- model %>% layer_scale( axis = concatenationAxis )
-    model <- model %>% layer_activation( activation = 'relu' )
-    model <- model %>% layer_conv_3d( filters = as.integer(numberOfFilters * 4),
+    model <- model |> layer_batch_normalization( axis = concatenationAxis )
+    model <- model |> layer_scale( axis = concatenationAxis )
+    model <- model |> layer_activation( activation = 'relu' )
+    model <- model |> layer_conv_3d( filters = as.integer(numberOfFilters * 4),
                                       kernel_size = c( 1L, 1L, 1L ), use_bias = FALSE )
 
     if( dropoutRate > 0.0 )
     {
-      model <- model %>% layer_dropout( rate = dropoutRate )
+      model <- model |> layer_dropout( rate = dropoutRate )
     }
 
     # Convolution layer
 
-    model <- model %>% layer_batch_normalization( axis = concatenationAxis,
+    model <- model |> layer_batch_normalization( axis = concatenationAxis,
                                                   epsilon = 1.1e-5 )
-    model <- model %>% layer_scale( axis = concatenationAxis )
-    model <- model %>% layer_activation( activation = 'relu' )
-    model <- model %>% layer_zero_padding_3d( padding = c( 1L, 1L, 1L ) )
-    model <- model %>% layer_conv_3d( filters = numberOfFilters,
+    model <- model |> layer_scale( axis = concatenationAxis )
+    model <- model |> layer_activation( activation = 'relu' )
+    model <- model |> layer_zero_padding_3d( padding = c( 1L, 1L, 1L ) )
+    model <- model |> layer_conv_3d( filters = numberOfFilters,
                                       kernel_size = kernelSize,
                                       use_bias = FALSE )
 
     if( dropoutRate > 0.0 )
     {
-      model <- model %>% layer_dropout( rate = dropoutRate )
+      model <- model |> layer_dropout( rate = dropoutRate )
     }
 
     return( model )
@@ -465,21 +465,21 @@ createDenseUnetModel3D <- function( inputImageSize,
   transition3D <- function( model, numberOfFilters, compressionRate = 1.0,
                             dropoutRate = 0.0, weightDecay = 1e-4 )
   {
-    model <- model %>% layer_batch_normalization( axis = concatenationAxis,
+    model <- model |> layer_batch_normalization( axis = concatenationAxis,
                                                   gamma_regularizer = regularizer_l2( weightDecay ),
                                                   beta_regularizer = regularizer_l2( weightDecay ) )
-    model <- model %>% layer_scale( axis = concatenationAxis )
-    model <- model %>% layer_activation( activation = 'relu' )
-    model <- model %>% layer_conv_3d( filters =
+    model <- model |> layer_scale( axis = concatenationAxis )
+    model <- model |> layer_activation( activation = 'relu' )
+    model <- model |> layer_conv_3d( filters =
                                         as.integer( numberOfFilters * compressionRate ),
                                       kernel_size = c( 1L, 1L, 1L ), use_bias = FALSE )
 
     if( dropoutRate > 0.0 )
     {
-      model <- model %>% layer_dropout( rate = dropoutRate )
+      model <- model |> layer_dropout( rate = dropoutRate )
     }
 
-    model <- model %>% layer_average_pooling_3d( pool_size = c( 2L, 2L, 2L ),
+    model <- model |> layer_average_pooling_3d( pool_size = c( 2L, 2L, 2L ),
                                                  strides = c( 2L, 2L, 2L ) )
     return( model )
   }
@@ -516,20 +516,20 @@ createDenseUnetModel3D <- function( inputImageSize,
 
   # Initial convolution
 
-  outputs <- inputs %>% layer_zero_padding_3d( padding = c( 3L, 3L, 3L ) )
-  outputs <- outputs %>% layer_conv_3d( filters = initialNumberOfFilters,
+  outputs <- inputs |> layer_zero_padding_3d( padding = c( 3L, 3L, 3L ) )
+  outputs <- outputs |> layer_conv_3d( filters = initialNumberOfFilters,
                                         kernel_size = c( 7L, 7L, 7L ),
                                         strides = c( 2L, 2L, 2L ), use_bias = FALSE )
-  outputs <- outputs %>% layer_batch_normalization( epsilon = 1.1e-5,
+  outputs <- outputs |> layer_batch_normalization( epsilon = 1.1e-5,
                                                     axis = concatenationAxis )
-  outputs <- outputs %>% layer_scale( axis = concatenationAxis )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_scale( axis = concatenationAxis )
+  outputs <- outputs |> layer_activation( activation = "relu" )
 
   boxLayers[[boxCount]] <- outputs
   boxCount <- boxCount + 1
 
-  outputs <- outputs %>% layer_zero_padding_3d( padding = c( 1L, 1L, 1L ) )
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 3L, 3L, 3L ),
+  outputs <- outputs |> layer_zero_padding_3d( padding = c( 1L, 1L, 1L ) )
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 3L, 3L, 3L ),
                                                strides = c( 2L, 2L, 2L ) )
 
   # Add dense blocks
@@ -563,16 +563,16 @@ createDenseUnetModel3D <- function( inputImageSize,
   outputs <- denseBlockLayer$model
   nFilters <- denseBlockLayer$numberOfFilters
 
-  outputs <- outputs %>% layer_batch_normalization( epsilon = 1.1e-5,
+  outputs <- outputs |> layer_batch_normalization( epsilon = 1.1e-5,
                                                     axis = concatenationAxis )
-  outputs <- outputs %>% layer_scale( axis = concatenationAxis )
-  outputs <- outputs %>% layer_activation( activation = "relu" )
+  outputs <- outputs |> layer_scale( axis = concatenationAxis )
+  outputs <- outputs |> layer_activation( activation = "relu" )
 
   boxLayers[[boxCount]] <- outputs
   boxCount <- boxCount - 1
 
-  localNumberOfFilters <- tail( unlist( K$int_shape( boxLayers[[boxCount+1]] ) ), 1 )
-  localLayer <- boxLayers[[boxCount]] %>% layer_conv_3d( filters = localNumberOfFilters,
+  localNumberOfFilters <- utils::tail( unlist( K$int_shape( boxLayers[[boxCount+1]] ) ), 1 )
+  localLayer <- boxLayers[[boxCount]] |> layer_conv_3d( filters = localNumberOfFilters,
                                                          kernel_size = c( 1L, 1L, 1L ),
                                                          padding = 'same',
                                                          kernel_initializer = 'normal' )
@@ -580,24 +580,24 @@ createDenseUnetModel3D <- function( inputImageSize,
 
   for( i in seq_len( numberOfDenseBlocks - 1 ) )
   {
-    upsamplingLayer <- outputs %>% layer_upsampling_3d( size = c( 2L, 2L, 2L ) )
+    upsamplingLayer <- outputs |> layer_upsampling_3d( size = c( 2L, 2L, 2L ) )
     outputs <- layer_add( list( localLayer, upsamplingLayer ) )
 
     localLayer <- boxLayers[[boxCount]]
     boxCount <- boxCount - 1
 
-    localNumberOfFilters <- tail( unlist( K$int_shape( boxLayers[[boxCount+1]] ) ), 1 )
-    outputs <- outputs %>% layer_conv_3d( filters = localNumberOfFilters,
+    localNumberOfFilters <- utils::tail( unlist( K$int_shape( boxLayers[[boxCount+1]] ) ), 1 )
+    outputs <- outputs |> layer_conv_3d( filters = localNumberOfFilters,
                                           kernel_size = c( 3L, 3L, 3L ), padding = 'same',
                                           kernel_initializer = 'normal' )
 
     if( i == numberOfDenseBlocks )
     {
-      outputs <- outputs %>% layer_dropout( rate = 0.3 )
+      outputs <- outputs |> layer_dropout( rate = 0.3 )
     }
 
-    outputs <- outputs %>% layer_batch_normalization()
-    outputs <- outputs %>% layer_activation( activation = "relu" )
+    outputs <- outputs |> layer_batch_normalization()
+    outputs <- outputs |> layer_activation( activation = "relu" )
   }
 
   convActivation <- ''
@@ -612,7 +612,7 @@ createDenseUnetModel3D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_conv_3d( filters = numberOfOutputs,
                    kernel_size = c( 1L, 1L, 1L ), activation = convActivation,
                    kernel_initializer = 'normal' )

@@ -31,11 +31,11 @@ createDenoisingAutoEncoderSuperResolutionModel2D <- function( inputImageSize,
     {
     if( i == 1 )
       {
-      encodingConvolutionLayers[[i]] <- inputs %>%
+      encodingConvolutionLayers[[i]] <- inputs |>
         layer_conv_2d( filters = numberOfFilters, activation = 'relu',
           kernel_size = convolutionKernelSizes[[1]], padding = 'same' )
       } else {
-      encodingConvolutionLayers[[i]] <- encodingConvolutionLayers[[i-1]] %>%
+      encodingConvolutionLayers[[i]] <- encodingConvolutionLayers[[i-1]] |>
         layer_conv_2d( filters = numberOfFilters, activation = 'relu',
           kernel_size = convolutionKernelSizes[[1]], padding = 'same' )
       }
@@ -46,7 +46,7 @@ createDenoisingAutoEncoderSuperResolutionModel2D <- function( inputImageSize,
     {
     index <- length( encodingConvolutionLayers ) - i + 1
 
-    deconvolution <- outputs %>%
+    deconvolution <- outputs |>
       layer_conv_2d_transpose( filters = numberOfFilters,
         kernel_size = convolutionKernelSizes[[1]],
         padding = 'same' )
@@ -54,9 +54,9 @@ createDenoisingAutoEncoderSuperResolutionModel2D <- function( inputImageSize,
       list( encodingConvolutionLayers[[index]], deconvolution ) )
     }
 
-  numberOfChannels <- tail( inputImageSize, 1 )
+  numberOfChannels <- utils::tail( inputImageSize, 1 )
 
-  outputs <- outputs %>% layer_conv_2d( filters = numberOfChannels,
+  outputs <- outputs |> layer_conv_2d( filters = numberOfChannels,
     kernel_size = convolutionKernelSizes[[2]], activation = "linear",
     padding = 'same' )
 
@@ -99,11 +99,11 @@ createDenoisingAutoEncoderSuperResolutionModel3D <- function( inputImageSize,
     {
     if( i == 1 )
       {
-      encodingConvolutionLayers[[i]] <- inputs %>%
+      encodingConvolutionLayers[[i]] <- inputs |>
         layer_conv_3d( filters = numberOfFilters, activation = 'relu',
           kernel_size = convolutionKernelSizes[[1]], padding = 'same' )
       } else {
-      encodingConvolutionLayers[[i]] <- encodingConvolutionLayers[[i-1]] %>%
+      encodingConvolutionLayers[[i]] <- encodingConvolutionLayers[[i-1]] |>
         layer_conv_3d( filters = numberOfFilters, activation = 'relu',
           kernel_size = convolutionKernelSizes[[1]], padding = 'same' )
       }
@@ -114,7 +114,7 @@ createDenoisingAutoEncoderSuperResolutionModel3D <- function( inputImageSize,
     {
     index <- length( encodingConvolutionLayers ) - i + 1
 
-    deconvolution <- outputs %>%
+    deconvolution <- outputs |>
       layer_conv_3d_transpose( filters = numberOfFilters,
         kernel_size = convolutionKernelSizes[[1]],
         padding = 'same' )
@@ -122,9 +122,9 @@ createDenoisingAutoEncoderSuperResolutionModel3D <- function( inputImageSize,
       list( encodingConvolutionLayers[[index]], deconvolution ) )
     }
 
-  numberOfChannels <- tail( inputImageSize, 1 )
+  numberOfChannels <- utils::tail( inputImageSize, 1 )
 
-  outputs <- outputs %>% layer_conv_3d( filters = numberOfChannels,
+  outputs <- outputs |> layer_conv_3d( filters = numberOfChannels,
     kernel_size = convolutionKernelSizes[[2]], activation = "linear",
     padding = 'same' )
 

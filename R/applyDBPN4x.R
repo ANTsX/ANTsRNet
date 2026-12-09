@@ -10,7 +10,7 @@
 #' @return the \code{fromImg} matched to the \code{toImg}
 #' @author Avants BB
 #' @examples
-#' library(ANTsRCore)
+#' library(ANTsR)
 #' sourceImage <- antsImageRead( getANTsRData( "r16" ) )
 #' referenceImage <- antsImageRead( getANTsRData( "r64" ) )
 #' matchedImage <- linMatchIntensity( sourceImage, referenceImage )
@@ -35,7 +35,7 @@ linMatchIntensity <- function( fromImg, toImg, polyOrder = 1, truncate = TRUE, m
     pp[ pp > max( toImg ) ] = max( toImg )
   }
   newImg = makeImage( dim( fromImg ), pp )
-  temp = antsCopyImageInfo( fromImg,  newImg )
+  newImg = antsCopyImageInfo( fromImg, newImg )
   return( newImg )
 }
 
@@ -62,7 +62,7 @@ linMatchIntensity <- function( fromImg, toImg, polyOrder = 1, truncate = TRUE, m
 #' @author Avants BB
 #' @examples
 #' \dontrun{
-#' library(ANTsRCore)
+#' library(ANTsR)
 #' library(keras)
 #' orig_img = antsImageRead( getANTsRData( "r16" ) )
 #' # input needs to be 48x48
@@ -172,7 +172,7 @@ applySuperResolutionModel <- function(
     if ( verbose )
       print( paste( "expansionFactor: ", paste( expansionFactor, collapse= 'x' ) ) )
 
-    if ( tail(dim(pred),1) == 1 ) {
+    if ( utils::tail(dim(pred),1) == 1 ) {
       ivec = sliceArrayChannel( pred, 1 )
       predImg = makeImage( dim( image ) * expansionFactor, ivec )
       if ( ! missing( targetRange ) & ! missing( mask )  ) {
@@ -194,9 +194,9 @@ applySuperResolutionModel <- function(
           }
         }
     }
-    if ( tail(dim(pred),1) > 1 ) {
+    if ( utils::tail(dim(pred),1) > 1 ) {
       mcList = list()
-      for ( k in 1:tail(dim(pred),1) ) {
+      for ( k in seq_len( utils::tail( dim( pred ), 1 ) ) ) {
         ivec = sliceArrayChannel( pred, k )
         mcList[[k]] = makeImage( dim( image ) * expansionFactor, ivec )
       }
@@ -235,7 +235,7 @@ applySuperResolutionModel <- function(
 #' @author Avants BB
 #' @examples
 #' \dontrun{
-#' library(ANTsRCore)
+#' library(ANTsR)
 #' library( keras )
 #' orig_img = antsImageRead( getANTsRData( "r16" ) )
 #' # input needs to be 48x48
@@ -358,7 +358,7 @@ applySuperResolutionModelPatch <- function(
     if ( channelSizeOut != bigImg@components ) {
       if ( bigImg@components > 1 )
         bigImgSplit = splitChannels( bigImg ) else bigImgSplit=list( bigImg )
-        bigavg = ANTsR::antsAverageImages( bigImgSplit )
+        bigavg = antsAverageImages( bigImgSplit )
         blist = list()
         for ( k in 1:channelSizeOut ) {
           blist[[k]] = bigavg
