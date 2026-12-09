@@ -81,14 +81,14 @@ brainExtraction <- function( image,
       }
 
     brainExtraction_t1 <- brainExtraction( image, modality = "t1", verbose = verbose )
-    brainMask <- thresholdImage( brainExtraction_t1, 0.5, Inf ) %>%
-      morphology("close",morphologicalRadius) %>%
-      iMath("FillHoles") %>%
+    brainMask <- thresholdImage( brainExtraction_t1, 0.5, Inf ) |>
+      morphology("close",morphologicalRadius) |>
+      iMath("FillHoles") |>
       iMath( "GetLargestComponent" )
 
     brainExtraction_t1nobrainer <- brainExtraction( image * iMath( brainMask, "MD", morphologicalRadius ),
       modality = "t1nobrainer", verbose = verbose )
-    brainExtraction_combined <- iMath( brainExtraction_t1nobrainer * brainMask, "GetLargestComponent" ) %>% iMath( "FillHoles" )
+    brainExtraction_combined <- iMath( brainExtraction_t1nobrainer * brainMask, "GetLargestComponent" ) |> iMath( "FillHoles" )
 
     brainExtraction_combined <- brainExtraction_combined + iMath( brainMask, "ME", morphologicalRadius ) + brainMask
 
@@ -258,7 +258,7 @@ brainExtraction <- function( image,
       {
       cat( "Brain extraction:  prediction and decoding.\n" )
       }
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
     predictedData <- array( predictedData[1,,,,], dim = c( dim( reorientTemplate ), numberOfClassificationLabels ) )
     probabilityImagesList <- oneHotToSegmentation( predictedData, reorientTemplate )
 
@@ -331,7 +331,7 @@ brainExtraction <- function( image,
       cat( "NoBrainer:  predicting mask.\n" )
       }
     brainMaskArray <- predict( model, imageArray )
-    brainMaskResampled <- as.antsImage( brainMaskArray[1,,,,1] ) %>% antsCopyImageInfo2( imageResampled )
+    brainMaskResampled <- as.antsImage( brainMaskArray[1,,,,1] ) |> antsCopyImageInfo2( imageResampled )
     brainMaskImage = resampleImage( brainMaskResampled, dim( image ),
       useVoxels = TRUE, interpType = "nearestneighbor" )
     minimumBrainVolume <- round( 649933.7 / prod( antsGetSpacing( image ) ) )

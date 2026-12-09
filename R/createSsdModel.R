@@ -120,14 +120,14 @@ createSsdModel2D <- function( inputImageSize,
   numberOfLayers <- 4
   for( i in 1:numberOfLayers )
     {
-    outputs <- outputs %>% layer_conv_2d( filters = filterSizes[i], 
+    outputs <- outputs |> layer_conv_2d( filters = filterSizes[i], 
       kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), 
       activation = 'relu', padding = 'same', 
       kernel_initializer = initializer_he_normal(), 
       kernel_regularizer = regularizer_l2( l2Regularization ), 
       name = paste0( "conv", i, "_1" ) ) 
 
-    outputs <- outputs %>% layer_conv_2d( filters = filterSizes[i], 
+    outputs <- outputs |> layer_conv_2d( filters = filterSizes[i], 
       kernel_size = c( 3, 3 ), activation = 'relu', padding = 'same', 
       kernel_initializer = initializer_he_normal(), 
       kernel_regularizer = regularizer_l2( l2Regularization ), 
@@ -135,7 +135,7 @@ createSsdModel2D <- function( inputImageSize,
 
     if( i > 2 ) 
       {
-      outputs <- outputs %>% layer_conv_2d( filters = filterSizes[i], 
+      outputs <- outputs |> layer_conv_2d( filters = filterSizes[i], 
         kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), 
         activation = 'relu', padding = 'same', 
         kernel_initializer = initializer_he_normal(), 
@@ -144,17 +144,17 @@ createSsdModel2D <- function( inputImageSize,
 
       if( i == numberOfLayers )
         {
-        l2NormalizedOutputs <- outputs %>% 
+        l2NormalizedOutputs <- outputs |> 
           layer_l2_normalization_2d( scale = 20, name = "conv4_3_norm" )
 
-        boxClasses[[1]] <- l2NormalizedOutputs %>% layer_conv_2d( 
+        boxClasses[[1]] <- l2NormalizedOutputs |> layer_conv_2d( 
           filters = numberOfBoxesPerLayer[1] * numberOfOutputs, 
           kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
           padding = 'same', kernel_initializer = initializer_he_normal(),
           kernel_regularizer = regularizer_l2( l2Regularization ), 
           name = "conv4_3_norm_mbox_conf" )
 
-        boxLocations[[1]] <- l2NormalizedOutputs %>% layer_conv_2d( 
+        boxLocations[[1]] <- l2NormalizedOutputs |> layer_conv_2d( 
           filters = numberOfBoxesPerLayer[1] * numberOfOutputs,
           kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
           padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -163,40 +163,40 @@ createSsdModel2D <- function( inputImageSize,
         }
       }
 
-    outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 2, 2 ), 
+    outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 2, 2 ), 
       strides = c( 2, 2 ), padding = 'same',
       name = paste0( "pool", i ) )
     }
 
   # Conv5
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[4], 
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[4], 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv5_1" )
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[4], 
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[4], 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv5_2" )
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[4], 
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[4], 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv5_3" )
 
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ), 
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ), 
     strides = c( 1, 1 ), padding = 'same', name = "pool5" )
 
   # fc6
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[5],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[5],
     kernel_size = c( 3, 3 ), dilation_rate = c( 6L, 6L ), 
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
@@ -204,20 +204,20 @@ createSsdModel2D <- function( inputImageSize,
 
   # fc7
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[5],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[5],
     kernel_size = c( 1, 1 ), dilation_rate = c( 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), name = "fc7" ) 
 
-  boxClasses[[2]] <- outputs %>% layer_conv_2d( 
+  boxClasses[[2]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[2] * numberOfOutputs, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "fc7_mbox_conf" )
 
-  boxLocations[[2]] <- outputs %>% layer_conv_2d( 
+  boxLocations[[2]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[2] * numberOfCoordinates, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -226,31 +226,31 @@ createSsdModel2D <- function( inputImageSize,
 
   # Conv6
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[3],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[3],
     kernel_size = c( 1, 1 ),  dilation_rate = c( 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv6_1" )
 
-  outputs <- outputs %>% layer_zero_padding_2d( 
+  outputs <- outputs |> layer_zero_padding_2d( 
     padding = list( c( 1, 1 ), c( 1, 1 ) ), name = "conv6_padding" )  
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[4],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[4],
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), strides = c( 2, 2 ), 
     activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ),
     name = "conv6_2" ) 
 
-  boxClasses[[3]] <- outputs %>% layer_conv_2d( 
+  boxClasses[[3]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[3] * numberOfOutputs, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv6_2_mbox_conf" )
 
-  boxLocations[[3]] <- outputs %>% layer_conv_2d( 
+  boxLocations[[3]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[3] * numberOfCoordinates, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -259,32 +259,32 @@ createSsdModel2D <- function( inputImageSize,
 
   # Conv7
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[2],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[2],
     kernel_size = c( 1, 1 ), dilation_rate = c( 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ),
     name = "conv7_1" ) 
 
-  outputs <- outputs %>% layer_zero_padding_2d( 
+  outputs <- outputs |> layer_zero_padding_2d( 
     padding = list( c( 1, 1 ), c( 1, 1 ) ),
     name = "conv7_padding" ) 
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[3],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[3],
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), strides = c( 2, 2 ), 
     activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ),
     name = "conv7_2" ) 
 
-  boxClasses[[4]] <- outputs %>% layer_conv_2d( 
+  boxClasses[[4]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[4] * numberOfOutputs, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv7_2_mbox_conf" )
 
-  boxLocations[[4]] <- outputs %>% layer_conv_2d( 
+  boxLocations[[4]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[4] * numberOfCoordinates, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -293,7 +293,7 @@ createSsdModel2D <- function( inputImageSize,
 
   # Conv8
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[2],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[2],
     kernel_size = c( 1, 1 ), dilation_rate = c( 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
@@ -302,25 +302,25 @@ createSsdModel2D <- function( inputImageSize,
 
   if( style == 512 )
     {
-    outputs <- outputs %>% layer_zero_padding_2d( 
+    outputs <- outputs |> layer_zero_padding_2d( 
       padding = list( c( 1, 1 ), c( 1, 1 ) ), name = "conv8_padding" )  
     }
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[3],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[3],
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), strides = c( 1, 1 ), 
     activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv8_2" ) 
 
-  boxClasses[[5]] <- outputs %>% layer_conv_2d( 
+  boxClasses[[5]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[5] * numberOfOutputs, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv8_2_mbox_conf" )
 
-  boxLocations[[5]] <- outputs %>% layer_conv_2d( 
+  boxLocations[[5]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[5] * numberOfCoordinates, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -329,7 +329,7 @@ createSsdModel2D <- function( inputImageSize,
 
   # Conv9
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[2],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[2],
     kernel_size = c( 1, 1 ), dilation_rate = c( 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
@@ -338,25 +338,25 @@ createSsdModel2D <- function( inputImageSize,
 
   if( style == 512 )
     {
-    outputs <- outputs %>% layer_zero_padding_2d( 
+    outputs <- outputs |> layer_zero_padding_2d( 
       padding = list( c( 1, 1 ), c( 1, 1 ) ), name = "conv9_padding" )  
     } 
 
-  outputs <- outputs %>% layer_conv_2d( filters = filterSizes[3],
+  outputs <- outputs |> layer_conv_2d( filters = filterSizes[3],
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), strides = c( 1, 1 ), 
     activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv9_2" ) 
 
-  boxClasses[[6]] <- outputs %>% layer_conv_2d( 
+  boxClasses[[6]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[6] * numberOfOutputs, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), padding = 'same', 
     kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv9_2_mbox_conf" )
 
-  boxLocations[[6]] <- outputs %>% layer_conv_2d( 
+  boxLocations[[6]] <- outputs |> layer_conv_2d( 
     filters = numberOfBoxesPerLayer[6] * numberOfCoordinates, 
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), padding = 'same', 
     kernel_initializer = initializer_he_normal(),
@@ -367,31 +367,31 @@ createSsdModel2D <- function( inputImageSize,
     {
     # Conv10
 
-    outputs <- outputs %>% layer_conv_2d( filters = filterSizes[2],
+    outputs <- outputs |> layer_conv_2d( filters = filterSizes[2],
       kernel_size = c( 1, 1 ), dilation_rate = c( 1L, 1L ),
       activation = 'relu', padding = 'same', 
       kernel_initializer = initializer_he_normal(), 
       kernel_regularizer = regularizer_l2( l2Regularization ), 
       name = "conv10_1" ) 
 
-    outputs <- outputs %>% layer_zero_padding_2d( 
+    outputs <- outputs |> layer_zero_padding_2d( 
       padding = list( c( 1, 1 ), c( 1, 1 ) ), name = "conv10_padding" )  
 
-    outputs <- outputs %>% layer_conv_2d( filters = filterSizes[3],
+    outputs <- outputs |> layer_conv_2d( filters = filterSizes[3],
       kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), strides = c( 1, 1 ), 
       activation = 'relu', padding = 'valid', 
       kernel_initializer = initializer_he_normal(), 
       kernel_regularizer = regularizer_l2( l2Regularization ), 
       name = "conv10_2" ) 
 
-    boxClasses[[7]] <- outputs %>% layer_conv_2d( 
+    boxClasses[[7]] <- outputs |> layer_conv_2d( 
       filters = numberOfBoxesPerLayer[7] * numberOfOutputs, 
       kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), padding = 'same', 
       kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( l2Regularization ), 
       name = "conv10_2_mbox_conf" )
 
-    boxLocations[[7]] <- outputs %>% layer_conv_2d( 
+    boxLocations[[7]] <- outputs |> layer_conv_2d( 
       filters = numberOfBoxesPerLayer[7] * numberOfCoordinates, 
       kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L ), padding = 'same', 
       kernel_initializer = initializer_he_normal(),
@@ -420,7 +420,7 @@ createSsdModel2D <- function( inputImageSize,
       scale = scales[i], nextScale = scales[i + 1],
       aspectRatios = aspectRatiosPerLayer[[i]], variances = variances, 
       name = paste0( 'anchors', i + 3 ) )
-    anchorBoxLayers[[i]] <- boxLocations[[i]] %>% anchorBoxLayer
+    anchorBoxLayers[[i]] <- boxLocations[[i]] |> anchorBoxLayer()
 
     # We calculate the anchor box values again to return as output for 
     # encoding Y_train.  I'm guessing there's a better way to do this 
@@ -444,19 +444,19 @@ createSsdModel2D <- function( inputImageSize,
     numberOfBoxes <- 
       as.integer( inputShape[[4]] / numberOfOutputs )
 
-    boxClassesReshaped[[i]] <- boxClasses[[i]] %>% layer_reshape( 
+    boxClassesReshaped[[i]] <- boxClasses[[i]] |> layer_reshape( 
       target_shape = c( -1, numberOfOutputs ), 
       name = paste0( layerNames[i], "_conf_reshape" ) )
 
     # reshape \code{( batch, height, width, numberOfBoxes * 4 )}
     #   to \code{( batch, height * width * numberOfBoxes, 4 )}
-    boxLocationsReshaped[[i]] <- boxLocations[[i]] %>% layer_reshape( 
+    boxLocationsReshaped[[i]] <- boxLocations[[i]] |> layer_reshape( 
       target_shape = c( -1, 4 ), 
       name = paste0( layerNames[i], "_loc_reshape" ) )
 
     # reshape \code{( batch, height, width, numberOfBoxes * 8 )}
     #   to \code{( batch, height * width * numberOfBoxes, 8 )}
-    anchorBoxLayersReshaped[[i]] <- anchorBoxLayers[[i]] %>% layer_reshape( 
+    anchorBoxLayersReshaped[[i]] <- anchorBoxLayers[[i]] |> layer_reshape( 
       target_shape = c( -1, 8 ), 
       name = paste0( layerNames[i], "_priorbox_reshape" ) )
     }  
@@ -470,7 +470,7 @@ createSsdModel2D <- function( inputImageSize,
   outputAnchorBoxes <- layer_concatenate( anchorBoxLayersReshaped, 
     axis = 1, trainable = TRUE, name = "mbox_priorbox" )
 
-  confidenceActivation <- outputClasses %>% 
+  confidenceActivation <- outputClasses |> 
     layer_activation( activation = "softmax", name = "mbox_conf_softmax" )
 
   predictions <- layer_concatenate( list( confidenceActivation, 
@@ -604,14 +604,14 @@ createSsdModel3D <- function( inputImageSize,
   numberOfLayers <- 4
   for( i in 1:numberOfLayers )
     {
-    outputs <- outputs %>% layer_conv_3d( filters = filterSizes[i], 
+    outputs <- outputs |> layer_conv_3d( filters = filterSizes[i], 
       kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
       activation = 'relu', padding = 'same', 
       kernel_initializer = initializer_he_normal(), 
       kernel_regularizer = regularizer_l2( l2Regularization ), 
       name = paste0( "conv", i, "_1" ) ) 
 
-    outputs <- outputs %>% layer_conv_3d( filters = filterSizes[i], 
+    outputs <- outputs |> layer_conv_3d( filters = filterSizes[i], 
       kernel_size = c( 3, 3, 3 ), activation = 'relu', padding = 'same', 
       kernel_initializer = initializer_he_normal(), 
       kernel_regularizer = regularizer_l2( l2Regularization ), 
@@ -619,7 +619,7 @@ createSsdModel3D <- function( inputImageSize,
 
     if( i > 2 ) 
       {
-      outputs <- outputs %>% layer_conv_3d( filters = filterSizes[i], 
+      outputs <- outputs |> layer_conv_3d( filters = filterSizes[i], 
         kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
         activation = 'relu', padding = 'same', 
         kernel_initializer = initializer_he_normal(), 
@@ -628,17 +628,17 @@ createSsdModel3D <- function( inputImageSize,
 
       if( i == numberOfLayers )
         {
-        l2NormalizedOutputs <- outputs %>% 
+        l2NormalizedOutputs <- outputs |> 
           layer_l2_normalization_3d( scale = 20, name = "conv4_3_norm" )
 
-        boxClasses[[1]] <- l2NormalizedOutputs %>% layer_conv_3d( 
+        boxClasses[[1]] <- l2NormalizedOutputs |> layer_conv_3d( 
           filters = numberOfBoxesPerLayer[1] * numberOfOutputs, 
           kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
           padding = 'same', kernel_initializer = initializer_he_normal(),
           kernel_regularizer = regularizer_l2( l2Regularization ), 
           name = "conv4_3_norm_mbox_conf" )
 
-        boxLocations[[1]] <- l2NormalizedOutputs %>% layer_conv_3d( 
+        boxLocations[[1]] <- l2NormalizedOutputs |> layer_conv_3d( 
           filters = numberOfBoxesPerLayer[1] * numberOfOutputs,
           kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
           padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -647,40 +647,40 @@ createSsdModel3D <- function( inputImageSize,
         }
       }
 
-    outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 2, 2, 2 ), 
+    outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 2, 2, 2 ), 
       strides = c( 2, 2, 2 ), padding = 'same',
       name = paste0( "pool", i ) )
     }
 
   # Conv5
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[4], 
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[4], 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv5_1" )
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[4], 
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[4], 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv5_2" )
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[4], 
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[4], 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv5_3" )
 
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 3, 3, 3 ), 
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 3, 3, 3 ), 
     strides = c( 1, 1, 1 ), padding = 'same', name = "pool5" )
 
   # fc6
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[5],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[5],
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 6L, 6L, 6L ), 
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
@@ -688,20 +688,20 @@ createSsdModel3D <- function( inputImageSize,
 
   # fc7
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[5],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[5],
     kernel_size = c( 1, 1, 1 ), dilation_rate = c( 1L, 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), name = "fc7" ) 
 
-  boxClasses[[2]] <- outputs %>% layer_conv_3d( 
+  boxClasses[[2]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[2] * numberOfOutputs, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "fc7_mbox_conf" )
 
-  boxLocations[[2]] <- outputs %>% layer_conv_3d( 
+  boxLocations[[2]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[2] * numberOfCoordinates, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -710,31 +710,31 @@ createSsdModel3D <- function( inputImageSize,
 
   # Conv6
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[3],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[3],
     kernel_size = c( 1, 1, 1 ),  dilation_rate = c( 1L, 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv6_1" )
 
-  outputs <- outputs %>% layer_zero_padding_3d( 
+  outputs <- outputs |> layer_zero_padding_3d( 
     padding = list( c( 1, 1 ), c( 1, 1 ), c( 1, 1 ) ), name = "conv6_padding" )  
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[4],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[4],
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
     strides = c( 2, 2, 2 ), activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ),
     name = "conv6_2" ) 
 
-  boxClasses[[3]] <- outputs %>% layer_conv_3d( 
+  boxClasses[[3]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[3] * numberOfOutputs, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv6_2_mbox_conf" )
 
-  boxLocations[[3]] <- outputs %>% layer_conv_3d( 
+  boxLocations[[3]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[3] * numberOfCoordinates, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -743,32 +743,32 @@ createSsdModel3D <- function( inputImageSize,
 
   # Conv7
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[2],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[2],
     kernel_size = c( 1, 1, 1 ), dilation_rate = c( 1L, 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ),
     name = "conv7_1" ) 
 
-  outputs <- outputs %>% layer_zero_padding_3d( 
+  outputs <- outputs |> layer_zero_padding_3d( 
     padding = list( c( 1, 1 ), c( 1, 1 ), c( 1, 1 ) ),
     name = "conv7_padding" ) 
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[3],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[3],
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
     strides = c( 2, 2, 2 ), activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ),
     name = "conv7_2" ) 
 
-  boxClasses[[4]] <- outputs %>% layer_conv_3d( 
+  boxClasses[[4]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[4] * numberOfOutputs, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv7_2_mbox_conf" )
 
-  boxLocations[[4]] <- outputs %>% layer_conv_3d( 
+  boxLocations[[4]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[4] * numberOfCoordinates, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -777,7 +777,7 @@ createSsdModel3D <- function( inputImageSize,
 
   # Conv8
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[2],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[2],
     kernel_size = c( 1, 1, 1 ), dilation_rate = c( 1L, 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
@@ -786,26 +786,26 @@ createSsdModel3D <- function( inputImageSize,
 
   if( style == 512 )
     {
-    outputs <- outputs %>% layer_zero_padding_3d( 
+    outputs <- outputs |> layer_zero_padding_3d( 
       padding = list( c( 1, 1 ), c( 1, 1 ), c( 1, 1 ) ), 
       name = "conv8_padding" )  
     }
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[3],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[3],
     kernel_size = c( 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
     strides = c( 1, 1, 1 ), activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv8_2" ) 
 
-  boxClasses[[5]] <- outputs %>% layer_conv_3d( 
+  boxClasses[[5]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[5] * numberOfOutputs, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv8_2_mbox_conf" )
 
-  boxLocations[[5]] <- outputs %>% layer_conv_3d( 
+  boxLocations[[5]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[5] * numberOfCoordinates, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -814,7 +814,7 @@ createSsdModel3D <- function( inputImageSize,
 
   # Conv9
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[2],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[2],
     kernel_size = c( 1, 1, 1 ), dilation_rate = c( 1L, 1L, 1L ),
     activation = 'relu', padding = 'same', 
     kernel_initializer = initializer_he_normal(), 
@@ -823,26 +823,26 @@ createSsdModel3D <- function( inputImageSize,
 
   if( style == 512 )
     {
-    outputs <- outputs %>% layer_zero_padding_3d( 
+    outputs <- outputs |> layer_zero_padding_3d( 
       padding = list( c( 1, 1 ), c( 1, 1 ), c( 1, 1 ) ), 
       name = "conv9_padding" )  
     } 
 
-  outputs <- outputs %>% layer_conv_3d( filters = filterSizes[3],
+  outputs <- outputs |> layer_conv_3d( filters = filterSizes[3],
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
     strides = c( 1, 1, 1 ), activation = 'relu', padding = 'valid', 
     kernel_initializer = initializer_he_normal(), 
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv9_2" ) 
 
-  boxClasses[[6]] <- outputs %>% layer_conv_3d( 
+  boxClasses[[6]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[6] * numberOfOutputs, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
     padding = 'same', kernel_initializer = initializer_he_normal(),
     kernel_regularizer = regularizer_l2( l2Regularization ), 
     name = "conv9_2_mbox_conf" )
 
-  boxLocations[[6]] <- outputs %>% layer_conv_3d( 
+  boxLocations[[6]] <- outputs |> layer_conv_3d( 
     filters = numberOfBoxesPerLayer[6] * numberOfCoordinates, 
     kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
     padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -853,32 +853,32 @@ createSsdModel3D <- function( inputImageSize,
     {
     # Conv10
 
-    outputs <- outputs %>% layer_conv_3d( filters = filterSizes[2],
+    outputs <- outputs |> layer_conv_3d( filters = filterSizes[2],
       kernel_size = c( 1, 1, 1 ), dilation_rate = c( 1L, 1L, 1L ),
       activation = 'relu', padding = 'same', 
       kernel_initializer = initializer_he_normal(), 
       kernel_regularizer = regularizer_l2( l2Regularization ), 
       name = "conv10_1" ) 
 
-    outputs <- outputs %>% layer_zero_padding_3d( 
+    outputs <- outputs |> layer_zero_padding_3d( 
       padding = list( c( 1, 1 ), c( 1, 1 ), c( 1, 1 ) ), 
       name = "conv10_padding" )  
 
-    outputs <- outputs %>% layer_conv_3d( filters = filterSizes[3],
+    outputs <- outputs |> layer_conv_3d( filters = filterSizes[3],
       kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ),
       strides = c( 1, 1, 1 ), activation = 'relu', padding = 'valid', 
       kernel_initializer = initializer_he_normal(), 
       kernel_regularizer = regularizer_l2( l2Regularization ), 
       name = "conv10_2" ) 
 
-    boxClasses[[7]] <- outputs %>% layer_conv_3d( 
+    boxClasses[[7]] <- outputs |> layer_conv_3d( 
       filters = numberOfBoxesPerLayer[7] * numberOfOutputs, 
       kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
       padding = 'same', kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( l2Regularization ), 
       name = "conv10_2_mbox_conf" )
 
-    boxLocations[[7]] <- outputs %>% layer_conv_3d( 
+    boxLocations[[7]] <- outputs |> layer_conv_3d( 
       filters = numberOfBoxesPerLayer[7] * numberOfCoordinates, 
       kernel_size = c( 3, 3, 3 ), dilation_rate = c( 1L, 1L, 1L ), 
       padding = 'same', kernel_initializer = initializer_he_normal(),
@@ -907,7 +907,7 @@ createSsdModel3D <- function( inputImageSize,
       scale = scales[i], nextScale = scales[i + 1],
       aspectRatios = aspectRatiosPerLayer[[i]], variances = variances, 
       name = paste0( 'anchors', i + 3 ) )
-    anchorBoxLayers[[i]] <- boxLocations[[i]] %>% anchorBoxLayer
+    anchorBoxLayers[[i]] <- boxLocations[[i]] |> anchorBoxLayer()
 
     # We calculate the anchor box values again to return as output for 
     # encoding Y_train.  I'm guessing there's a better way to do this 
@@ -931,19 +931,19 @@ createSsdModel3D <- function( inputImageSize,
     numberOfBoxes <- 
       as.integer( inputShape[[4]] / numberOfOutputs )
 
-    boxClassesReshaped[[i]] <- boxClasses[[i]] %>% layer_reshape( 
+    boxClassesReshaped[[i]] <- boxClasses[[i]] |> layer_reshape( 
       target_shape = c( -1, numberOfOutputs ), 
       name = paste0( layerNames[i], "_conf_reshape" ) )
 
     # reshape \code{( batch, height, width, depth, numberOfBoxes * 6L )}
     #   to \code{( batch, height * width * depth * numberOfBoxes, 6L )}
-    boxLocationsReshaped[[i]] <- boxLocations[[i]] %>% layer_reshape( 
+    boxLocationsReshaped[[i]] <- boxLocations[[i]] |> layer_reshape( 
       target_shape = c( -1, 6L ), 
       name = paste0( layerNames[i], "_loc_reshape" ) )
 
     # reshape \code{( batch, height, width, depth, numberOfBoxes * 12 )}
     #   to \code{( batch, height * width * depth * numberOfBoxes, 12 )}
-    anchorBoxLayersReshaped[[i]] <- anchorBoxLayers[[i]] %>% layer_reshape( 
+    anchorBoxLayersReshaped[[i]] <- anchorBoxLayers[[i]] |> layer_reshape( 
       target_shape = c( -1, 12L ), 
       name = paste0( layerNames[i], "_priorbox_reshape" ) )
     }  
@@ -957,7 +957,7 @@ createSsdModel3D <- function( inputImageSize,
   outputAnchorBoxes <- layer_concatenate( anchorBoxLayersReshaped, 
     axis = 1, trainable = TRUE, name = "mbox_priorbox" )
 
-  confidenceActivation <- outputClasses %>% 
+  confidenceActivation <- outputClasses |> 
     layer_activation( activation = "softmax", name = "mbox_conf_softmax" )
 
   predictions <- layer_concatenate( list( confidenceActivation, 

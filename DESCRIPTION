@@ -15,7 +15,7 @@ Description: Deep learning tools for medical image processing, interfacing
 License: Apache License (>=2.0)
 LazyLoad: yes
 Depends:
-    R (>= 3.2)
+    R (>= 4.1.0)
 Imports:
     ANTsRCore,
     ANTsR,
@@ -24,7 +24,6 @@ Imports:
     reticulate (>= 1.6.0.9002),
     tensorflow (>= 1.5),
     tfruns (>= 1.0),
-    magrittr,
     zeallot,
     methods,
     mvtnorm,

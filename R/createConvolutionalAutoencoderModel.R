@@ -56,14 +56,14 @@ createConvolutionalAutoencoderModel2D <- function( inputImageSize,
       localPadding <- padding
       kernelSize <- convolutionKernelSize - 2
       }
-    encoder <- encoder %>%
+    encoder <- encoder |>
       layer_conv_2d( filters = numberOfFiltersPerLayer[i],
         kernel_size = kernelSize, strides = strides,
         activation = activation, padding = localPadding )
     }
 
-  encoder <- encoder %>%
-    layer_flatten() %>%
+  encoder <- encoder |>
+    layer_flatten() |>
     layer_dense( units = tail( numberOfFiltersPerLayer, 1 ) )
 
   autoencoder <- encoder
@@ -74,10 +74,10 @@ createConvolutionalAutoencoderModel2D <- function( inputImageSize,
   numberOfUnitsForEncoderOutput <- penultimateNumberOfFilters *
     prod( floor( inputImageSize[1:2] / factor ) )
 
-  autoencoder <- autoencoder %>%
+  autoencoder <- autoencoder |>
     layer_dense( units = numberOfUnitsForEncoderOutput, activation = activation )
 
-  autoencoder <- autoencoder %>%
+  autoencoder <- autoencoder |>
     layer_reshape( target_shape = c( floor( inputImageSize[1:2] / factor ),
       penultimateNumberOfFilters ) )
 
@@ -90,13 +90,13 @@ createConvolutionalAutoencoderModel2D <- function( inputImageSize,
       localPadding <- padding
       kernelSize <- deconvolutionKernelSize - 2
       }
-    autoencoder <- autoencoder %>%
+    autoencoder <- autoencoder |>
       layer_conv_2d_transpose( filters = numberOfFiltersPerLayer[i-1],
         kernel_size = kernelSize, strides = strides,
         padding = localPadding )
     }
 
-  autoencoder <- autoencoder %>%
+  autoencoder <- autoencoder |>
     layer_conv_2d_transpose( filters = tail( inputImageSize, 1 ),
       kernel_size = deconvolutionKernelSize, strides = strides,
       padding = 'same' )
@@ -167,14 +167,14 @@ createConvolutionalAutoencoderModel3D <- function( inputImageSize,
       localPadding <- padding
       kernelSize <- convolutionKernelSize - 2
       }
-    encoder <- encoder %>%
+    encoder <- encoder |>
       layer_conv_3d( filters = numberOfFiltersPerLayer[i],
         kernel_size = convolutionKernelSize, strides = strides,
         activation = activation, padding = localPadding )
     }
 
-  encoder <- encoder %>%
-    layer_flatten() %>%
+  encoder <- encoder |>
+    layer_flatten() |>
     layer_dense( units = tail( numberOfFiltersPerLayer, 1 ) )
 
   autoencoder <- encoder
@@ -185,10 +185,10 @@ createConvolutionalAutoencoderModel3D <- function( inputImageSize,
   numberOfUnitsForEncoderOutput <- penultimateNumberOfFilters *
     prod( floor( inputImageSize[1:3] / factor ) )
 
-  autoencoder <- autoencoder %>%
+  autoencoder <- autoencoder |>
     layer_dense( units = numberOfUnitsForEncoderOutput, activation = activation )
 
-  autoencoder <- autoencoder %>%
+  autoencoder <- autoencoder |>
     layer_reshape( target_shape = c( floor( inputImageSize[1:3] / factor ),
       penultimateNumberOfFilters ) )
 
@@ -201,13 +201,13 @@ createConvolutionalAutoencoderModel3D <- function( inputImageSize,
       localPadding <- padding
       kernelSize <- deconvolutionKernelSize - 2
       }
-    autoencoder <- autoencoder %>%
+    autoencoder <- autoencoder |>
       layer_conv_3d_transpose( filters = numberOfFiltersPerLayer[i-1],
         kernel_size = kernelSize, strides = strides,
         padding = localPadding )
     }
 
-  autoencoder <- autoencoder %>%
+  autoencoder <- autoencoder |>
     layer_conv_3d_transpose( filters = tail( inputImageSize, 1 ),
       kernel_size = deconvolutionKernelSize, strides = strides,
       padding = 'same' )

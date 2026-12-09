@@ -85,7 +85,7 @@ mriModalityClassification <- function( image,
     batchX <- array( data = 0, dim = c( 1, imageSize, channelSize ) )
     batchX[1,,,,1] <- as.array( image )
 
-    batchY <- model %>% predict( batchX, verbose = verbose )
+    batchY <- model |> predict( batchX, verbose = verbose )
     colnames( batchY ) <- modalityTypes
 
     return( batchY )

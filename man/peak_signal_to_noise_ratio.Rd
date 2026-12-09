@@ -28,7 +28,7 @@ metric_peak_signal_to_noise_ratio <-
   custom_metric( "peak_signal_to_noise_ratio",
     peak_signal_to_noise_ratio )
 
-model \%>\% compile( loss = loss_categorical_crossentropy,
+model |> compile( loss = loss_categorical_crossentropy,
   optimizer = optimizer_adam( lr = 0.0001 ),
   metrics = c( metric_peak_signal_to_noise_ratio ) )
 

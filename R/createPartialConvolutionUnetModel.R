@@ -58,47 +58,47 @@ createPartialConvolutionUnetModel2D <- function( inputImageSize, numberOfPriors 
       {
       if( usePartialConv )
         {
-        convOutputs <- inputs %>% layer_partial_conv_2d( filters = numberOfFilters[i],
+        convOutputs <- inputs |> layer_partial_conv_2d( filters = numberOfFilters[i],
           kernelSize = kernelSize[i], padding = 'same' )
         conv <- convOutputs[[1]]
         mask <- convOutputs[[2]]
         } else {
-        conv <- inputs %>% layer_conv_2d( filters = numberOfFilters[i],
+        conv <- inputs |> layer_conv_2d( filters = numberOfFilters[i],
           kernel_size = kernelSize[i], padding = 'same' )
         }
       } else {
         if( usePartialConv )
           {
-          mask <- mask %>% layer_resample_tensor_2d( shape = c( dim( pool )[2], dim( pool )[3] ),
+          mask <- mask |> layer_resample_tensor_2d( shape = c( dim( pool )[2], dim( pool )[3] ),
                                             interpolationType = 'nearestNeighbor' )
-          convOutputs <- list( pool, mask ) %>% layer_partial_conv_2d( filters = numberOfFilters[i],
+          convOutputs <- list( pool, mask ) |> layer_partial_conv_2d( filters = numberOfFilters[i],
             kernelSize = kernelSize[i], padding = 'same' )
           conv <- convOutputs[[1]]
           mask <- convOutputs[[2]]
           } else {
-          conv <- inputs %>% layer_conv_2d( filters = numberOfFilters[i],
+          conv <- inputs |> layer_conv_2d( filters = numberOfFilters[i],
             kernel_size = kernelSize[i], padding = 'same' )
           }
       }
-    conv <- conv %>% layer_activation_relu()
+    conv <- conv |> layer_activation_relu()
 
     if( usePartialConv )
       {
-      convOutputs <- list( conv, mask ) %>% layer_partial_conv_2d( filters = numberOfFilters[i],
+      convOutputs <- list( conv, mask ) |> layer_partial_conv_2d( filters = numberOfFilters[i],
         kernelSize = kernelSize[i], padding = 'same' )
       conv <- convOutputs[[1]]
       mask <- convOutputs[[2]]
       } else {
-      conv <- inputs %>% layer_conv_2d( filters = numberOfFilters[i],
+      conv <- inputs |> layer_conv_2d( filters = numberOfFilters[i],
         kernel_size = kernelSize[i], padding = 'same' )
       }
-    conv <- conv %>% layer_activation_relu()
+    conv <- conv |> layer_activation_relu()
 
     encodingConvolutionLayers[[i]] <- conv
 
     if( i < numberOfLayers )
       {
-      pool <- encodingConvolutionLayers[[i]] %>%
+      pool <- encodingConvolutionLayers[[i]] |>
         layer_max_pooling_2d( pool_size = c( 2, 2 ), strides = c( 2, 2 ) )
       }
     }
@@ -108,65 +108,65 @@ createPartialConvolutionUnetModel2D <- function( inputImageSize, numberOfPriors 
   outputs <- encodingConvolutionLayers[[numberOfLayers]]
   for( i in 2:numberOfLayers )
     {
-    deconv <- outputs %>%
+    deconv <- outputs |>
       layer_conv_2d_transpose( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = 2,
         padding = 'same' )
-    deconv <- deconv %>% layer_upsampling_2d( size = c( 2, 2 ) )
+    deconv <- deconv |> layer_upsampling_2d( size = c( 2, 2 ) )
 
     if( usePartialConv )
       {
-      mask <- mask %>% layer_upsampling_2d( size = c( 2, 2 ), interpolation = "nearest" )
+      mask <- mask |> layer_upsampling_2d( size = c( 2, 2 ), interpolation = "nearest" )
       }
     outputs <- layer_concatenate( list( deconv, encodingConvolutionLayers[[numberOfLayers - i + 1]] ), axis = 3, trainable = TRUE )
     if( usePartialConv )
       {
-      # mask <- list( mask, outputs ) %>% layer_lambda(
+      # mask <- list( mask, outputs ) |> layer_lambda(
       #   f = function( x ) { tensorflow::tf$repeat( tensorflow::tf$gather( x[[1]], list( 0L ), axis = -1L ),
       #     tensorflow::tf$shape( x[[2]] )[4L],
       #     axis = -1 ) } )
-      mask <- list( mask, outputs ) %>% layer_lambda(
+      mask <- list( mask, outputs ) |> layer_lambda(
         f = function( x ) { tensorflow::tf$tile( tensorflow::tf$gather( x[[1]], list( 0L ), axis = -1L ),
           list( 1L, 1L, 1L, tensorflow::tf$shape( x[[2]] )[4L] ) ) } )
       }
     if( numberOfPriors > 0 )
       {
-      resampledPriors <- inputPriors %>%
+      resampledPriors <- inputPriors |>
         layer_resample_tensor_2d( shape = c( dim( outputs )[2], dim( outputs )[3] ), interpolationType = "linear" )
-      outputs <- list( outputs, resampledPriors ) %>% layer_concatenate( axis = 3, trainable = TRUE )
+      outputs <- list( outputs, resampledPriors ) |> layer_concatenate( axis = 3, trainable = TRUE )
       if( usePartialConv )
         {
-        resampledPriorsMask <- resampledPriors %>% layer_lambda( f = function( x ) {tensorflow::tf$ones_like( x ) } )
-        mask = list( mask, resampledPriorsMask ) %>% layer_concatenate( axis = 3, trainable = TRUE )
+        resampledPriorsMask <- resampledPriors |> layer_lambda( f = function( x ) {tensorflow::tf$ones_like( x ) } )
+        mask = list( mask, resampledPriorsMask ) |> layer_concatenate( axis = 3, trainable = TRUE )
         }
       }
     if( usePartialConv )
       {
-      convOutputs <- list( outputs, mask ) %>% layer_partial_conv_2d(
+      convOutputs <- list( outputs, mask ) |> layer_partial_conv_2d(
         filters = numberOfFilters[numberOfLayers - i + 1], kernelSize = 3, padding = 'same' )
       outputs <- convOutputs[[1]]
       mask <- convOutputs[[2]]
       } else {
-      outputs <- outputs %>% layer_conv_2d( filters = numberOfFilters[numberOfLayers - i + 1],
+      outputs <- outputs |> layer_conv_2d( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = 3, padding = 'same' )
       }
-    outputs <- outputs %>% layer_activation_relu()
+    outputs <- outputs |> layer_activation_relu()
 
     if( usePartialConv )
       {
-      convOutputs <- list( outputs, mask ) %>% layer_partial_conv_2d(
+      convOutputs <- list( outputs, mask ) |> layer_partial_conv_2d(
         filters = numberOfFilters[numberOfLayers - i + 1], kernelSize = 3, padding = 'same' )
       outputs <- convOutputs[[1]]
       mask <- convOutputs[[2]]
       } else {
-      outputs <- outputs %>% layer_conv_2d( filters = numberOfFilters[numberOfLayers - i + 1],
+      outputs <- outputs |> layer_conv_2d( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = 3, padding = 'same' )
       }
 
-    outputs <- outputs %>% layer_activation_relu()
+    outputs <- outputs |> layer_activation_relu()
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_conv_2d( filters = 1,
       kernel_size = c( 1, 1 ), activation = 'linear' )
 
@@ -236,47 +236,47 @@ createPartialConvolutionUnetModel3D <- function( inputImageSize, numberOfPriors 
       {
       if( usePartialConv )
         {
-        convOutputs <- inputs %>% layer_partial_conv_3d( filters = numberOfFilters[i],
+        convOutputs <- inputs |> layer_partial_conv_3d( filters = numberOfFilters[i],
           kernelSize = kernelSize[i], padding = 'same' )
         conv <- convOutputs[[1]]
         mask <- convOutputs[[2]]
         } else {
-        conv <- inputs %>% layer_conv_3d( filters = numberOfFilters[i],
+        conv <- inputs |> layer_conv_3d( filters = numberOfFilters[i],
           kernel_size = kernelSize[i], padding = 'same' )
         }
       } else {
         if( usePartialConv )
           {
-          mask <- mask %>% layer_resample_tensor_3d( shape = c( dim( pool )[2], dim( pool )[3], dim( pool )[4] ),
+          mask <- mask |> layer_resample_tensor_3d( shape = c( dim( pool )[2], dim( pool )[3], dim( pool )[4] ),
                                             interpolationType = 'nearestNeighbor' )
-          convOutputs <- list( pool, mask ) %>% layer_partial_conv_3d( filters = numberOfFilters[i],
+          convOutputs <- list( pool, mask ) |> layer_partial_conv_3d( filters = numberOfFilters[i],
             kernelSize = kernelSize[i], padding = 'same' )
           conv <- convOutputs[[1]]
           mask <- convOutputs[[2]]
           } else {
-          conv <- inputs %>% layer_conv_3d( filters = numberOfFilters[i],
+          conv <- inputs |> layer_conv_3d( filters = numberOfFilters[i],
             kernel_size = kernelSize[i], padding = 'same' )
           }
       }
-    conv <- conv %>% layer_activation_relu()
+    conv <- conv |> layer_activation_relu()
 
     if( usePartialConv )
       {
-      convOutputs <- list( conv, mask ) %>% layer_partial_conv_3d( filters = numberOfFilters[i],
+      convOutputs <- list( conv, mask ) |> layer_partial_conv_3d( filters = numberOfFilters[i],
         kernelSize = kernelSize[i], padding = 'same' )
       conv <- convOutputs[[1]]
       mask <- convOutputs[[2]]
       } else {
-      conv <- inputs %>% layer_conv_3d( filters = numberOfFilters[i],
+      conv <- inputs |> layer_conv_3d( filters = numberOfFilters[i],
         kernel_size = kernelSize[i], padding = 'same' )
       }
-    conv <- conv %>% layer_activation_relu()
+    conv <- conv |> layer_activation_relu()
 
     encodingConvolutionLayers[[i]] <- conv
 
     if( i < numberOfLayers )
       {
-      pool <- encodingConvolutionLayers[[i]] %>%
+      pool <- encodingConvolutionLayers[[i]] |>
         layer_max_pooling_3d( pool_size = c( 2, 2, 2 ), strides = c( 2, 2, 2 ) )
       }
     }
@@ -286,65 +286,65 @@ createPartialConvolutionUnetModel3D <- function( inputImageSize, numberOfPriors 
   outputs <- encodingConvolutionLayers[[numberOfLayers]]
   for( i in 2:numberOfLayers )
     {
-    deconv <- outputs %>%
+    deconv <- outputs |>
       layer_conv_3d_transpose( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = 2,
         padding = 'same' )
-    deconv <- deconv %>% layer_upsampling_3d( size = c( 2, 2, 2 ) )
+    deconv <- deconv |> layer_upsampling_3d( size = c( 2, 2, 2 ) )
 
     if( usePartialConv )
       {
-      mask <- mask %>% layer_upsampling_3d( size = c( 2, 2, 2 ) )
+      mask <- mask |> layer_upsampling_3d( size = c( 2, 2, 2 ) )
       }
     outputs <- layer_concatenate( list( deconv, encodingConvolutionLayers[[numberOfLayers - i + 1]] ), axis = 4, trainable = TRUE )
     if( usePartialConv )
       {
-      # mask <- list( mask, outputs ) %>% layer_lambda(
+      # mask <- list( mask, outputs ) |> layer_lambda(
       #   f = function( x ) { tensorflow::tf$repeat( tensorflow::tf$gather( x[[1]], list( 0L ), axis = -1L ),
       #     tensorflow::tf$shape( x[[2]] )[5L],
       #     axis = -1 ) } )
-      mask <- list( mask, outputs ) %>% layer_lambda(
+      mask <- list( mask, outputs ) |> layer_lambda(
         f = function( x ) { tensorflow::tf$tile( tensorflow::tf$gather( x[[1]], list( 0L ), axis = -1L ),
           list( 1L, 1L, 1L, 1L, tensorflow::tf$shape( x[[2]] )[5L] ) ) } )
       }
     if( numberOfPriors > 0 )
       {
-      resampledPriors <- inputPriors %>%
+      resampledPriors <- inputPriors |>
         layer_resample_tensor_3d( shape = c( dim( outputs )[2], dim( outputs )[3], dim( outputs )[4] ), interpolationType = "linear" )
-      outputs <- list( outputs, resampledPriors ) %>% layer_concatenate( axis = 4, trainable = TRUE )
+      outputs <- list( outputs, resampledPriors ) |> layer_concatenate( axis = 4, trainable = TRUE )
       if( usePartialConv )
         {
-        resampledPriorsMask <- resampledPriors %>% layer_lambda( f = function( x ) { tensorflow::tf$ones_like( x ) } )
-        mask = list( mask, resampledPriorsMask ) %>% layer_concatenate( axis = 4, trainable = TRUE )
+        resampledPriorsMask <- resampledPriors |> layer_lambda( f = function( x ) { tensorflow::tf$ones_like( x ) } )
+        mask = list( mask, resampledPriorsMask ) |> layer_concatenate( axis = 4, trainable = TRUE )
         }
       }
     if( usePartialConv )
       {
-      convOutputs <- list( outputs, mask ) %>% layer_partial_conv_3d(
+      convOutputs <- list( outputs, mask ) |> layer_partial_conv_3d(
         filters = numberOfFilters[numberOfLayers - i + 1], kernelSize = 3, padding = 'same' )
       outputs <- convOutputs[[1]]
       mask <- convOutputs[[2]]
       } else {
-      outputs <- outputs %>% layer_conv_3d( filters = numberOfFilters[numberOfLayers - i + 1],
+      outputs <- outputs |> layer_conv_3d( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = 3, padding = 'same' )
       }
-    outputs <- outputs %>% layer_activation_relu()
+    outputs <- outputs |> layer_activation_relu()
 
     if( usePartialConv )
       {
-      convOutputs <- list( outputs, mask ) %>% layer_partial_conv_3d(
+      convOutputs <- list( outputs, mask ) |> layer_partial_conv_3d(
         filters = numberOfFilters[numberOfLayers - i + 1], kernelSize = 3, padding = 'same' )
       outputs <- convOutputs[[1]]
       mask <- convOutputs[[2]]
       } else {
-      outputs <- outputs %>% layer_conv_3d( filters = numberOfFilters[numberOfLayers - i + 1],
+      outputs <- outputs |> layer_conv_3d( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = 3, padding = 'same' )
       }
 
-    outputs <- outputs %>% layer_activation_relu()
+    outputs <- outputs |> layer_activation_relu()
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_conv_3d( filters = 1,
       kernel_size = c( 1, 1, 1 ), activation = 'linear' )
 

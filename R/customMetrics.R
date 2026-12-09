@@ -19,7 +19,7 @@
 #'
 #' dice_loss <- binary_dice_coefficient( smoothingFactor = 0.1 )
 #'
-#' model %>% compile( loss = dice_loss,
+#' model |> compile( loss = dice_loss,
 #'   optimizer = optimizer_adam( lr = 0.0001 ) )
 #'
 #' rm(model); gc()
@@ -65,7 +65,7 @@ binary_dice_coefficient <- function( y_true, y_pred, smoothingFactor = 0.0 )
 #'
 #' dice_loss <- multilabel_dice_coefficient( smoothingFactor = 0.1 )
 #'
-#' model %>% compile( loss = dice_loss,
+#' model |> compile( loss = dice_loss,
 #'   optimizer = optimizer_adam( lr = 0.0001 ) )
 #'
 #' ########################################
@@ -176,7 +176,7 @@ multilabel_dice_coefficient <- function( y_true, y_pred, dimensionality = 3L, sm
 #'   custom_metric( "peak_signal_to_noise_ratio",
 #'     peak_signal_to_noise_ratio )
 #'
-#' model %>% compile( loss = loss_categorical_crossentropy,
+#' model |> compile( loss = loss_categorical_crossentropy,
 #'   optimizer = optimizer_adam( lr = 0.0001 ),
 #'   metrics = c( metric_peak_signal_to_noise_ratio ) )
 #'
@@ -207,7 +207,7 @@ peak_signal_to_noise_ratio <- function( y_true, y_pred )
 #'   custom_metric( "pearson_correlation_coefficient",
 #'     pearson_correlation_coefficient )
 #'
-#' model %>% compile( loss = loss_categorical_crossentropy,
+#' model |> compile( loss = loss_categorical_crossentropy,
 #'   optimizer = optimizer_adam( lr = 0.0001 ),
 #'   metrics = c( metric_pearson_correlation_coefficient ) )
 #'
@@ -266,7 +266,7 @@ pearson_correlation_coefficient <- function( y_true, y_pred )
 #'   custom_metric( "categorical_focal_gain",
 #'     categorical_focal_gain( alpha = 0.25, gamma = 2.0 ) )
 #'
-#' model %>% compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
+#' model |> compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
 #'  optimizer = optimizer_adam( lr = 0.0001 ),
 #'    metrics = c( metric_categorical_focal_gain ) )
 #'
@@ -319,7 +319,7 @@ categorical_focal_gain <- function( y_true, y_pred, gamma = 2.0, alpha = 0.25 )
 #'   custom_metric( "categorical_focal_gain",
 #'     categorical_focal_gain( alpha = 0.25, gamma = 2.0 ) )
 #'
-#' model %>% compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
+#' model |> compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
 #'  optimizer = optimizer_adam( lr = 0.0001 ),
 #'    metrics = c( metric_categorical_focal_gain ) )
 #'
@@ -361,7 +361,7 @@ categorical_focal_loss <- function( y_true, y_pred, gamma = 2.0, alpha = 0.25 )
 #'
 #' model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 #'
-#' model %>% compile( loss = weighted_categorical_crossentropy( weights = c( 1, 1 ) ),
+#' model |> compile( loss = weighted_categorical_crossentropy( weights = c( 1, 1 ) ),
 #'  optimizer = optimizer_adam( lr = 0.0001 ),
 #'    metrics = "accuracy" )
 #'
@@ -409,7 +409,7 @@ weighted_categorical_crossentropy <- function( y_true, y_pred, weights )
 #'
 #' model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 #'
-#' model %>% compile( loss = binary_surface_loss,
+#' model |> compile( loss = binary_surface_loss,
 #'  optimizer = optimizer_adam( lr = 0.0001 ),
 #'    metrics = "accuracy" )
 #'

@@ -43,30 +43,30 @@ createDeepDenoiseSuperResolutionModel2D <- function( inputImageSize,
 
     if( i == 1 )
       {
-      conv <- inputs %>%
+      conv <- inputs |>
         layer_conv_2d( filters = numberOfFilters,
           kernel_size = convolutionKernelSize, activation = 'relu',
           padding = 'same' )
       } else {
-      conv <- pool %>%
+      conv <- pool |>
         layer_conv_2d( filters = numberOfFilters,
           kernel_size = convolutionKernelSize, activation = 'relu',
           padding = 'same' )
       }
 
-    encodingConvolutionLayers[[i]] <- conv %>%
+    encodingConvolutionLayers[[i]] <- conv |>
       layer_conv_2d( filters = numberOfFilters,
         kernel_size = convolutionKernelSize, activation = 'relu',
         padding = 'same' )
 
-    pool <- encodingConvolutionLayers[[i]] %>%
+    pool <- encodingConvolutionLayers[[i]] |>
       layer_max_pooling_2d( pool_size = poolSize, strides = strides,
         padding = 'same' )
     }
 
   numberOfFilters <- lowestResolution * 2 ^ ( layers )
 
-  outputs <- pool %>%
+  outputs <- pool |>
     layer_conv_2d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize,
       activation = 'relu', padding = 'same' )
@@ -76,28 +76,28 @@ createDeepDenoiseSuperResolutionModel2D <- function( inputImageSize,
     {
     numberOfFilters <- lowestResolution * 2 ^ ( layers - i )
 
-    outputs <- outputs %>% layer_upsampling_2d()
+    outputs <- outputs |> layer_upsampling_2d()
 
-    conv <- outputs %>%
+    conv <- outputs |>
       layer_conv_2d( filters = numberOfFilters,
         kernel_size = convolutionKernelSize, activation = 'relu',
         padding = 'same' )
-    conv <- conv %>%
+    conv <- conv |>
       layer_conv_2d( filters = numberOfFilters,
         kernel_size = convolutionKernelSize, activation = 'relu',
         padding = 'same' )
 
     stop("Need to fix layer add")
-    outputs <- outputs %>%
+    outputs <- outputs |>
       layer_add( list( encodingConvolutionLayers[[layers - i + 1]], conv ))
-    outputs <- outputs %>% layer_upsampling_2d()
+    outputs <- outputs |> layer_upsampling_2d()
     }
 
   numberOfChannels <- tail( inputImageSize, 1 )
 
   finalConvolutionKernelSize <- convolutionKernelSize + 2
 
-  outputs <- outputs %>% layer_conv_2d( filters = numberOfChannels,
+  outputs <- outputs |> layer_conv_2d( filters = numberOfChannels,
     kernel_size = finalConvolutionKernelSize, activation = "linear",
     padding = 'same' )
 
@@ -151,30 +151,30 @@ createDeepDenoiseSuperResolutionModel3D <- function( inputImageSize,
 
     if( i == 1 )
       {
-      conv <- inputs %>%
+      conv <- inputs |>
         layer_conv_3d( filters = numberOfFilters,
           kernel_size = convolutionKernelSize, activation = 'relu',
           padding = 'same' )
       } else {
-      conv <- pool %>%
+      conv <- pool |>
         layer_conv_3d( filters = numberOfFilters,
           kernel_size = convolutionKernelSize, activation = 'relu',
           padding = 'same' )
       }
 
-    encodingConvolutionLayers[[i]] <- conv %>%
+    encodingConvolutionLayers[[i]] <- conv |>
       layer_conv_3d( filters = numberOfFilters,
         kernel_size = convolutionKernelSize, activation = 'relu',
         padding = 'same' )
 
-    pool <- encodingConvolutionLayers[[i]] %>%
+    pool <- encodingConvolutionLayers[[i]] |>
       layer_max_pooling_3d( pool_size = poolSize, strides = strides,
         padding = 'same' )
     }
 
   numberOfFilters <- lowestResolution * 2 ^ ( layers )
 
-  outputs <- pool %>%
+  outputs <- pool |>
     layer_conv_3d( filters = numberOfFilters,
       kernel_size = convolutionKernelSize,
       activation = 'relu', padding = 'same' )
@@ -184,28 +184,28 @@ createDeepDenoiseSuperResolutionModel3D <- function( inputImageSize,
     {
     numberOfFilters <- lowestResolution * 2 ^ ( layers - i )
 
-    outputs <- outputs %>% layer_upsampling_3d()
+    outputs <- outputs |> layer_upsampling_3d()
 
-    conv <- outputs %>%
+    conv <- outputs |>
       layer_conv_3d( filters = numberOfFilters,
         kernel_size = convolutionKernelSize, activation = 'relu',
         padding = 'same' )
-    conv <- conv %>%
+    conv <- conv |>
       layer_conv_3d( filters = numberOfFilters,
         kernel_size = convolutionKernelSize, activation = 'relu',
         padding = 'same' )
 
     stop("Need to fix layer add")
-    outputs <- outputs %>%
+    outputs <- outputs |>
       layer_add( list( encodingConvolutionLayers[[layers - i + 1]], conv ))
-    outputs <- outputs %>% layer_upsampling_3d()
+    outputs <- outputs |> layer_upsampling_3d()
     }
 
   numberOfChannels <- tail( inputImageSize, 1 )
 
   finalConvolutionKernelSize <- convolutionKernelSize + 2
 
-  outputs <- outputs %>% layer_conv_3d( filters = numberOfChannels,
+  outputs <- outputs |> layer_conv_3d( filters = numberOfChannels,
     kernel_size = finalConvolutionKernelSize, activation = "linear",
     padding = 'same' )
 

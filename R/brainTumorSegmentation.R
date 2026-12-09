@@ -205,7 +205,7 @@ brainTumorSegmentation <- function( flair, t1, t1Contrast, t2,
       {
       message( "  Predicting batch ", b, " of ", numberOfBatches )
       }
-    prediction[indices,,,,] <- model %>% predict( batchX, verbose = verbose )
+    prediction[indices,,,,] <- model |> predict( batchX, verbose = verbose )
     }
 
   if( verbose )
@@ -318,7 +318,7 @@ brainTumorSegmentation <- function( flair, t1, t1Contrast, t2,
       {
       message( "Predicting batch ", b, " of ", numberOfBatches )
       }
-    prediction[indices,,,,] <- model %>% predict( batchX, verbose = verbose )
+    prediction[indices,,,,] <- model |> predict( batchX, verbose = verbose )
     }
 
   if( verbose )

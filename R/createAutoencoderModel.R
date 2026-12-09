@@ -35,24 +35,24 @@ createAutoencoderModel <- function( numberOfUnitsPerLayer,
 
   for( i in seq_len( numberOfEncodingLayers - 1 ) )
     {
-    encoder <- encoder %>%
+    encoder <- encoder |>
       layer_dense( numberOfUnitsPerLayer[i+1],
          activation = activation, kernel_initializer = initializer )
     }
 
-  encoder <- encoder %>%
+  encoder <- encoder |>
     layer_dense( units = tail( numberOfUnitsPerLayer, 1 ) )
 
   autoencoder <- encoder
 
   for( i in seq( from = numberOfEncodingLayers, to = 2, by = -1 ) )
     {
-    autoencoder <- autoencoder %>%
+    autoencoder <- autoencoder |>
       layer_dense( numberOfUnitsPerLayer[i],
          activation = activation, kernel_initializer = initializer )
     }
 
-  autoencoder <- autoencoder %>%
+  autoencoder <- autoencoder |>
     layer_dense( numberOfUnitsPerLayer[1], kernel_initializer = initializer )
 
   return( list(

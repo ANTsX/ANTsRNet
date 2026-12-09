@@ -44,11 +44,11 @@ createExpandedSuperResolutionModel2D <- function( inputImageSize,
     {
     if( i == 1 )
       {
-      outputs <- outputs %>%
+      outputs <- outputs |>
         layer_conv_2d( filters = numberOfFilters[i], activation = 'relu',
           kernel_size = convolutionKernelSizes[[i]], padding = 'same' )
       } else {
-        averagingConvolutionLayers[[i-1]] <- outputs %>%
+        averagingConvolutionLayers[[i-1]] <- outputs |>
           layer_conv_2d( filters = numberOfFilters[i], activation = 'relu',
             kernel_size = convolutionKernelSizes[[i]], padding = 'same' )
       }
@@ -57,7 +57,7 @@ createExpandedSuperResolutionModel2D <- function( inputImageSize,
 
   numberOfChannels <- tail( inputImageSize, 1 )
 
-  outputs <- outputs %>% layer_conv_2d( filters = numberOfChannels,
+  outputs <- outputs |> layer_conv_2d( filters = numberOfChannels,
     kernel_size = unlist( tail( convolutionKernelSizes, 1 ) ), padding = 'same' )
 
   srModel <- keras_model( inputs = inputs, outputs = outputs )
@@ -111,11 +111,11 @@ createExpandedSuperResolutionModel3D <- function( inputImageSize,
     {
     if( i == 1 )
       {
-      outputs <- outputs %>%
+      outputs <- outputs |>
         layer_conv_3d( filters = numberOfFilters[i], activation = 'relu',
           kernel_size = convolutionKernelSizes[[i]], padding = 'same' )
       } else {
-      averagingConvolutionLayers[[i-1]] <- outputs %>%
+      averagingConvolutionLayers[[i-1]] <- outputs |>
         layer_conv_3d( filters = numberOfFilters[i], activation = 'relu',
           kernel_size = convolutionKernelSizes[[i]], padding = 'same' )
       }
@@ -124,7 +124,7 @@ createExpandedSuperResolutionModel3D <- function( inputImageSize,
 
   numberOfChannels <- tail( inputImageSize, 1 )
 
-  outputs <- outputs %>% layer_conv_3d( filters = numberOfChannels,
+  outputs <- outputs |> layer_conv_3d( filters = numberOfChannels,
     kernel_size = unlist( tail( convolutionKernelSizes, 1 ) ), padding = 'same' )
 
   srModel <- keras_model( inputs = inputs, outputs = outputs )
