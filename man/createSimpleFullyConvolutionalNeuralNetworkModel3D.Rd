@@ -22,6 +22,9 @@ the number of channels (e.g., red, green, and blue).}
 \item{numberOfBins}{number of bins for final softmax output.}
 
 \item{dropoutRate}{dropout rate before final convolution layer.}
+
+\item{doExperimentalVariant}{if \code{TRUE}, replace the final softmax with a
+single linear dense unit (regression).}
 }
 \value{
 a SCFN keras model
@@ -35,11 +38,12 @@ Network model from the FMRIB group:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 
 model <- createSimpleFullyConvolutionalNeuralNetworkModel3D( list( NULL, NULL, NULL, 1 ) )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

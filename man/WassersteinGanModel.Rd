@@ -24,13 +24,16 @@ https://github.com/eriklindernoren/Keras-GAN/blob/master/wgan/wgan.py
 
 \section{Details}{
 
-\code{$initialize} {instantiates a new class and builds the
+\describe{
+\item{\code{$initialize}}{instantiates a new class and builds the
 generator and critic.}
-\code{$buildGenerator}{build generator.}
-\code{$buildGenerator}{build critic.}
+\item{\code{$buildGenerator}}{build generator.}
+\item{\code{$buildCritic}}{build critic.}
+}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 library( keras )
 library( ANTsRNet )
 
@@ -57,7 +60,7 @@ ganModel <- WassersteinGanModel$new(
 \donttest{
 ganModel$train( x, numberOfEpochs = 5 )
 }
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

@@ -6,6 +6,9 @@
 \usage{
 createRmnetGenerator(numberOfChannels = 3)
 }
+\arguments{
+\item{numberOfChannels}{number of channels of the input image. Default = 3.}
+}
 \value{
 a keras model
 }
@@ -17,11 +20,12 @@ Creates a keras model implementation of the model:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 
 model <- createRmnetGenerator()
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

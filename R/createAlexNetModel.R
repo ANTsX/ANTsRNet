@@ -28,7 +28,7 @@
 #' @return an AlexNet keras model
 #' @param batch_size batch size to pass to first layer
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -55,7 +55,7 @@
 #'   numberOfOutputs = numberOfLabels )
 #'
 #' model |> compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #' gc()
 #' rm(mnistData); gc()
@@ -300,7 +300,7 @@ createAlexNetModel2D <- function( inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
 #' model |> compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #' gc()
 #'

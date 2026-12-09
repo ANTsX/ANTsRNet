@@ -60,6 +60,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -85,7 +86,7 @@ model <- createWideResNetModel2D( inputImageSize = inputImageSize,
   numberOfOutputs = numberOfLabels )
 
 model |> compile( loss = 'categorical_crossentropy',
-  optimizer = optimizer_adam( lr = 0.0001 ),
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 
 # Comment out the rest due to travis build constraints
@@ -98,6 +99,7 @@ model |> compile( loss = 'categorical_crossentropy',
 # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
 # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

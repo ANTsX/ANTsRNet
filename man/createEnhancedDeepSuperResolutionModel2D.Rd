@@ -47,6 +47,7 @@ Creates a keras model of the expanded image super resolution deep learning
 framework based on EDSR.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 model = createEnhancedDeepSuperResolutionModel2D(c( 28, 28, 1 ))
 rm(model); gc()
 model = createEnhancedDeepSuperResolutionModel2D(c( 28, 28, 1 ),
@@ -58,6 +59,7 @@ doBatchNormalization = TRUE,
 numberOfLossFunctions = 2,
 interpolation = "conv", scale = 8)
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ, Avants BB

@@ -20,7 +20,7 @@ Supervised grader / scoring of T1-weighted brain MRI.
 \examples{
 \dontrun{
 library( ANTsRNet )
-image <- antsImageRead( getANTsXNetData( "mprageHippmap3r" ) )
+image <- antsImageRead( getANTsXNetData( "mprage_hippmapp3r" ) )
 gradeDf <- t1Grader( image )
 }
 }

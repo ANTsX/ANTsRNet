@@ -37,7 +37,9 @@ framework based on the following python implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 createExpandedSuperResolutionModel2D(c( 100, 100, 1 ))
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

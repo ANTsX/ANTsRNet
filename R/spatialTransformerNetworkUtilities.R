@@ -20,7 +20,7 @@
 #' @author Tustison NJ
 #'
 #' @return resampled batch images.
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' resampledSize = c(30L, 30L)
 #' model = SpatialTransformerLayer2D$new(resampledSize)
 #' model$initialize(resampledSize)
@@ -289,7 +289,7 @@ layer_spatial_transformer_3d <- function(
 #'
 #' @return resampled batch images.
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' model = SpatialTransformerLayer3D$new(c(30L, 30L, 30L))
 #' model$compute_output_shape(input_shape = c(25, 25, 25))
 #'

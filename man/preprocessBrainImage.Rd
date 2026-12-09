@@ -47,7 +47,7 @@ performed if \code{!is.null(referenceImage)}.}
 
 \item{referenceImage}{reference image for intensity matching.}
 
-\item{intensityNormalizationType}{Either rescale the intensities to \link{0,1}
+\item{intensityNormalizationType}{Either rescale the intensities to \code{[0,1]}
 (i.e., "01") or zero-mean, unit variance (i.e., "0mean").  If \code{NULL}
 normalization is not performed.}
 

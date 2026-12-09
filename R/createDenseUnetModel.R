@@ -36,7 +36,7 @@
 #' \code{mode = "regression"} then function is \code{linear}
 #' @return an DenseUnet keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' library( ANTsR )
 #' library( ANTsRNet )
 #' library( keras )
@@ -89,7 +89,7 @@
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
 #' model |> compile( loss = loss_dice,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( metric_multilabel_dice_coefficient,
 #'     metric_categorical_crossentropy ) )
 #'
@@ -377,7 +377,7 @@ createDenseUnetModel2D <- function( inputImageSize,
 #' \code{mode = "regression"} then function is \code{linear}
 #' @return an DenseUnet keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -394,7 +394,7 @@ createDenseUnetModel2D <- function( inputImageSize,
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
 #' model |> compile( loss = loss_dice,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( metric_multilabel_dice_coefficient,
 #'     metric_categorical_crossentropy ) )
 #'

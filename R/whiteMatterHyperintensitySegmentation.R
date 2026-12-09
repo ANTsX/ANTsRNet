@@ -248,6 +248,8 @@ sysuMediaWmhSegmentation <- function( flair, t1 = NULL,
 #' @param flair input 3-D flair MR image.  Assumed to be aligned with the t1.
 #' @param doPreprocessing perform preprocessing.  See description above.
 #' @param verbose print progress.
+#' @param numberOfMonteCarloIterations number of Monte Carlo (dropout)
+#' samples to average for the prediction. Default = 30.
 #' @return white matter hyperintensity probability mask
 #' @author Tustison NJ
 #' @examples

@@ -43,7 +43,7 @@
 #'
 #' @return a keras model defining the deep back-projection network.
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' model = createDeepBackProjectionNetworkModel2D(c(25, 25, 1))
 #' rm(model); gc()
 #' @import keras
@@ -260,7 +260,7 @@ createDeepBackProjectionNetworkModel2D <-
 #'
 #' @return a keras model defining the deep back-projection network.
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' model = createDeepBackProjectionNetworkModel3D(c(25, 25, 25, 1))
 #' rm(model); gc()
 #' @import keras

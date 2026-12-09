@@ -19,7 +19,7 @@
 #'
 #' @return a keras model for EDSR image super resolution
 #' @author Tustison NJ, Avants BB
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' model = createEnhancedDeepSuperResolutionModel2D(c( 28, 28, 1 ))
 #' rm(model); gc()
 #' model = createEnhancedDeepSuperResolutionModel2D(c( 28, 28, 1 ),

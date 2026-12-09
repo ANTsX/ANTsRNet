@@ -5,7 +5,7 @@
 \alias{AttentionAugmentationLayer2D}
 \title{Attention augmentation layer (2-D)}
 \value{
-output of tensor shape \link{batchSize, height, width, depthOfQueries}.
+output of tensor shape \code{[batchSize, height, width, depthOfQueries]}.
 }
 \description{
 Attention augmentation layer (2-D)

@@ -14,7 +14,7 @@
 #' @return two models:  the encoder and auto-encoder
 #'
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )

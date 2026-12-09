@@ -38,7 +38,7 @@ Desikan-Killiany-Tourville labeling. https://pubmed.ncbi.nlm.nih.gov/23227001/
 Perform DKT labeling using deep learning.  Description available here:
 https://mindboggle.readthedocs.io/en/latest/labels.html
 The labeling is as follows:
-\itemize{
+\describe{
 Outer labels:
 \item{Label 1002:}{left caudal anterior cingulate}
 \item{Label 1003:}{left caudal middle frontal}
@@ -109,7 +109,7 @@ described here:
 
 \url{https://surfer.nmr.mgh.harvard.edu/fswiki/CorticalParcellation}
 
-\itemize{
+\describe{
 Frontal lobe:
 \item{Label 1002:}{left caudal anterior cingulate}
 \item{Label 1003:}{left caudal middle frontal}
@@ -186,7 +186,7 @@ Other outer labels:
 For the original DKT version (version 0), the set of inner
 labels are also included.
 
-\itemize{
+\describe{
 Inner labels:
 \item{Label 4:}{left lateral ventricle}
 \item{Label 5:}{left inferior lateral ventricle}

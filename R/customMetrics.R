@@ -9,7 +9,7 @@
 #' @return Dice value (negative)
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsR )
 #' library( ANTsRNet )
@@ -20,7 +20,7 @@
 #' dice_loss <- binary_dice_coefficient( smoothingFactor = 0.1 )
 #'
 #' model |> compile( loss = dice_loss,
-#'   optimizer = optimizer_adam( lr = 0.0001 ) )
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ) )
 #'
 #' rm(model); gc()
 #' @import keras
@@ -55,7 +55,7 @@ binary_dice_coefficient <- function( y_true, y_pred, smoothingFactor = 0.0 )
 #' @return Dice value (negative)
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsR )
 #' library( ANTsRNet )
@@ -66,7 +66,7 @@ binary_dice_coefficient <- function( y_true, y_pred, smoothingFactor = 0.0 )
 #' dice_loss <- multilabel_dice_coefficient( smoothingFactor = 0.1 )
 #'
 #' model |> compile( loss = dice_loss,
-#'   optimizer = optimizer_adam( lr = 0.0001 ) )
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ) )
 #'
 #' ########################################
 #' #
@@ -165,7 +165,7 @@ multilabel_dice_coefficient <- function( y_true, y_pred, dimensionality = 3L, sm
 #' @return PSNR value
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -177,7 +177,7 @@ multilabel_dice_coefficient <- function( y_true, y_pred, dimensionality = 3L, sm
 #'     peak_signal_to_noise_ratio )
 #'
 #' model |> compile( loss = loss_categorical_crossentropy,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( metric_peak_signal_to_noise_ratio ) )
 #'
 #' @import keras
@@ -196,7 +196,7 @@ peak_signal_to_noise_ratio <- function( y_true, y_pred )
 #' @return Correlation
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -208,7 +208,7 @@ peak_signal_to_noise_ratio <- function( y_true, y_pred )
 #'     pearson_correlation_coefficient )
 #'
 #' model |> compile( loss = loss_categorical_crossentropy,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( metric_pearson_correlation_coefficient ) )
 #'
 #' @import keras
@@ -255,7 +255,7 @@ pearson_correlation_coefficient <- function( y_true, y_pred )
 #' @return function value
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -267,7 +267,7 @@ pearson_correlation_coefficient <- function( y_true, y_pred )
 #'     categorical_focal_gain( alpha = 0.25, gamma = 2.0 ) )
 #'
 #' model |> compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
-#'  optimizer = optimizer_adam( lr = 0.0001 ),
+#'  optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'    metrics = c( metric_categorical_focal_gain ) )
 #'
 #' @import keras
@@ -308,7 +308,7 @@ categorical_focal_gain <- function( y_true, y_pred, gamma = 2.0, alpha = 0.25 )
 #' @return function value
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -320,7 +320,7 @@ categorical_focal_gain <- function( y_true, y_pred, gamma = 2.0, alpha = 0.25 )
 #'     categorical_focal_gain( alpha = 0.25, gamma = 2.0 ) )
 #'
 #' model |> compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
-#'  optimizer = optimizer_adam( lr = 0.0001 ),
+#'  optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'    metrics = c( metric_categorical_focal_gain ) )
 #'
 #' @import keras
@@ -354,7 +354,7 @@ categorical_focal_loss <- function( y_true, y_pred, gamma = 2.0, alpha = 0.25 )
 #' @return function value
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -362,7 +362,7 @@ categorical_focal_loss <- function( y_true, y_pred, gamma = 2.0, alpha = 0.25 )
 #' model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 #'
 #' model |> compile( loss = weighted_categorical_crossentropy( weights = c( 1, 1 ) ),
-#'  optimizer = optimizer_adam( lr = 0.0001 ),
+#'  optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'    metrics = "accuracy" )
 #'
 #' @import keras
@@ -398,11 +398,12 @@ weighted_categorical_crossentropy <- function( y_true, y_pred, weights )
 #'
 #' @param y_true True labels (Tensor)
 #' @param y_pred Predictions (Tensor of the same shape as \code{y_true})
+#' @param dimensionality image dimension (2 or 3) of the distance maps. Default = 3.
 #'
 #' @return function value
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -410,7 +411,7 @@ weighted_categorical_crossentropy <- function( y_true, y_pred, weights )
 #' model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 #'
 #' model |> compile( loss = binary_surface_loss,
-#'  optimizer = optimizer_adam( lr = 0.0001 ),
+#'  optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'    metrics = "accuracy" )
 #'
 #' ########################################
@@ -512,6 +513,7 @@ binary_surface_loss <- function( y_true, y_pred, dimensionality = 3L )
 #'
 #' @param y_true True labels (Tensor)
 #' @param y_pred Predictions (Tensor of the same shape as \code{y_true})
+#' @param sigma bandwidth of the Gaussian kernel. Default = 1.
 #'
 #' @return mmd value
 #' @author Tustison NJ
@@ -559,6 +561,8 @@ maximum_mean_discrepancy <- function( y_true, y_pred, sigma = 1.0 )
 #'
 #' @param y_true True labels (Tensor)
 #' @param y_pred Predictions (Tensor of the same shape as \code{y_true})
+#' @param maskExcludeValue voxels where \code{y_true} equals this value are
+#' excluded from the mean squared error. Default = 1.
 #'
 #' @return masked mse value
 #' @author Tustison NJ
@@ -648,8 +652,6 @@ LossSSD <- R6::R6Class( "LossSSD",
     alpha = 1.0,
 
     numberOfClassificationLabels = NULL,
-
-    tf = tensorflow::tf,
 
     initialize = function( dimension = 2L, backgroundRatio = 3L,
       minNumberOfBackgroundBoxes = 0L, alpha = 1.0,
@@ -769,6 +771,15 @@ LossSSD <- R6::R6Class( "LossSSD",
 
       return( totalLoss )
       }
+    ),
+
+  # Resolve the TensorFlow module when used rather than storing it as a field
+  # default: R6 evaluates field defaults when the class is created (i.e., at
+  # package build time), which serialized a reticulate module proxy into the
+  # lazy-load database and hard-coded the installation path (requiring
+  # `StagedInstall: no`).
+  active = list(
+    tf = function() tensorflow::tf
     )
   )
 

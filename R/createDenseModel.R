@@ -8,7 +8,7 @@
 #' @param numberOfOutputs Specifies number of units in final layer
 #' @return a keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #'

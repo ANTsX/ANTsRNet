@@ -35,7 +35,3 @@ a keras layer tensor
 \description{
 Wraps the AttentionAugmentation2D layer.
 }
-\examples{
-\dontrun{
- }
-}

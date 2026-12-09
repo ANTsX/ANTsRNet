@@ -63,6 +63,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsR )
 library( ANTsRNet )
@@ -117,7 +118,7 @@ loss_dice <- function( y_true, y_pred ) {
 attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 
 model |> compile( loss = loss_dice,
-  optimizer = optimizer_adam( lr = 0.0001 ),
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( metric_multilabel_dice_coefficient,
     metric_categorical_crossentropy ) )
 
@@ -140,7 +141,7 @@ rm(Y_train); gc()
 # save_model_hdf5( model, filepath = 'resUnetModel.h5' )
 # save_model_weights_hdf5( unetModel, filepath = 'resUnetModelWeights.h5' ) )
 rm(model); gc()
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

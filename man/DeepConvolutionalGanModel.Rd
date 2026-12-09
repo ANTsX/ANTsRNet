@@ -24,13 +24,17 @@ https://github.com/eriklindernoren/Keras-GAN/blob/master/dcgan/dcgan.py
 
 \section{Details}{
 
-\code{$initialize} {instantiates a new class and builds the
+\describe{
+\item{\code{$initialize}}{instantiates a new class and builds the
 generator and discriminator.}
-\code{$buildGenerator}{build generator.}
-\code{$buildGenerator}{build discriminator.}
+\item{\code{$buildGenerator}}{build generator.}
+\item{\code{$buildDiscriminator}}{build discriminator.}
+
+}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( keras )
 library( ANTsRNet )
@@ -58,7 +62,7 @@ ganModel <- DeepConvolutionalGanModel$new(
 \donttest{
 ganModel$train( x, numberOfEpochs = 2 )
 }
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

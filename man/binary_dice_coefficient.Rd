@@ -21,6 +21,7 @@ Note:  Assumption is that y_true is \emph{not} a one-hot representation
 of the segmentation batch.  For use with e.g., sigmoid activation.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsR )
 library( ANTsRNet )
@@ -31,9 +32,10 @@ model <- createUnetModel2D( c( 64, 64, 1 ) )
 dice_loss <- binary_dice_coefficient( smoothingFactor = 0.1 )
 
 model |> compile( loss = dice_loss,
-  optimizer = optimizer_adam( lr = 0.0001 ) )
+  optimizer = optimizer_adam( learning_rate = 0.0001 ) )
 
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

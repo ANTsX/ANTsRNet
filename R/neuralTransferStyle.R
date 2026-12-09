@@ -445,15 +445,17 @@ neuralStyleTransfer <- function(contentImage, styleImages,
     stop( "Initial combination image size does not match content image." )
     }
 
-  optimizer <- tf$optimizers$Adam( learning_rate = learningRate, beta_1 = 0.99, epsilon = 0.1 )
+  optimizer <- optimizer_adam( learning_rate = learningRate, beta_1 = 0.99, epsilon = 0.1 )
 
   for( i in seq.int( numberOfIterations ) )
     {
     startTime <- Sys.time()
-    c( loss, gradients ) %<-% computeLossAndGradients( contentArray, styleArrayList,
+    lossAndGradients <- computeLossAndGradients( contentArray, styleArrayList,
                           combinationTensor, featureModel, contentLayerNames,
                           styleLayerIndices, imageShape, contentMaskTensor,
                           styleMaskTensorList )
+    loss <- lossAndGradients[[1]]
+    gradients <- lossAndGradients[[2]]
     endTime <- Sys.time()
     if( verbose == TRUE )
       {

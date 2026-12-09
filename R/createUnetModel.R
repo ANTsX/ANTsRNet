@@ -42,19 +42,19 @@
 #' kernel weights of the convolution layers.  Default = 0.0.
 #' @param additionalOptions string or vector of strings specifying
 #' specific configuration add-ons/tweaks:
-#' \itemize{
+#' \describe{
 #'    \item{"attentionGating"}{attention-unet variant in
 #'           \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
 #'    \item{"nnUnetActivationStyle"}{U-net activation explained in
 #'           \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
-#'    \item{"initialConvolutionKernelSize[X]"}{Set the first two convolutional layer
+#'    \item{"initialConvolutionKernelSize\[X\]"}{Set the first two convolutional layer
 #'           kernel sizes to X.}
 #' }
 #' @param mode 'classification' or 'regression' or 'sigmoid'.
 #'
 #' @return a u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsR )
 #' library( ANTsRNet )
@@ -108,7 +108,7 @@
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
 #' model |> compile( loss = loss_dice,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = metric_multilabel_dice_coefficient )
 #'
 #' # Comment out the rest due to travis build constraints
@@ -405,18 +405,18 @@ createUnetModel2D <- function( inputImageSize,
 #' @param mode 'classification' or 'regression' or 'sigmoid'.
 #' @param additionalOptions string or vector of strings specifying
 #' specific configuration add-ons/tweaks:
-#' \itemize{
+#' \describe{
 #'    \item{"attentionGating"}{attention-unet variant in
 #'           \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
 #'    \item{"nnUnetActivationStyle"}{U-net activation explained in
 #'           \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
-#'    \item{"initialConvolutionalKernelSize[X]"}{Set the first two convolutional layer
+#'    \item{"initialConvolutionalKernelSize\[X\]"}{Set the first two convolutional layer
 #'           kernel sizes to X.}
 #' }
 #'
 #' @return a u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' # Simple examples, must run successfully and quickly. These will be tested.
 #'
 #' library( ANTsRNet )
@@ -434,7 +434,7 @@ createUnetModel2D <- function( inputImageSize,
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
 #' model |> compile( loss = loss_dice,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = metric_multilabel_dice_coefficient )
 #'
 #' print( model )

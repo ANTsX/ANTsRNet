@@ -1,10 +1,6 @@
-keras
-h5py 
-pyyaml 
-requests
-Pillow 
+tensorflow
+tf-keras
+numpy<2
+h5py
 scipy
-tensorflow>=2.0.1
-setuptools 
-wheel
-theano
+tensorflow-probability[tf]

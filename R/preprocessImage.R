@@ -22,7 +22,7 @@
 #' @param intensityMatchingType Either "regression" or "histogram".  Only is
 #' performed if \code{!is.null(referenceImage)}.
 #' @param referenceImage reference image for intensity matching.
-#' @param intensityNormalizationType Either rescale the intensities to [0,1]
+#' @param intensityNormalizationType Either rescale the intensities to \code{[0,1]}
 #' (i.e., "01") or zero-mean, unit variance (i.e., "0mean").  If \code{NULL}
 #' normalization is not performed.
 #' @param verbose print progress to the screen.

@@ -162,7 +162,7 @@ convertCoordinates <- function(
 #'
 #' @return the Jaccard simliarity
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' vec2d = c(1, 10, 1, 10)
 #' vec2d_2 = c(1, 8, 1, 5)
 #' jaccardSimilarity(vec2d, vec2d_2)
@@ -233,7 +233,7 @@ jaccardSimilarity <- function( boxes1, boxes2 )
 #' @importFrom graphics rasterImage rect plot.new text
 #' @export
 #' @examples
-#' jpg = ANTsRCore::getANTsRData("r16")
+#' jpg = ANTsR::getANTsRData("r16")
 #' if (requireNamespace("jpeg", quietly = TRUE)) {
 #' image = jpeg::readJPEG(jpg)
 #' vec2d = c(1, 10, 1, 10)
@@ -635,7 +635,7 @@ decodeSsd2D <- function( yPredicted, imageSize, confidenceThreshold = 0.5,
 #' @author Tustison NJ
 #'
 #' @return output tensor with the same shape as the input.
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' x = L2NormalizationLayer2D$new()
 #' \dontrun{
 #' x$build(input_shape = c(20, 20, 20, 3))
@@ -681,7 +681,7 @@ public = list(
   call = function( x, mask = NULL )
   {
     K <- keras::backend()
-    output <- K$l2_normalize( x, self$channelAxis )
+    output <- K$l2_normalize( x, axis = as.integer( self$channelAxis - 1L ) )  # channelAxis is 1-based (R); TF axes are 0-based integers
     output <- output * self$gamma
     return( output )
   },
@@ -766,7 +766,7 @@ layer_l2_normalization_3d <- function( object, scale = 20, name = NULL,
 #' In the last dimension, the first 4 values correspond to the
 #' 2-D coordinates of the bounding boxes and the other 4 are the variances.
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' x = AnchorBoxLayer2D$new(imageSize = c(20, 20),
 #' scale = 2, nextScale = 2)
 #' x$build()
@@ -949,12 +949,12 @@ public = list(
 #' @param object Object to compose layer with. This is either a
 #' [keras::keras_model_sequential] to add the layer to,
 #' or another Layer which this layer will call.
-#' @param imageSize size of the image, passed to \code{\link{create_layer}}
-#' @param scale box scale, passed to \code{\link{create_layer}}
-#' @param nextScale box scale, passed to \code{\link{create_layer}}
+#' @param imageSize size of the image, passed to \code{\link[keras:create_layer]{create_layer}}
+#' @param scale box scale, passed to \code{\link[keras:create_layer]{create_layer}}
+#' @param nextScale box scale, passed to \code{\link[keras:create_layer]{create_layer}}
 #' @param aspectRatios list of ratios used for the boxes,
-#'  passed to \code{\link{create_layer}}
-#' @param variances list of variances, passed to \code{\link{create_layer}}
+#'  passed to \code{\link[keras:create_layer]{create_layer}}
+#' @param variances list of variances, passed to \code{\link[keras:create_layer]{create_layer}}
 #' @param name The name of the layer
 #' @param trainable logical indicating if it is trainable or not
 #'
@@ -1332,7 +1332,7 @@ decodeSsd3D <- function( yPredicted, imageSize, confidenceThreshold = 0.5,
 #'
 #' @return output tensor with the same shape as the input.
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' x = L2NormalizationLayer3D$new()
 #' \dontrun{
 #' x$build(input_shape = c(20, 20, 20, 20, 4))
@@ -1379,7 +1379,7 @@ public = list(
   {
     K <- keras::backend()
 
-    output <- K$l2_normalize( x, self$channelAxis )
+    output <- K$l2_normalize( x, axis = as.integer( self$channelAxis - 1L ) )  # channelAxis is 1-based (R); TF axes are 0-based integers
     output <- output * self$gamma
     return( output )
   },
@@ -1437,7 +1437,7 @@ public = list(
 #' In the last dimension, the first 6 values correspond to the
 #' 3-D coordinates of the bounding boxes and the other 6 are the variances.
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' x = AnchorBoxLayer3D$new(imageSize = c(20, 20, 20),
 #' scale = 2, nextScale = 2)
 #' x$build()

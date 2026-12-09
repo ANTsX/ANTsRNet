@@ -34,8 +34,10 @@ a keras model for image super resolution
 3-D implementation of the denoising autoencoder image super resolution architecture.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 createDenoisingAutoEncoderSuperResolutionModel3D(c( 28, 28, 28, 1 ))
 gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

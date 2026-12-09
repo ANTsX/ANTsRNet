@@ -10,6 +10,8 @@ binary_surface_loss(y_true, y_pred, dimensionality = 3L)
 \item{y_true}{True labels (Tensor)}
 
 \item{y_pred}{Predictions (Tensor of the same shape as \code{y_true})}
+
+\item{dimensionality}{image dimension (2 or 3) of the distance maps. Default = 3.}
 }
 \value{
 function value
@@ -27,6 +29,7 @@ of the segmentation batch.  The background (label 0) should
 be included but is not used in the calculation.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -34,7 +37,7 @@ library( keras )
 model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 
 model |> compile( loss = binary_surface_loss,
- optimizer = optimizer_adam( lr = 0.0001 ),
+ optimizer = optimizer_adam( learning_rate = 0.0001 ),
    metrics = "accuracy" )
 
 ########################################
@@ -56,7 +59,7 @@ r64tensor <- tensorflow::tf$convert_to_tensor( encodeUnet( r64array, c( 0, 1, 2,
 
 surface_loss <- binary_surface_loss( r16tensor, r64tensor, dimensionality = 2L )
 loss_value <- surface_loss( r16tensor, r64tensor )$numpy()
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

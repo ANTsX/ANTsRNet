@@ -30,6 +30,8 @@ use filter \code{F} for efficiency.}
 
 \item{doConcatenateFinalLayers}{concatenate final layer with input.
 Alternatively, add.  Default = FALSE}
+
+\item{trainable}{Whether the layer weights will be updated during training.}
 }
 \value{
 a keras layer tensor

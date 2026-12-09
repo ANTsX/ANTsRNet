@@ -16,7 +16,7 @@ mouseBrainExtraction(
 \item{image}{input 3-D brain image (or list of images for multi-modal scenarios).}
 
 \item{modality}{image type.  Options include:
-\itemize{
+\describe{
 \item{"t2": }{T2-weighted MRI}
 \item{"ex5coronal": }{E13.5 and E15.5 mouse embroyonic histology data.}
 \item{"ex5sagittal": }{E13.5 and E15.5 mouse embroyonic histology data.}

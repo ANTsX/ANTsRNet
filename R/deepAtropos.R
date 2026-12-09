@@ -3,7 +3,7 @@
 #' Perform Atropos-style six tissue segmentation using deep learning
 #'
 #' The labeling is as follows:
-#' \itemize{
+#' \describe{
 #'   \item{Label 0:}{background}
 #'   \item{Label 1:}{CSF}
 #'   \item{Label 2:}{gray matter}

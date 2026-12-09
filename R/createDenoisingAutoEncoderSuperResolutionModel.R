@@ -13,7 +13,7 @@
 #'
 #' @return a keras model for image super resolution
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' createDenoisingAutoEncoderSuperResolutionModel2D(c( 28, 28, 1 ))
 #' @import keras
 #' @export
@@ -80,7 +80,7 @@ createDenoisingAutoEncoderSuperResolutionModel2D <- function( inputImageSize,
 #'
 #' @return a keras model for image super resolution
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' createDenoisingAutoEncoderSuperResolutionModel3D(c( 28, 28, 28, 1 ))
 #' gc()
 #' @import keras

@@ -30,12 +30,13 @@ Keras python implementation here:
 \url{https://github.com/XifengGuo/DEC-keras}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
 
 ae <- createAutoencoderModel( c( 784, 500, 500, 2000, 10 ) )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

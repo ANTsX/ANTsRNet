@@ -16,7 +16,7 @@
 #' @return two models:  the convolutional encoder and convolutional auto-encoder
 #'
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -127,7 +127,7 @@ createConvolutionalAutoencoderModel2D <- function( inputImageSize,
 #' @return two models:  the convolutional encoder and convolutional auto-encoder
 #'
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )

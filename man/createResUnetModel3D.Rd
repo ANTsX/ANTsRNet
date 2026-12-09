@@ -63,6 +63,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -79,12 +80,12 @@ loss_dice <- function( y_true, y_pred ) {
 attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 
 model |> compile( loss = loss_dice,
-  optimizer = optimizer_adam( lr = 0.0001 ),
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( metric_multilabel_dice_coefficient,
     metric_categorical_crossentropy ) )
 
 print( model )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

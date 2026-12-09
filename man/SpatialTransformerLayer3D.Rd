@@ -29,10 +29,11 @@ element are the weights.}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 model = SpatialTransformerLayer3D$new(c(30L, 30L, 30L))
 model$compute_output_shape(input_shape = c(25, 25, 25))
 
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

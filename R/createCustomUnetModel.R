@@ -11,7 +11,7 @@
 #'
 #' @return a u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #'
@@ -620,6 +620,8 @@ createHyperMapp3rUnetModel3D <- function( inputImageSize,
 #' @export
 createSysuMediaUnetModel2D <- function( inputImageSize, anatomy = c( "wmh", "claustrum" ) )
 {
+  anatomy <- match.arg( anatomy )
+
   getCropShape <- function( targetLayer, referenceLayer )
     {
     K <- tensorflow::tf$keras$backend
@@ -856,12 +858,12 @@ createSysuMediaUnetModel3D <- function( inputImageSize,
 #'
 #' @return a u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' # Simple examples, must run successfully and quickly. These will be tested.
 #'
 #' library( ANTsRNet )
 #'
-#' model <- createHypothalamusUnetModel3d( c( 160, 160, 160 ) )
+#' model <- createHypothalamusUnetModel3D( c( 160, 160, 160 ) )
 #'
 #' print( model )
 #'
