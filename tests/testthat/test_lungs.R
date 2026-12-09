@@ -1,18 +1,10 @@
-library(httr)
-
-download_with_user_agent <- function(url, destfile) {
-  res <- GET(url, write_disk(destfile, overwrite = TRUE), user_agent("Mozilla/5.0"))
-  stop_for_status(res)
-  return(destfile)
-}
-
 # test_that("lungExtraction works with CT modality", {
 # #   skip_if_not_installed("ANTsRNet")
 #   skip_if_not_installed("ANTsR")
 #   library(ANTsRNet); library(ANTsR)
 
 #   ct_file <- tempfile(fileext = ".nii.gz")
-#   download_with_user_agent("https://figshare.com/ndownloader/files/42934234", ct_file)
+#   download_test_file("https://ndownloader.figshare.com/files/42934234", ct_file)
 #   ct <- antsImageRead(ct_file)
 #   seg <- lungExtraction(ct, modality = "ct")
 
@@ -22,10 +14,11 @@ download_with_user_agent <- function(url, destfile) {
 test_that("lungExtraction works with proton and derived masks", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   proton_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/42934228", proton_file)
+  download_test_file("https://ndownloader.figshare.com/files/42934228", proton_file)
   proton <- antsImageRead(proton_file)
 
   lobe_seg <- lungExtraction(proton, modality = "protonLobes")
@@ -41,10 +34,11 @@ test_that("lungExtraction works with proton and derived masks", {
 test_that("lungExtraction works with X-ray (CXR) input", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   cxr_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/42934237", cxr_file)
+  download_test_file("https://ndownloader.figshare.com/files/42934237", cxr_file)
   cxr <- antsImageRead(cxr_file)
 
   seg <- lungExtraction(cxr, modality = "xray")
@@ -54,10 +48,11 @@ test_that("lungExtraction works with X-ray (CXR) input", {
 test_that("lungExtraction works with ventilation images", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   vent_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/42934231", vent_file)
+  download_test_file("https://ndownloader.figshare.com/files/42934231", vent_file)
   vent <- antsImageRead(vent_file)
 
   seg <- lungExtraction(vent, modality = "ventilation")
@@ -67,16 +62,17 @@ test_that("lungExtraction works with ventilation images", {
 test_that("elBicho runs on ventilation + mask", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   proton_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/42934228", proton_file)
+  download_test_file("https://ndownloader.figshare.com/files/42934228", proton_file)
   proton <- antsImageRead(proton_file)
   lung_seg <- lungExtraction(proton, modality = "proton")
   lung_mask <- thresholdImage(lung_seg$segmentationImage, 0, 0, 0, 1)
 
   vent_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/42934231", vent_file)
+  download_test_file("https://ndownloader.figshare.com/files/42934231", vent_file)
   vent <- antsImageRead(vent_file)
 
   eb <- elBicho(vent, lung_mask)
@@ -86,10 +82,11 @@ test_that("elBicho runs on ventilation + mask", {
 test_that("chexNet returns prediction scores with/without TB", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   cxr_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/42934237", cxr_file)
+  download_test_file("https://ndownloader.figshare.com/files/42934237", cxr_file)
   cxr <- antsImageRead(cxr_file)
 
   pred1 <- chexnet(cxr, useANTsXNetVariant = FALSE)

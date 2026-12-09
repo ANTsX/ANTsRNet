@@ -20,7 +20,7 @@
 #' @author Tustison NJ
 #'
 #' @return resampled batch images.
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' resampledSize = c(30L, 30L)
 #' model = SpatialTransformerLayer2D$new(resampledSize)
 #' model$initialize(resampledSize)
@@ -78,7 +78,7 @@ SpatialTransformerLayer2D <- R6::R6Class(
 
     compute_output_shape = function( input_shape )
     {
-      numberOfChannels <- as.integer( tail( unlist( input_shape[[1]] ), 1 ) )
+      numberOfChannels <- as.integer( utils::tail( unlist( input_shape[[1]] ), 1 ) )
 
       return( list( NULL, as.integer( self$resampledSize[1] ),
                     as.integer( self$resampledSize[2] ), numberOfChannels ) )
@@ -229,12 +229,12 @@ SpatialTransformerLayer2D <- R6::R6Class(
 #' \dontrun{
 #' model <- keras_model_sequential()
 #' input_shape = c(20, 20, 1)
-#' model = model %>%
+#' model = model |>
 #'   layer_conv_2d(filters = 32, kernel_size = c(3,3), activation = 'relu',
 #'                 input_shape = input_shape)
-#' model  %>%
+#' model  |>
 #'   layer_spatial_transformer_2d(resampledSize = c(50, 50))
-#' model  %>%
+#' model  |>
 #'   layer_spatial_transformer_2d(resampledSize = c(50, 50, 1))
 #' }
 layer_spatial_transformer_2d <- function(
@@ -289,7 +289,7 @@ layer_spatial_transformer_3d <- function(
 #'
 #' @return resampled batch images.
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' model = SpatialTransformerLayer3D$new(c(30L, 30L, 30L))
 #' model$compute_output_shape(input_shape = c(25, 25, 25))
 #'
@@ -346,7 +346,7 @@ SpatialTransformerLayer3D <- R6::R6Class(
 
     compute_output_shape = function( input_shape )
     {
-      numberOfChannels <- as.integer( tail( unlist( input_shape[[1]] ), 1 ) )
+      numberOfChannels <- as.integer( utils::tail( unlist( input_shape[[1]] ), 1 ) )
 
       return( list( NULL, as.integer( self$resampledSize[1] ),
                     as.integer( self$resampledSize[2] ), as.integer( self$resampledSize[3] ),

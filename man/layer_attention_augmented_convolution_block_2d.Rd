@@ -8,7 +8,7 @@ layer_attention_augmented_convolution_block_2d(
   inputLayer,
   numberOfOutputFilters,
   kernelSize = c(3, 3),
-  strides = c(1, 1),
+  strides = c(1L, 1L),
   depthOfQueries = 0.2,
   depthOfValues = 0.2,
   numberOfAttentionHeads = 8,

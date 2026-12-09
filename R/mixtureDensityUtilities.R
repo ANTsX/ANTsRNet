@@ -34,7 +34,7 @@
 #'
 #' @return A Keras Layer
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' MixtureDensityNetworkLayer$new(outputDimension = c(50, 48),
 #'  numberOfMixtures = 3)
 #'
@@ -163,10 +163,10 @@ MixtureDensityNetworkLayer <- R6::R6Class( "MixtureDensityNetworkLayer",
 #' \dontrun{
 #' model <- keras_model_sequential()
 #' inputShape = c(20, 20, 1)
-#' model = model %>%
+#' model = model |>
 #'   layer_conv_2d(filters = 32, kernel_size = c(3,3), activation = 'relu',
 #'                 input_shape = inputShape)
-#' model %>%
+#' model |>
 #'   layer_mixture_density(outputDimension = c(18, 18),
 #'   numberOfMixtures = 3)
 #'  }

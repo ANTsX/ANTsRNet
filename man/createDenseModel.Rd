@@ -31,11 +31,12 @@ a keras model
 Simple multilayer dense network.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 
 model <- createDenseModel( 166 )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

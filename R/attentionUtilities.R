@@ -70,7 +70,7 @@ AttentionLayer2D <- R6::R6Class( "AttentionLayer2D",
       self$biasH <- self$add_weight( shape = c( self$numberOfFiltersH ),
                                      initializer = initializer_zeros(),
                                      name = "biasH" )
-      self$gamma <- self$add_weight( shape = c( 1 ),
+      self$gamma <- self$add_weight( shape = c( 1L ),
                                      initializer = initializer_zeros(),
                                      name = "gamma",
                                      trainable = TRUE )
@@ -101,27 +101,27 @@ AttentionLayer2D <- R6::R6Class( "AttentionLayer2D",
       K <- keras::backend()
       self$inputShape <- K$shape( input )
 
-      f <- K$conv2d( input, kernel = self$kernelF, strides = c( 1, 1 ), padding = 'same' )
+      f <- K$conv2d( input, kernel = self$kernelF, strides = c( 1L, 1L ), padding = 'same' )
       f <- K$bias_add( f, self$biasF )
       if( self$doGoogleBrainVersion )
         {
         f <- K$relu( f )
-        f <- K$pool2d( f, pool_size = tuple( 2, 2 ), strides = tuple( 2, 2 ), padding = 'same' )
+        f <- K$pool2d( f, pool_size = tuple( 2L, 2L ), strides = tuple( 2L, 2L ), padding = 'same' )
         # fshape <- unlist( K$int_shape( f ) )
-        # f <- K$pool2d( f, pool_size = tuple( fshape[1], fshape[2] ), strides = tuple( 1, 1 ), padding = 'same' )
+        # f <- K$pool2d( f, pool_size = tuple( fshape[1L], fshape[2L] ), strides = tuple( 1L, 1L ), padding = 'same' )
         }
 
-      g <- K$conv2d( input, kernel = self$kernelG, strides = c( 1, 1 ), padding = 'same' )
+      g <- K$conv2d( input, kernel = self$kernelG, strides = c( 1L, 1L ), padding = 'same' )
       g <- K$bias_add( g, self$biasG )
 
-      h <- K$conv2d( input, kernel = self$kernelH, strides = c( 1, 1 ), padding = 'same' )
+      h <- K$conv2d( input, kernel = self$kernelH, strides = c( 1L, 1L ), padding = 'same' )
       h <- K$bias_add( h, self$biasH )
       if( self$doGoogleBrainVersion )
         {
         h <- K$relu( h )
-        h <- K$pool2d( h, pool_size = tuple( 2, 2 ), strides = tuple( 2, 2 ), padding = 'same' )
+        h <- K$pool2d( h, pool_size = tuple( 2L, 2L ), strides = tuple( 2L, 2L ), padding = 'same' )
         # hshape <- unlist( K$int_shape( h ) )
-        # h <- K$pool2d( h, pool_size = tuple( hshape[1], hshape[2] ), strides = tuple( 1, 1 ), padding = 'same' )
+        # h <- K$pool2d( h, pool_size = tuple( hshape[1L], hshape[2L] ), strides = tuple( 1L, 1L ), padding = 'same' )
         }
 
       fFlat <- flatten( f )
@@ -139,7 +139,7 @@ AttentionLayer2D <- R6::R6Class( "AttentionLayer2D",
         outputShape <- c( outputShape[1], outputShape[2], outputShape[3], outputChannelSize )
 
         o <- K$reshape( o, shape = outputShape )
-        o <- K$conv2d( o, self$kernelO, strides = c( 1, 1 ), padding = 'same' )
+        o <- K$conv2d( o, self$kernelO, strides = c( 1L, 1L ), padding = 'same' )
         o <- K$bias_add( o, self$biasO )
         o <- K$relu( o )
         } else {
@@ -186,8 +186,8 @@ AttentionLayer2D <- R6::R6Class( "AttentionLayer2D",
 #' input <- layer_input( shape = inputShape )
 #'
 #' numberOfFilters <- 64
-#' outputs <- input %>% layer_conv_2d( filters = numberOfFilters, kernel_size = 2 )
-#' outputs <- outputs %>% layer_attention_2d( numberOfFilters )
+#' outputs <- input |> layer_conv_2d( filters = numberOfFilters, kernel_size = 2 )
+#' outputs <- outputs |> layer_attention_2d( numberOfFilters )
 #'
 #' model <- keras_model( inputs = input, outputs = outputs )
 #'}
@@ -273,7 +273,7 @@ AttentionLayer3D <- R6::R6Class( "AttentionLayer3D",
       self$biasH <- self$add_weight( shape = c( self$numberOfFiltersH ),
                                      initializer = initializer_zeros(),
                                      name = "biasH" )
-      self$gamma <- self$add_weight( shape = c( 1 ),
+      self$gamma <- self$add_weight( shape = c( 1L ),
                                      initializer = initializer_zeros(),
                                      name = "gamma",
                                      trainable = TRUE )
@@ -304,27 +304,27 @@ AttentionLayer3D <- R6::R6Class( "AttentionLayer3D",
       K <- keras::backend()
       self$inputShape <- K$shape( input )
 
-      f <- K$conv3d( input, kernel = self$kernelF, strides = c( 1, 1, 1 ), padding = 'same' )
+      f <- K$conv3d( input, kernel = self$kernelF, strides = c( 1L, 1L, 1L ), padding = 'same' )
       f <- K$bias_add( f, self$biasF )
       if( self$doGoogleBrainVersion )
         {
         f <- K$relu( f )
-        f <- K$pool3d( f, pool_size = tuple( 2, 2, 2 ), strides = tuple( 2, 2, 2 ), padding = 'same' )
+        f <- K$pool3d( f, pool_size = tuple( 2L, 2L, 2L ), strides = tuple( 2L, 2L, 2L ), padding = 'same' )
         # fshape <- unlist( K$int_shape( f ) )
-        # f <- K$pool3d( f, pool_size = tuple( fshape[1], fshape[2], fshape[3] ), strides = tuple( 1, 1, 1 ), padding = 'same' )
+        # f <- K$pool3d( f, pool_size = tuple( fshape[1L], fshape[2L], fshape[3L] ), strides = tuple( 1L, 1L, 1L ), padding = 'same' )
         }
 
-      g <- K$conv3d( input, kernel = self$kernelG, strides = c( 1, 1, 1 ), padding = 'same' )
+      g <- K$conv3d( input, kernel = self$kernelG, strides = c( 1L, 1L, 1L ), padding = 'same' )
       g <- K$bias_add( g, self$biasG )
 
-      h <- K$conv3d( input, kernel = self$kernelH, strides = c( 1, 1, 1 ), padding = 'same' )
+      h <- K$conv3d( input, kernel = self$kernelH, strides = c( 1L, 1L, 1L ), padding = 'same' )
       h <- K$bias_add( h, self$biasH )
       if( self$doGoogleBrainVersion )
         {
         h <- K$relu( h )
-        h <- K$pool3d( h, pool_size = tuple( 2, 2, 2 ), strides = tuple( 2, 2, 2 ), padding = 'same' )
+        h <- K$pool3d( h, pool_size = tuple( 2L, 2L, 2L ), strides = tuple( 2L, 2L, 2L ), padding = 'same' )
         # hshape <- unlist( K$int_shape( h ) )
-        # h <- K$pool3d( h, pool_size = tuple( hshape[1], hshape[2], hshape[3] ), strides = tuple( 1, 1, 1 ), padding = 'same' )
+        # h <- K$pool3d( h, pool_size = tuple( hshape[1L], hshape[2L], hshape[3L] ), strides = tuple( 1L, 1L, 1L ), padding = 'same' )
         }
 
       fFlat <- flatten( f )
@@ -342,7 +342,7 @@ AttentionLayer3D <- R6::R6Class( "AttentionLayer3D",
         outputShape <- c( outputShape[1], outputShape[2], outputShape[3], outputShape[3], outputChannelSize )
 
         o <- K$reshape( o, shape = outputShape )
-        o <- K$conv3d( o, self$kernelO, strides = c( 1, 1, 1 ), padding = 'same' )
+        o <- K$conv3d( o, self$kernelO, strides = c( 1L, 1L, 1L ), padding = 'same' )
         o <- K$bias_add( o, self$biasO )
         o <- K$relu( o )
         } else {
@@ -388,8 +388,8 @@ AttentionLayer3D <- R6::R6Class( "AttentionLayer3D",
 #' input <- layer_input( shape = inputShape )
 #'
 #' numberOfFilters <- 64
-#' outputs <- input %>% layer_conv_3d( filters = numberOfFilters, kernel_size = 2 )
-#' outputs <- outputs %>% layer_attention_3d( numberOfFilters )
+#' outputs <- input |> layer_conv_3d( filters = numberOfFilters, kernel_size = 2 )
+#' outputs <- outputs |> layer_attention_3d( numberOfFilters )
 #'
 #' model <- keras_model( inputs = input, outputs = outputs )
 #'}
@@ -487,7 +487,9 @@ EfficientAttentionLayer2D <- R6::R6Class( "EfficientAttentionLayer2D",
                                        name = "biasH" )
         }
 
-      kernelShapeO <- c( 1L, 1L, self$numberOfFiltersFG, inputShape[4] )
+      # o has numberOfFiltersH channels when the H branch is used, else numberOfFiltersFG
+      numberOfFiltersO <- if( ! is.na( self$numberOfFiltersH ) ) self$numberOfFiltersH else self$numberOfFiltersFG
+      kernelShapeO <- c( 1L, 1L, numberOfFiltersO, inputShape[4] )
       self$kernelO <- self$add_weight( shape = kernelShapeO,
                                        initializer = initializer_glorot_uniform(),
                                        name = 'kernelO' )
@@ -510,29 +512,30 @@ EfficientAttentionLayer2D <- R6::R6Class( "EfficientAttentionLayer2D",
       K <- keras::backend()
       self$inputShape <- K$shape( input )
 
-      f <- K$conv2d( input, kernel = self$kernelF, strides = c( 1, 1 ), padding = 'same' )
+      f <- K$conv2d( input, kernel = self$kernelF, strides = c( 1L, 1L ), padding = 'same' )
       f <- K$bias_add( f, self$biasF )
       f <- K$relu( f )
-      f <- K$pool2d( f, pool_size = tuple( self$poolSize, self$poolSize ), padding = 'same' )
+      f <- K$pool2d( f, pool_size = tuple( self$poolSize, self$poolSize ),
+          strides = tuple( self$poolSize, self$poolSize ), padding = 'same' )
       fFlat <- flatten( f )
 
-      C <- as.integer( f$shape[2] * self$poolSize )
 
       if( ! is.na( self$numberOfFiltersH ) )
         {
-        g <- K$conv2d( input, kernel = self$kernelG, strides = c( 1, 1 ), padding = 'same' )
+        g <- K$conv2d( input, kernel = self$kernelG, strides = c( 1L, 1L ), padding = 'same' )
         g <- K$bias_add( g, self$biasG )
         g <- K$relu( g )
-        g <- K$pool2d( g, pool_size = tuple( self$poolSize, self$poolSize ), padding = 'same' )
+        g <- K$pool2d( g, pool_size = tuple( self$poolSize, self$poolSize ),
+          strides = tuple( self$poolSize, self$poolSize ), padding = 'same' )
         gFlat <- flatten( g )
 
-        h <- K$conv2d( input, kernel = self$kernelH, strides = c( 1, 1 ), padding = 'same' )
+        h <- K$conv2d( input, kernel = self$kernelH, strides = c( 1L, 1L ), padding = 'same' )
         h <- K$bias_add( h, self$biasH )
         h <- K$relu( h )
-        h <- K$pool2d( h, pool_size = tuple( self$poolSize, self$poolSize ), padding = 'same' )
+        h <- K$pool2d( h, pool_size = tuple( self$poolSize, self$poolSize ),
+          strides = tuple( self$poolSize, self$poolSize ), padding = 'same' )
         hFlat <- flatten( h )
 
-        C <- as.integer( h$shape[2] * self$poolSize )
 
         s <- tensorflow::tf$matmul( gFlat, fFlat, transpose_b = TRUE )
         beta <- tensorflow::tf$nn$softmax( s )
@@ -545,17 +548,17 @@ EfficientAttentionLayer2D <- R6::R6Class( "EfficientAttentionLayer2D",
 
       if( self$poolSize > 1L )
         {
-        outputShape <- list( self$inputShape[1],
-          as.integer( floor( input$shape[1] / self$poolSize ) ),
-          as.integer( floor( input$shape[2] / self$poolSize ) ),
-          C )
+        # reshape back onto the pooled grid of f (dynamic shape, so no
+        # R/Python index conversion and no TensorShape arithmetic)
+        pooledShape <- tensorflow::tf$unstack( tensorflow::tf$shape( f ) )
+        outputShape <- list( pooledShape[[1]], pooledShape[[2]], pooledShape[[3]], -1L )
 
         o <- K$reshape( o, shape = K$stack( outputShape ) )
 
         o <- K$resize_images( o, height_factor = self$poolSize,
           width_factor = self$poolSize, data_format = "channels_last" )
         }
-      o <- K$conv2d( o, self$kernelO, strides = c( 1, 1 ), padding = 'same' )
+      o <- K$conv2d( o, self$kernelO, strides = c( 1L, 1L ), padding = 'same' )
       o <- K$bias_add( o, self$biasO )
       o <- K$relu( o )
 
@@ -595,6 +598,7 @@ EfficientAttentionLayer2D <- R6::R6Class( "EfficientAttentionLayer2D",
 #' @param poolSize pool size in max pool layer.  
 #' @param doConcatenateFinalLayers concatenate final layer with input.
 #' Alternatively, add.  Default = FALSE
+#' @param trainable Whether the layer weights will be updated during training.
 #' @return a keras layer tensor
 #' @export
 #' @examples
@@ -607,7 +611,7 @@ EfficientAttentionLayer2D <- R6::R6Class( "EfficientAttentionLayer2D",
 #' input <- layer_input( shape = inputShape )
 #'
 #' numberOfFiltersFG <- 64L
-#' outputs <- input %>% layer_efficient_attention_2d( numberOfFiltersFG )
+#' outputs <- input |> layer_efficient_attention_2d( numberOfFiltersFG )
 #'
 #' model <- keras_model( inputs = input, outputs = outputs )
 #'}
@@ -709,7 +713,9 @@ EfficientAttentionLayer3D <- R6::R6Class( "EfficientAttentionLayer3D",
                                        name = "biasH" )
         }
 
-      kernelShapeO <- c( 1L, 1L, 1L, self$numberOfFiltersFG, inputShape[5] )
+      # o has numberOfFiltersH channels when the H branch is used, else numberOfFiltersFG
+      numberOfFiltersO <- if( ! is.na( self$numberOfFiltersH ) ) self$numberOfFiltersH else self$numberOfFiltersFG
+      kernelShapeO <- c( 1L, 1L, 1L, numberOfFiltersO, inputShape[5] )
       self$kernelO <- self$add_weight( shape = kernelShapeO,
                                        initializer = initializer_glorot_uniform(),
                                        name = 'kernelO' )
@@ -732,29 +738,30 @@ EfficientAttentionLayer3D <- R6::R6Class( "EfficientAttentionLayer3D",
       K <- keras::backend()
       self$inputShape <- K$shape( input )
 
-      f <- K$conv3d( input, kernel = self$kernelF, strides = c( 1, 1, 1 ), padding = 'same' )
+      f <- K$conv3d( input, kernel = self$kernelF, strides = c( 1L, 1L, 1L ), padding = 'same' )
       f <- K$bias_add( f, self$biasF )
       f <- K$relu( f )
-      f <- K$pool3d( f, pool_size = tuple( self$poolSize, self$poolSize, self$poolSize ), padding = 'same' )
+      f <- K$pool3d( f, pool_size = tuple( self$poolSize, self$poolSize, self$poolSize ),
+          strides = tuple( self$poolSize, self$poolSize, self$poolSize ), padding = 'same' )
       fFlat <- flatten( f )
 
-      C <- as.integer( f$shape[2] * self$poolSize )
 
       if( ! is.na( self$numberOfFiltersH ) )
         {
-        g <- K$conv3d( input, kernel = self$kernelG, strides = c( 1, 1, 1 ), padding = 'same' )
+        g <- K$conv3d( input, kernel = self$kernelG, strides = c( 1L, 1L, 1L ), padding = 'same' )
         g <- K$bias_add( g, self$biasG )
         g <- K$relu( g )
-        g <- K$pool3d( g, pool_size = tuple( self$poolSize, self$poolSize, self$poolSize ), padding = 'same' )
+        g <- K$pool3d( g, pool_size = tuple( self$poolSize, self$poolSize, self$poolSize ),
+          strides = tuple( self$poolSize, self$poolSize, self$poolSize ), padding = 'same' )
         gFlat <- flatten( g )
 
-        h <- K$conv3d( input, kernel = self$kernelH, strides = c( 1, 1, 1 ), padding = 'same' )
+        h <- K$conv3d( input, kernel = self$kernelH, strides = c( 1L, 1L, 1L ), padding = 'same' )
         h <- K$bias_add( h, self$biasH )
         h <- K$relu( h )
-        h <- K$pool3d( h, pool_size = tuple( self$poolSize, self$poolSize, self$poolSize ), padding = 'same' )
+        h <- K$pool3d( h, pool_size = tuple( self$poolSize, self$poolSize, self$poolSize ),
+          strides = tuple( self$poolSize, self$poolSize, self$poolSize ), padding = 'same' )
         hFlat <- flatten( h )
 
-        C <- as.integer( h$shape[2] * self$poolSize )
 
         s <- tensorflow::tf$matmul( gFlat, fFlat, transpose_b = TRUE )
         beta <- tensorflow::tf$nn$softmax( s )
@@ -767,11 +774,10 @@ EfficientAttentionLayer3D <- R6::R6Class( "EfficientAttentionLayer3D",
 
       if( self$poolSize > 1L )
         {
-        outputShape <- list( self$inputShape[1],
-          as.integer( floor( input$shape[1] / self$poolSize ) ),
-          as.integer( floor( input$shape[2] / self$poolSize ) ),
-          as.integer( floor( input$shape[3] / self$poolSize ) ),
-          self$inputShape[5] )
+        # reshape back onto the pooled grid of f (dynamic shape, so no
+        # R/Python index conversion and no TensorShape arithmetic)
+        pooledShape <- tensorflow::tf$unstack( tensorflow::tf$shape( f ) )
+        outputShape <- list( pooledShape[[1]], pooledShape[[2]], pooledShape[[3]], pooledShape[[4]], -1L )
 
         o <- K$reshape( o, shape = K$stack( outputShape ) )
 
@@ -779,7 +785,7 @@ EfficientAttentionLayer3D <- R6::R6Class( "EfficientAttentionLayer3D",
           height_factor = self$poolSize, width_factor = self$poolSize,
           data_format = "channels_last" )
         }  
-      o <- K$conv3d( o, self$kernelO, strides = c( 1, 1, 1 ), padding = 'same' )
+      o <- K$conv3d( o, self$kernelO, strides = c( 1L, 1L, 1L ), padding = 'same' )
       o <- K$bias_add( o, self$biasO )
       o <- K$relu( o )
 
@@ -819,6 +825,7 @@ EfficientAttentionLayer3D <- R6::R6Class( "EfficientAttentionLayer3D",
 #' @param poolSize pool size in max pool layer.
 #' @param doConcatenateFinalLayers concatenate final layer with input.
 #' Alternatively, add.  Default = FALSE
+#' @param trainable Whether the layer weights will be updated during training.
 #' @return a keras layer tensor
 #' @export
 #' @examples
@@ -831,7 +838,7 @@ EfficientAttentionLayer3D <- R6::R6Class( "EfficientAttentionLayer3D",
 #' input <- layer_input( shape = inputShape )
 #'
 #' numberOfFiltersFG <- 64L
-#' outputs <- input %>% layer_efficient_attention_3d( numberOfFiltersFG )
+#' outputs <- input |> layer_efficient_attention_3d( numberOfFiltersFG )
 #'
 #' model <- keras_model( inputs = input, outputs = outputs )
 #'}
@@ -870,7 +877,7 @@ create_layer( EfficientAttentionLayer3D, object,
 #'
 #' @author Tustison NJ
 #'
-#' @return output of tensor shape [batchSize, height, width, depthOfQueries].
+#' @return output of tensor shape \code{[batchSize, height, width, depthOfQueries]}.
 #' @name AttentionAugmentationLayer2D
 NULL
 
@@ -879,6 +886,10 @@ AttentionAugmentationLayer2D <- R6::R6Class(
   "AttentionAugmentationLayer2D",
 
   inherit = KerasLayer,
+
+  # initialize()/build() assign fields (channelAxis, weights, ...) that are
+  # not declared below
+  lock_objects = FALSE,
 
   public = list(
 
@@ -890,7 +901,7 @@ AttentionAugmentationLayer2D <- R6::R6Class(
 
     isRelative = TRUE,
 
-    initialize = function( depthOfQueries, depthOfValues, numberOfHeads )
+    initialize = function( depthOfQueries, depthOfValues, numberOfHeads, isRelative = TRUE )
     {
       if( depthOfQueries %% numberOfHeads != 0 )
         {
@@ -1028,7 +1039,7 @@ AttentionAugmentationLayer2D <- R6::R6Class(
 
     compute_output_shape = function( input_shape )
     {
-      numberOfChannels <- as.integer( tail( unlist( input_shape[[1]] ), 1 ) )
+      numberOfChannels <- as.integer( utils::tail( unlist( input_shape[[1]] ), 1 ) )
 
       return( list( NULL, as.integer( self$resampledSize[1] ),
                     as.integer( self$resampledSize[2] ), as.integer( self$resampledSize[3] ),
@@ -1052,7 +1063,7 @@ AttentionAugmentationLayer2D <- R6::R6Class(
         floor( numberOfChannels / self$numberOfHeads ) ) )
       split <- K$reshape( input, returnShape )
       transposeAxes <- c( 0, 3, 1, 2, 4 )
-      split <- K$premute_dimensions( split, transposeAxes )
+      split <- K$permute_dimensions( split, transposeAxes )
 
       return( split )
     },
@@ -1145,9 +1156,6 @@ AttentionAugmentationLayer2D <- R6::R6Class(
 #' @param trainable Whether the layer weights will be updated during training.
 #' @return a keras layer tensor
 #' @export
-#' @examples
-#' \dontrun{
-#'  }
 layer_attention_augmentation_2d <- function( object,
   depthOfQueries, depthOfValues, numberOfHeads, isRelative,
   trainable = TRUE ) {
@@ -1189,7 +1197,7 @@ create_layer( AttentionAugmentationLayer2D, object,
 layer_attention_augmented_convolution_block_2d <- function( inputLayer,
                                      numberOfOutputFilters,
                                      kernelSize = c( 3, 3 ),
-                                     strides = c( 1, 1 ),
+                                     strides = c( 1L, 1L ),
                                      depthOfQueries = 0.2,
                                      depthOfValues = 0.2,
                                      numberOfAttentionHeads = 8,
@@ -1216,27 +1224,27 @@ layer_attention_augmented_convolution_block_2d <- function( inputLayer,
     }
 
   localNumberOfFilters <- numberOfOutputFilters - depthOfQueries
-  convolutionLayer <- inputLayer %>% layer_conv_2d( localNumberOfFilters,
+  convolutionLayer <- inputLayer |> layer_conv_2d( localNumberOfFilters,
     kernel_size = kernelSize, strides = strides, padding = 'same',
     use_bias = TRUE, kernel_initializer = 'he_normal' )
 
   # Augmented attention block
 
   localNumberOfFilters <- 2 * depthOfQueries + depthOfValues
-  qkvConvolutionLayer <- inputLayer %>% layer_conv_2d( localNumberOfFilters,
+  qkvConvolutionLayer <- inputLayer |> layer_conv_2d( localNumberOfFilters,
     kernel_size = c( 1, 1 ), strides = strides, padding = 'same',
     use_bias = TRUE, kernel_initializer = 'he_normal' )
 
-  attentionOutLayer <- qkvConvolutionLayer %>%
+  attentionOutLayer <- qkvConvolutionLayer |>
     layer_attention_augmentation_2d( depthOfQueries,
     depthOfValues, numberOfAttentionHeads, useRelativeEncodings )
-  attentionOutLayer <- attentionOutLayer %>% layer_conv_2d( depthOfValues,
-    kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same',
+  attentionOutLayer <- attentionOutLayer |> layer_conv_2d( depthOfValues,
+    kernel_size = c( 1, 1 ), strides = c( 1L, 1L ), padding = 'same',
     use_bias = TRUE, kernel_initializer = 'he_normal' )
 
   output <- layer_concatenate( list( convolutionLayer, attentionOutLayer ),
     axis = channelAxis, trainable = TRUE )
-  output <- output %>% layer_batch_normalization()
+  output <- output |> layer_batch_normalization()
 
   return( output )
 }

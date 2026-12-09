@@ -18,14 +18,16 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class and builds the
 #'       generator and critic.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build critic.}
+#'   \item{\code{$buildGenerator}}{build generator.}
+#'   \item{\code{$buildCritic}}{build critic.}
+#' }
 #'
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' library( keras )
 #' library( ANTsRNet )
 #'
@@ -93,11 +95,12 @@ WassersteinGanModel <- R6::R6Class( "WassersteinGanModel",
         stop( "Incorrect size for inputImageSize.\n" )
         }
 
-      optimizer <- optimizer_rmsprop( lr = 0.00005 )
+      # a separate optimizer per compiled model (Keras >= 2.11 optimizers cannot be shared)
+      makeOptimizer <- function() optimizer_rmsprop( learning_rate = 0.00005 )
 
       self$critic <- self$buildCritic()
       self$critic$compile( loss = self$wassersteinLoss,
-        optimizer = optimizer, metrics = list( 'acc' ) )
+        optimizer = makeOptimizer(), metrics = list( 'acc' ) )
       self$critic$trainable <- FALSE
 
       self$generator <- self$buildGenerator()
@@ -109,7 +112,7 @@ WassersteinGanModel <- R6::R6Class( "WassersteinGanModel",
 
       self$combinedModel <- keras_model( inputs = z, outputs = validity )
       self$combinedModel$compile( loss = self$wassersteinLoss,
-        optimizer = optimizer, metrics = list( "acc" ) )
+        optimizer = makeOptimizer(), metrics = list( "acc" ) )
       },
 
     wassersteinLoss = function( y_true, y_pred )
@@ -152,11 +155,11 @@ WassersteinGanModel <- R6::R6Class( "WassersteinGanModel",
 
       penultimateLayer <- encoderLayers[[length( encoderLayers ) - 1]]
 
-      model <- model %>% layer_dense( units = penultimateLayer$output_shape[[2]],
+      model <- model |> layer_dense( units = penultimateLayer$output_shape[[2]],
         input_shape = c( self$latentDimension ), activation = "relu" )
       convLayer <- encoderLayers[[length( encoderLayers ) - 2]]
       resampledSize <- convLayer$output_shape
-      model <- model %>% layer_reshape( unlist( resampledSize ) )
+      model <- model |> layer_reshape( unlist( resampledSize ) )
 
       count <- 1
       for( i in seq( from = length( encoderLayers ) - 2, to = 2, by = -1 ) )
@@ -166,38 +169,38 @@ WassersteinGanModel <- R6::R6Class( "WassersteinGanModel",
 
         if( self$dimensionality == 2 )
           {
-          model <- model %>% layer_resample_tensor_2d( shape = resampledSize,
+          model <- model |> layer_resample_tensor_2d( shape = resampledSize,
             interpolationType = 'linear' )
-          model <- model %>% layer_conv_2d(
+          model <- model |> layer_conv_2d(
             filters = numberOfFiltersPerLayer[count], kernel_size = kernelSize,
             padding = 'same' )
           } else {
-          model <- model %>% layer_resample_tensor_3d( shape = resampledSize,
+          model <- model |> layer_resample_tensor_3d( shape = resampledSize,
             interpolationType = 'linear' )
-          model <- model %>% layer_conv_3d(
+          model <- model |> layer_conv_3d(
             filters = numberOfFiltersPerLayer[count], kernel_size = kernelSize )
           }
-        model <- model %>% layer_batch_normalization( momentum = 0.8 )
-        model <- model %>% layer_activation( "relu" )
+        model <- model |> layer_batch_normalization( momentum = 0.8 )
+        model <- model |> layer_activation( "relu" )
         count <- count + 1
         }
 
-      numberOfChannels <- tail( self$inputImageSize, 1 )
+      numberOfChannels <- utils::tail( self$inputImageSize, 1 )
       if( self$dimensionality == 2 )
         {
-        model <- model %>% layer_resample_tensor_2d(
+        model <- model |> layer_resample_tensor_2d(
           shape = as.integer( self$inputImageSize[1:self$dimensionality] ),
           interpolationType = 'linear' )
-        model <- model %>% layer_conv_2d( filters = numberOfChannels,
+        model <- model |> layer_conv_2d( filters = numberOfChannels,
           kernel_size = kernelSize, padding = 'same' )
         } else {
-        model <- model %>% layer_resample_tensor_3d(
+        model <- model |> layer_resample_tensor_3d(
           shape = as.integer( self$inputImageSize[1:self$dimensionality] ),
           interpolationType = 'linear' )
-        model <- model %>% layer_conv_3d( filters = numberOfChannels,
+        model <- model |> layer_conv_3d( filters = numberOfChannels,
           kernel_size = kernelSize, padding = 'same' )
         }
-      model <- model %>% layer_activation( "tanh" )
+      model <- model |> layer_activation( "tanh" )
 
       noise <- layer_input( shape = c( self$latentDimension ) )
       image <- model( noise )
@@ -221,24 +224,24 @@ WassersteinGanModel <- R6::R6Class( "WassersteinGanModel",
           }
         if( self$dimensionality == 2 )
           {
-          model <- model %>% layer_conv_2d( input_shape = self$inputImageSize,
+          model <- model |> layer_conv_2d( input_shape = self$inputImageSize,
             filters = numberOfFiltersPerLayer[i], kernel_size = kernelSize,
             strides = strides, padding = 'same' )
           } else {
-          model <- model %>% layer_conv_3d( input_shape = self$inputImageSize,
+          model <- model |> layer_conv_3d( input_shape = self$inputImageSize,
             filters = numberOfFiltersPerLayer[i], kernel_size = kernelSize,
             strides = strides, padding = 'same' )
           }
         if( i > 1 )
           {
-          model <- model %>% layer_batch_normalization( momentum = 0.8 )
+          model <- model |> layer_batch_normalization( momentum = 0.8 )
           }
-        model <- model %>% layer_activation_leaky_relu( alpha = 0.2 )
-        model <- model %>% layer_dropout( rate = dropoutRate )
+        model <- model |> layer_activation_leaky_relu( alpha = 0.2 )
+        model <- model |> layer_dropout( rate = dropoutRate )
         }
 
-      model <- model %>% layer_flatten()
-      model <- model %>% layer_dense( units = 1 )
+      model <- model |> layer_flatten()
+      model <- model |> layer_dense( units = 1 )
 
       image <- layer_input( shape = c( self$inputImageSize ) )
 

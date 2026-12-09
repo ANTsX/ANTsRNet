@@ -40,8 +40,10 @@ framework based on the following python implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 inputImageSize = c(256, 256, 30, 1)
 createResNetSuperResolutionModel3D(inputImageSize)
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

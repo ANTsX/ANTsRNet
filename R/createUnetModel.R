@@ -42,19 +42,19 @@
 #' kernel weights of the convolution layers.  Default = 0.0.
 #' @param additionalOptions string or vector of strings specifying
 #' specific configuration add-ons/tweaks:
-#' \itemize{
+#' \describe{
 #'    \item{"attentionGating"}{attention-unet variant in
 #'           \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
 #'    \item{"nnUnetActivationStyle"}{U-net activation explained in
 #'           \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
-#'    \item{"initialConvolutionKernelSize[X]"}{Set the first two convolutional layer
+#'    \item{"initialConvolutionKernelSize\[X\]"}{Set the first two convolutional layer
 #'           kernel sizes to X.}
 #' }
 #' @param mode 'classification' or 'regression' or 'sigmoid'.
 #'
 #' @return a u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsR )
 #' library( ANTsRNet )
@@ -107,15 +107,15 @@
 #' }
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
-#' model %>% compile( loss = loss_dice,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = loss_dice,
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = metric_multilabel_dice_coefficient )
 #'
 #' # Comment out the rest due to travis build constraints
 #'
 #' # Fit the model
 #'
-#' # track <- model %>% fit( X_train, Y_train,
+#' # track <- model |> fit( X_train, Y_train,
 #' #              epochs = 100, batch_size = 5, verbose = 1, shuffle = TRUE,
 #' #              callbacks = list(
 #' #                callback_model_checkpoint( "unetModelInterimWeights.h5",
@@ -151,22 +151,22 @@ createUnetModel2D <- function( inputImageSize,
 
   nnUnetActivation <- function( x )
     {
-    x <- x %>% layer_instance_normalization()
-    x <- x %>% layer_activation_leaky_relu( alpha = 0.01 )
+    x <- x |> layer_instance_normalization()
+    x <- x |> layer_activation_leaky_relu( alpha = 0.01 )
     return( x )
     }
 
   attentionGate2D <- function( x, g, interShape )
     {
-    xTheta <- x %>% layer_conv_2d( filters = interShape, kernel_size = c( 1L, 1L ),
+    xTheta <- x |> layer_conv_2d( filters = interShape, kernel_size = c( 1L, 1L ),
       strides = c( 1L, 1L ) )
-    gPhi <- g %>% layer_conv_2d( filters = interShape, kernel_size = c( 1L, 1L ),
+    gPhi <- g |> layer_conv_2d( filters = interShape, kernel_size = c( 1L, 1L ),
       strides = c( 1L, 1L ) )
     f <- layer_add( list( xTheta, gPhi ) ) 
-    f <- f %>% layer_activation_relu()
-    fPsi <- f %>% layer_conv_2d( filters = 1L, kernel_size = c( 1L, 1L ),
+    f <- f |> layer_activation_relu()
+    fPsi <- f |> layer_conv_2d( filters = 1L, kernel_size = c( 1L, 1L ),
       strides = c( 1L, 1L ) )
-    alpha <- fPsi %>% layer_activation( activation = "sigmoid" )
+    alpha <- fPsi |> layer_activation( activation = "sigmoid" )
     attention <- layer_multiply( list( x, alpha ) )
     return( attention )
     }
@@ -221,11 +221,11 @@ createUnetModel2D <- function( inputImageSize,
     {
     if( i == 1 )
       {
-      conv <- inputs %>% layer_conv_2d( filters = numberOfFilters[i],
+      conv <- inputs |> layer_conv_2d( filters = numberOfFilters[i],
         kernel_size = initialConvolutionKernelSize, padding = 'same',
         kernel_regularizer = regularizer_l2( weightDecay ) )
       } else {
-      conv <- pool %>% layer_conv_2d( filters = numberOfFilters[i],
+      conv <- pool |> layer_conv_2d( filters = numberOfFilters[i],
         kernel_size = convolutionKernelSize, padding = 'same',
         kernel_regularizer = regularizer_l2( weightDecay ) )
       }
@@ -233,32 +233,32 @@ createUnetModel2D <- function( inputImageSize,
       {
       conv <- nnUnetActivation( conv )
       } else {
-      conv <- conv %>% layer_activation_relu()
+      conv <- conv |> layer_activation_relu()
       }
     if( dropoutRate > 0.0 )
       {
-      conv <- conv %>% layer_dropout( rate = dropoutRate )
+      conv <- conv |> layer_dropout( rate = dropoutRate )
       }
     if( i == 1 )
       {
-      conv <- conv %>% layer_conv_2d( filters = numberOfFilters[i],
+      conv <- conv |> layer_conv_2d( filters = numberOfFilters[i],
         kernel_size = initialConvolutionKernelSize, padding = 'same' )
       } else {
-      conv <- conv %>% layer_conv_2d( filters = numberOfFilters[i],
+      conv <- conv |> layer_conv_2d( filters = numberOfFilters[i],
         kernel_size = convolutionKernelSize, padding = 'same' )
       }
     if( nnUnetActivationStyle )
       {
       conv <- nnUnetActivation( conv )
       } else {
-      conv <- conv %>% layer_activation_relu()
+      conv <- conv |> layer_activation_relu()
       }
 
     encodingConvolutionLayers[[i]] <- conv
 
     if( i < numberOfLayers )
       {
-      pool <- encodingConvolutionLayers[[i]] %>%
+      pool <- encodingConvolutionLayers[[i]] |>
         layer_max_pooling_2d( pool_size = poolSize, strides = strides,
         padding = 'same' )
       }
@@ -270,10 +270,10 @@ createUnetModel2D <- function( inputImageSize,
     scalarLayers <- list()
     for( i in seq.int( numberOfLayers ) )
       {
-      scalarLayers[[i]] <- encodingConvolutionLayers[[i]] %>%
+      scalarLayers[[i]] <- encodingConvolutionLayers[[i]] |>
           layer_global_average_pooling_2d()
       }
-    scalarOutput <- layer_concatenate( scalarLayers, trainable = TRUE ) %>%
+    scalarOutput <- layer_concatenate( scalarLayers, trainable = TRUE ) |>
       layer_dense( units = scalarOutputSize, activation = scalarOutputActivation )
     }
 
@@ -282,7 +282,7 @@ createUnetModel2D <- function( inputImageSize,
   outputs <- encodingConvolutionLayers[[numberOfLayers]]
   for( i in 2:numberOfLayers )
     {
-    deconv <- outputs %>%
+    deconv <- outputs |>
       layer_conv_2d_transpose( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = deconvolutionKernelSize,
         padding = 'same',
@@ -291,7 +291,7 @@ createUnetModel2D <- function( inputImageSize,
       {
       deconv <- nnUnetActivation( deconv )
       }
-    deconv <- deconv %>% layer_upsampling_2d( size = poolSize )
+    deconv <- deconv |> layer_upsampling_2d( size = poolSize )
 
     if( addAttentionGating == TRUE )
       {
@@ -305,7 +305,7 @@ createUnetModel2D <- function( inputImageSize,
         axis = 3, trainable = TRUE )
       }
 
-    outputs <- outputs %>%
+    outputs <- outputs |>
       layer_conv_2d( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = convolutionKernelSize, padding = 'same',
         kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -313,15 +313,15 @@ createUnetModel2D <- function( inputImageSize,
       {
       outputs <- nnUnetActivation( outputs )
       } else {
-      outputs <- outputs %>% layer_activation_relu()
+      outputs <- outputs |> layer_activation_relu()
       }
 
     if( dropoutRate > 0.0 )
       {
-      outputs <- outputs %>% layer_dropout( rate = dropoutRate )
+      outputs <- outputs |> layer_dropout( rate = dropoutRate )
       }
 
-    outputs <- outputs %>%
+    outputs <- outputs |>
       layer_conv_2d( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = convolutionKernelSize, padding = 'same',
         kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -329,7 +329,7 @@ createUnetModel2D <- function( inputImageSize,
       {
       outputs <- nnUnetActivation( outputs )
       } else {
-      outputs <- outputs %>% layer_activation_relu()
+      outputs <- outputs |> layer_activation_relu()
       }
     }
 
@@ -345,7 +345,7 @@ createUnetModel2D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_conv_2d( filters = numberOfOutputs,
       kernel_size = c( 1, 1 ), activation = convActivation,
       kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -405,18 +405,18 @@ createUnetModel2D <- function( inputImageSize,
 #' @param mode 'classification' or 'regression' or 'sigmoid'.
 #' @param additionalOptions string or vector of strings specifying
 #' specific configuration add-ons/tweaks:
-#' \itemize{
+#' \describe{
 #'    \item{"attentionGating"}{attention-unet variant in
 #'           \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
 #'    \item{"nnUnetActivationStyle"}{U-net activation explained in
 #'           \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
-#'    \item{"initialConvolutionalKernelSize[X]"}{Set the first two convolutional layer
+#'    \item{"initialConvolutionalKernelSize\[X\]"}{Set the first two convolutional layer
 #'           kernel sizes to X.}
 #' }
 #'
 #' @return a u-net keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' # Simple examples, must run successfully and quickly. These will be tested.
 #'
 #' library( ANTsRNet )
@@ -433,8 +433,8 @@ createUnetModel2D <- function( inputImageSize,
 #' }
 #' attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 #'
-#' model %>% compile( loss = loss_dice,
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = loss_dice,
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = metric_multilabel_dice_coefficient )
 #'
 #' print( model )
@@ -461,22 +461,22 @@ createUnetModel3D <- function( inputImageSize,
 
   nnUnetActivation <- function( x )
     {
-    x <- x %>% layer_instance_normalization()
-    x <- x %>% layer_activation_leaky_relu( alpha = 0.01 )
+    x <- x |> layer_instance_normalization()
+    x <- x |> layer_activation_leaky_relu( alpha = 0.01 )
     return( x )
     }
 
   attentionGate3D <- function( x, g, interShape )
     {
-    xTheta <- x %>% layer_conv_3d( filters = interShape, kernel_size = c( 1L, 1L, 1L ),
+    xTheta <- x |> layer_conv_3d( filters = interShape, kernel_size = c( 1L, 1L, 1L ),
       strides = c( 1L, 1L, 1L ) )
-    gPhi <- g %>% layer_conv_3d( filters = interShape, kernel_size = c( 1L, 1L, 1L ),
+    gPhi <- g |> layer_conv_3d( filters = interShape, kernel_size = c( 1L, 1L, 1L ),
       strides = c( 1L, 1L, 1L ) )
     f <- layer_add( list( xTheta, gPhi ) ) 
-    f <- f %>% layer_activation_relu()
-    fPsi <- f %>% layer_conv_3d( filters = 1L, kernel_size = c( 1L, 1L, 1L ),
+    f <- f |> layer_activation_relu()
+    fPsi <- f |> layer_conv_3d( filters = 1L, kernel_size = c( 1L, 1L, 1L ),
       strides = c( 1L, 1L, 1L ) )
-    alpha <- fPsi %>% layer_activation( activation = "sigmoid" )
+    alpha <- fPsi |> layer_activation( activation = "sigmoid" )
     attention <- layer_multiply( list( x, alpha ) )
     return( attention )
     }
@@ -531,11 +531,11 @@ createUnetModel3D <- function( inputImageSize,
     {
     if( i == 1 )
       {
-      conv <- inputs %>% layer_conv_3d( filters = numberOfFilters[i],
+      conv <- inputs |> layer_conv_3d( filters = numberOfFilters[i],
         kernel_size = initialConvolutionKernelSize, padding = 'same',
         kernel_regularizer = regularizer_l2( weightDecay ) )
       } else {
-      conv <- pool %>% layer_conv_3d( filters = numberOfFilters[i],
+      conv <- pool |> layer_conv_3d( filters = numberOfFilters[i],
         kernel_size = convolutionKernelSize, padding = 'same',
         kernel_regularizer = regularizer_l2( weightDecay ) )
       }
@@ -543,32 +543,32 @@ createUnetModel3D <- function( inputImageSize,
       {
       conv <- nnUnetActivation( conv )
       } else {
-      conv <- conv %>% layer_activation_relu()
+      conv <- conv |> layer_activation_relu()
       }
     if( dropoutRate > 0.0 )
       {
-      conv <- conv %>% layer_dropout( rate = dropoutRate )
+      conv <- conv |> layer_dropout( rate = dropoutRate )
       }
     if( i == 1 )
       {
-      conv <- conv %>% layer_conv_3d( filters = numberOfFilters[i],
+      conv <- conv |> layer_conv_3d( filters = numberOfFilters[i],
         kernel_size = initialConvolutionKernelSize, padding = 'same' )
       } else {
-      conv <- conv %>% layer_conv_3d( filters = numberOfFilters[i],
+      conv <- conv |> layer_conv_3d( filters = numberOfFilters[i],
         kernel_size = convolutionKernelSize, padding = 'same' )
       }
     if( nnUnetActivationStyle )
       {
       conv <- nnUnetActivation( conv )
       } else {
-      conv <- conv %>% layer_activation_relu()
+      conv <- conv |> layer_activation_relu()
       }
 
     encodingConvolutionLayers[[i]] <- conv
 
     if( i < numberOfLayers )
       {
-      pool <- encodingConvolutionLayers[[i]] %>%
+      pool <- encodingConvolutionLayers[[i]] |>
         layer_max_pooling_3d( pool_size = poolSize, strides = strides,
         padding = 'same' )
       }
@@ -580,11 +580,11 @@ createUnetModel3D <- function( inputImageSize,
     scalarLayers <- list()
     for( i in seq.int( numberOfLayers ) )
       {
-      scalarLayers[[i]] <- encodingConvolutionLayers[[i]] %>%
+      scalarLayers[[i]] <- encodingConvolutionLayers[[i]] |>
           layer_global_average_pooling_3d()
       }
-    scalarOutput <- layer_concatenate( scalarLayers, trainable = TRUE ) %>%
-      layer_dense( units = scalarSize, activation = scalarOutputActivation )
+    scalarOutput <- layer_concatenate( scalarLayers, trainable = TRUE ) |>
+      layer_dense( units = scalarOutputSize, activation = scalarOutputActivation )
     }
 
   # Decoding path
@@ -592,7 +592,7 @@ createUnetModel3D <- function( inputImageSize,
   outputs <- encodingConvolutionLayers[[numberOfLayers]]
   for( i in 2:numberOfLayers )
     {
-    deconv <- outputs %>%
+    deconv <- outputs |>
       layer_conv_3d_transpose( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = deconvolutionKernelSize,
         padding = 'same',
@@ -601,7 +601,7 @@ createUnetModel3D <- function( inputImageSize,
       {
       deconv <- nnUnetActivation( deconv )
       }
-    deconv <- deconv %>% layer_upsampling_3d( size = poolSize )
+    deconv <- deconv |> layer_upsampling_3d( size = poolSize )
 
     if( addAttentionGating == TRUE )
       {
@@ -615,7 +615,7 @@ createUnetModel3D <- function( inputImageSize,
         axis = 4, trainable = TRUE )
       }
 
-    outputs <- outputs %>%
+    outputs <- outputs |>
       layer_conv_3d( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = convolutionKernelSize, padding = 'same',
         kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -623,15 +623,15 @@ createUnetModel3D <- function( inputImageSize,
       {
       outputs <- nnUnetActivation( outputs )
       } else {
-      outputs <- outputs %>% layer_activation_relu()
+      outputs <- outputs |> layer_activation_relu()
       }
 
     if( dropoutRate > 0.0 )
       {
-      outputs <- outputs %>% layer_dropout( rate = dropoutRate )
+      outputs <- outputs |> layer_dropout( rate = dropoutRate )
       }
 
-    outputs <- outputs %>%
+    outputs <- outputs |>
       layer_conv_3d( filters = numberOfFilters[numberOfLayers - i + 1],
         kernel_size = convolutionKernelSize, padding = 'same',
         kernel_regularizer = regularizer_l2( weightDecay ) )
@@ -639,7 +639,7 @@ createUnetModel3D <- function( inputImageSize,
       {
       outputs <- nnUnetActivation( outputs )
       } else {
-      outputs <- outputs %>% layer_activation_relu()
+      outputs <- outputs |> layer_activation_relu()
       }
     }
 
@@ -655,7 +655,7 @@ createUnetModel3D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_conv_3d( filters = numberOfOutputs,
       kernel_size = c( 1, 1, 1 ), activation = convActivation,
       kernel_regularizer = regularizer_l2( weightDecay ) )

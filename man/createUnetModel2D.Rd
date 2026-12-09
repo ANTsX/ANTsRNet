@@ -65,12 +65,12 @@ kernel weights of the convolution layers.  Default = 0.0.}
 
 \item{additionalOptions}{string or vector of strings specifying
 specific configuration add-ons/tweaks:
-\itemize{
+\describe{
 \item{"attentionGating"}{attention-unet variant in
 \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
 \item{"nnUnetActivationStyle"}{U-net activation explained in
 \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}}
-\item{"initialConvolutionKernelSize\link{X}"}{Set the first two convolutional layer
+\item{"initialConvolutionKernelSize[X]"}{Set the first two convolutional layer
 kernel sizes to X.}
 }}
 }
@@ -98,6 +98,7 @@ implementation:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsR )
 library( ANTsRNet )
@@ -150,15 +151,15 @@ loss_dice <- function( y_true, y_pred ) {
 }
 attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 
-model \%>\% compile( loss = loss_dice,
-  optimizer = optimizer_adam( lr = 0.0001 ),
+model |> compile( loss = loss_dice,
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = metric_multilabel_dice_coefficient )
 
 # Comment out the rest due to travis build constraints
 
 # Fit the model
 
-# track <- model \%>\% fit( X_train, Y_train,
+# track <- model |> fit( X_train, Y_train,
 #              epochs = 100, batch_size = 5, verbose = 1, shuffle = TRUE,
 #              callbacks = list(
 #                callback_model_checkpoint( "unetModelInterimWeights.h5",
@@ -171,7 +172,7 @@ model \%>\% compile( loss = loss_dice,
 
 # save_model_hdf5( model, filepath = 'unetModel.h5' )
 # save_model_weights_hdf5( unetModel, filepath = 'unetModelWeights.h5' ) )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

@@ -18,6 +18,7 @@ PSNR value
 Function to calculate peak-signal-to-noise ratio.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -28,10 +29,10 @@ metric_peak_signal_to_noise_ratio <-
   custom_metric( "peak_signal_to_noise_ratio",
     peak_signal_to_noise_ratio )
 
-model \%>\% compile( loss = loss_categorical_crossentropy,
-  optimizer = optimizer_adam( lr = 0.0001 ),
+model |> compile( loss = loss_categorical_crossentropy,
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( metric_peak_signal_to_noise_ratio ) )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

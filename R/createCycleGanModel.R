@@ -18,14 +18,16 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class and builds the
 #'       generator and discriminator.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build discriminator.}
+#'   \item{\code{$buildGenerator}}{build generator.}
+#'   \item{\code{$buildDiscriminator}}{build discriminator.}
 #'
+#' }
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( keras )
 #' library( ANTsRNet )
@@ -64,7 +66,7 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
       numberOfFiltersAtBaseLayer = c( 32, 64 ) )
       {
       self$inputImageSize <- inputImageSize
-      self$numberOfChannels <- tail( self$inputImageSize, 1 )
+      self$numberOfChannels <- utils::tail( self$inputImageSize, 1 )
 
       self$discriminatorPatchSize <- NULL
 
@@ -78,18 +80,19 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
         stop( "Incorrect size for inputImageSize.\n" )
         }
 
-      optimizer <- optimizer_adam( lr = 0.0002, beta_1 = 0.5 )
+      # a separate optimizer per compiled model (Keras >= 2.11 optimizers cannot be shared)
+      makeOptimizer <- function() optimizer_adam( learning_rate = 0.0002, beta_1 = 0.5 )
 
       # Build discriminators for domains A and B
 
       self$discriminatorA <- self$buildDiscriminator()
       self$discriminatorA$compile( loss = 'mse',
-        optimizer = optimizer, metrics = list( 'acc' ) )
+        optimizer = makeOptimizer(), metrics = list( 'acc' ) )
       self$discriminatorA$trainable <- FALSE
 
       self$discriminatorB <- self$buildDiscriminator()
       self$discriminatorB$compile( loss = 'mse',
-        optimizer = optimizer, metrics = list( 'acc' ) )
+        optimizer = makeOptimizer(), metrics = list( 'acc' ) )
       self$discriminatorB$trainable <- FALSE
 
       # Build U-net like generators
@@ -125,7 +128,7 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
         'mae', 'mae' ), loss_weights = c( 1.0, 1.0,
           self$lambdaCycleLossWeight, self$lambdaCycleLossWeight,
           self$lambdaIdentityLossWeight, self$lambdaIdentityLossWeight ),
-        optimizer = optimizer )
+        optimizer = makeOptimizer() )
       },
 
     buildGenerator = function()
@@ -135,14 +138,14 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
         encoder <- input
         if( self$dimensionality == 2 )
           {
-          encoder <- encoder %>% layer_conv_2d( numberOfFilters,
+          encoder <- encoder |> layer_conv_2d( numberOfFilters,
              kernel_size = kernelSize, strides = 2, padding = 'same' )
           } else {
-          encoder <- encoder %>% layer_conv_3d( numberOfFilters,
+          encoder <- encoder |> layer_conv_3d( numberOfFilters,
              kernel_size = kernelSize, strides = 2, padding = 'same' )
           }
-        encoder <- encoder %>% layer_activation_leaky_relu( alpha = 0.2 )
-        encoder <- encoder %>% layer_instance_normalization()
+        encoder <- encoder |> layer_activation_leaky_relu( alpha = 0.2 )
+        encoder <- encoder |> layer_instance_normalization()
         return( encoder )
         }
 
@@ -152,22 +155,22 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
         decoder <- input
         if( self$dimensionality == 2 )
           {
-          decoder <- decoder %>% layer_upsampling_2d( size = 2 )
-          decoder <- decoder %>% layer_conv_2d( numberOfFilters,
+          decoder <- decoder |> layer_upsampling_2d( size = 2 )
+          decoder <- decoder |> layer_conv_2d( numberOfFilters,
              kernel_size = kernelSize, strides = 1, padding = 'same',
             activation = 'relu' )
           } else {
-          decoder <- decoder %>% layer_upsampling_3d( size = 2 )
-          decoder <- decoder %>% layer_conv_3d( numberOfFilters,
+          decoder <- decoder |> layer_upsampling_3d( size = 2 )
+          decoder <- decoder |> layer_conv_3d( numberOfFilters,
              kernel_size = kernelSize, strides = 1, padding = 'same',
             activation = 'relu' )
           }
         if( dropoutRate > 0.0 )
           {
-          decoder <- decoder %>% layer_dropout( rate = dropoutRate )
+          decoder <- decoder |> layer_dropout( rate = dropoutRate )
           }
-        decoder <- decoder %>% layer_instance_normalization()
-        decoder <- list( decoder, skipInput ) %>% layer_concatenate( trainable = TRUE)
+        decoder <- decoder |> layer_instance_normalization()
+        decoder <- list( decoder, skipInput ) |> layer_concatenate( trainable = TRUE)
         return( decoder )
         }
 
@@ -194,16 +197,16 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
 
       if( self$dimensionality == 2 )
         {
-        decodingLayers[[4]] <- decodingLayers[[3]] %>%
+        decodingLayers[[4]] <- decodingLayers[[3]] |>
           layer_upsampling_2d( size = 2 )
-        decodingLayers[[4]] <- decodingLayers[[4]] %>%
+        decodingLayers[[4]] <- decodingLayers[[4]] |>
           layer_conv_2d( self$numberOfChannels,
            kernel_size = 4, strides = 1, padding = 'same',
           activation = 'tanh' )
         } else {
-        decodingLayers[[4]] <- decodingLayers[[3]] %>%
+        decodingLayers[[4]] <- decodingLayers[[3]] |>
           layer_upsampling_3d( size = 2 )
-        decodingLayers[[4]] <- decodingLayers[[4]] %>%
+        decodingLayers[[4]] <- decodingLayers[[4]] |>
           layer_conv_3d( self$numberOfChannels,
            kernel_size = 4, strides = 1, padding = 'same',
           activation = 'tanh' )
@@ -222,16 +225,16 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
         layer <- input
         if( self$dimensionality == 2 )
           {
-          layer <- layer %>% layer_conv_2d( numberOfFilters,
+          layer <- layer |> layer_conv_2d( numberOfFilters,
              kernel_size = kernelSize, strides = 2, padding = 'same' )
           } else {
-          layer <- layer %>% layer_conv_3d( numberOfFilters,
+          layer <- layer |> layer_conv_3d( numberOfFilters,
              kernel_size = kernelSize, strides = 2, padding = 'same' )
           }
-        layer <- layer %>% layer_activation_leaky_relu( alpha = 0.2 )
+        layer <- layer |> layer_activation_leaky_relu( alpha = 0.2 )
         if( normalization == TRUE )
           {
-          layer <- layer %>% layer_instance_normalization()
+          layer <- layer |> layer_instance_normalization()
           }
         return( layer )
         }
@@ -239,22 +242,22 @@ CycleGanModel <- R6::R6Class( "CycleGanModel",
       image <- layer_input( shape = c( self$inputImageSize ) )
 
       layers <- list()
-      layers[[1]] <- image %>% buildLayer( self$numberOfFiltersAtBaseLayer[2],
+      layers[[1]] <- image |> buildLayer( self$numberOfFiltersAtBaseLayer[2],
         normalization = FALSE )
-      layers[[2]] <- layers[[1]] %>%
+      layers[[2]] <- layers[[1]] |>
         buildLayer( self$numberOfFiltersAtBaseLayer[2] * 2 )
-      layers[[3]] <- layers[[2]] %>%
+      layers[[3]] <- layers[[2]] |>
         buildLayer( self$numberOfFiltersAtBaseLayer[2] * 4 )
-      layers[[4]] <- layers[[3]] %>%
+      layers[[4]] <- layers[[3]] |>
         buildLayer( self$numberOfFiltersAtBaseLayer[2] * 8 )
 
       validity <- NA
       if( self$dimensionality == 2 )
         {
-        validity <- layers[[4]] %>%
+        validity <- layers[[4]] |>
           layer_conv_2d( 1,  kernel_size = 4, strides = 1, padding = 'same')
         } else {
-        validity <- layers[[4]] %>%
+        validity <- layers[[4]] |>
           layer_conv_3d( 1,  kernel_size = 4, strides = 1, padding = 'same')
         }
 

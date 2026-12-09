@@ -15,37 +15,30 @@ Description: Deep learning tools for medical image processing, interfacing
 License: Apache License (>=2.0)
 LazyLoad: yes
 Depends:
-    R (>= 3.2)
+    R (>= 4.1.0)
 Imports:
     ANTsRCore,
     ANTsR,
-    knitr,
-    keras (>= 2.2.5.0),
-    reticulate (>= 1.6.0.9002),
-    tensorflow (>= 1.5),
-    tfruns (>= 1.0),
-    magrittr,
-    zeallot,
-    methods,
+    graphics,
+    keras (>= 2.16.1),
     mvtnorm,
     R6,
     Rcpp,
-    stats
+    reticulate (>= 1.41.0),
+    stats,
+    tensorflow (>= 2.16.0),
+    utils
 Suggests:
-    ggplot2,
-    rmarkdown,
-    testthat (>= 2.1.0),
-    kirby21.t1,
-    covr,
-    jpeg
-StagedInstall: no
+    jpeg,
+    testthat (>= 3.1.5)
+Additional_repositories: https://antsx.r-universe.dev
 Remotes:
-    rstudio/reticulate,
-    rstudio/keras
-SystemRequirements: Keras >= 2.0 (https://keras.io)
+    ANTsX/ANTsRCore,
+    ANTsX/ANTsR
+SystemRequirements: Python (>= 3.9) with TensorFlow and legacy Keras
+    (tf-keras); provisioned automatically by reticulate::py_require()
 Roxygen: list(markdown = TRUE)
-VignetteBuilder: knitr
 BugReports: https://github.com/ANTsX/ANTsRNet/issues
 URL: https://github.com/ANTsX/ANTsRNet
 Encoding: UTF-8
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1

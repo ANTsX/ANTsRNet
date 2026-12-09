@@ -18,14 +18,16 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class and builds the
 #'       generator and discriminator.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build discriminator.}
+#'   \item{\code{$buildGenerator}}{build generator.}
+#'   \item{\code{$buildDiscriminator}}{build discriminator.}
 #'
+#' }
 #' @author Tustison NJ
 #'
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( keras )
 #' library( ANTsRNet )
@@ -87,11 +89,12 @@ DeepConvolutionalGanModel <- R6::R6Class( "DeepConvolutionalGanModel",
         stop( "Incorrect size for inputImageSize.\n" )
         }
 
-      optimizer <- optimizer_adam( lr = 0.0002, beta_1 = 0.5 )
+      # a separate optimizer per compiled model (Keras >= 2.11 optimizers cannot be shared)
+      makeOptimizer <- function() optimizer_adam( learning_rate = 0.0002, beta_1 = 0.5 )
 
       self$discriminator <- self$buildDiscriminator()
       self$discriminator$compile( loss = 'binary_crossentropy',
-        optimizer = optimizer, metrics = list( 'acc' ) )
+        optimizer = makeOptimizer(), metrics = list( 'acc' ) )
       self$discriminator$trainable <- FALSE
 
       self$generator <- self$buildGenerator()
@@ -103,7 +106,7 @@ DeepConvolutionalGanModel <- R6::R6Class( "DeepConvolutionalGanModel",
 
       self$combinedModel <- keras_model( inputs = z, outputs = validity )
       self$combinedModel$compile( loss = 'binary_crossentropy',
-        optimizer = optimizer )
+        optimizer = makeOptimizer() )
       },
 
     buildGenerator = function( numberOfFiltersPerLayer = c( 128, 64 ),
@@ -138,11 +141,11 @@ DeepConvolutionalGanModel <- R6::R6Class( "DeepConvolutionalGanModel",
 
       penultimateLayer <- encoderLayers[[length( encoderLayers ) - 1]]
 
-      model <- model %>% layer_dense( units = penultimateLayer$output_shape[[2]],
+      model <- model |> layer_dense( units = penultimateLayer$output_shape[[2]],
         input_shape = c( self$latentDimension ), activation = "relu" )
       convLayer <- encoderLayers[[length( encoderLayers ) - 2]]
       resampledSize <- convLayer$output_shape
-      model <- model %>% layer_reshape( unlist( resampledSize ) )
+      model <- model |> layer_reshape( unlist( resampledSize ) )
 
       count <- 1
       for( i in seq( from = length( encoderLayers ) - 2, to = 2, by = -1 ) )
@@ -152,37 +155,37 @@ DeepConvolutionalGanModel <- R6::R6Class( "DeepConvolutionalGanModel",
 
         if( self$dimensionality == 2 )
           {
-          model <- model %>% layer_resample_tensor_2d( shape = resampledSize,
+          model <- model |> layer_resample_tensor_2d( shape = resampledSize,
             interpolationType = 'linear' )
-          model <- model %>% layer_conv_2d(
+          model <- model |> layer_conv_2d(
             filters = numberOfFiltersPerLayer[count], kernel_size = kernelSize,
             padding = 'same' )
           } else {
-          model <- model %>% layer_resample_tensor_3d( shape = resampledSize,
+          model <- model |> layer_resample_tensor_3d( shape = resampledSize,
             interpolationType = 'linear' )
-          model <- model %>% layer_conv_3d(
+          model <- model |> layer_conv_3d(
             filters = numberOfFiltersPerLayer[count], kernel_size = kernelSize )
           }
-        model <- model %>% layer_batch_normalization( momentum = 0.8 )
-        model <- model %>% layer_activation( "relu" )
+        model <- model |> layer_batch_normalization( momentum = 0.8 )
+        model <- model |> layer_activation( "relu" )
         count <- count + 1
         }
 
-      numberOfChannels <- tail( self$inputImageSize, 1 )
+      numberOfChannels <- utils::tail( self$inputImageSize, 1 )
       spatialDimensions <- as.integer( self$inputImageSize[1:self$dimensionality] )
       if( self$dimensionality == 2 )
         {
-        model <- model %>% layer_resample_tensor_2d(
+        model <- model |> layer_resample_tensor_2d(
           shape = spatialDimensions, interpolationType = 'linear' )
-        model <- model %>% layer_conv_2d( filters = numberOfChannels,
+        model <- model |> layer_conv_2d( filters = numberOfChannels,
           kernel_size = kernelSize, padding = 'same' )
         } else {
-        model <- model %>% layer_resample_tensor_3d(
+        model <- model |> layer_resample_tensor_3d(
           shape = spatialDimensions, interpolationType = 'linear' )
-        model <- model %>% layer_conv_3d( filters = numberOfChannels,
+        model <- model |> layer_conv_3d( filters = numberOfChannels,
           kernel_size = kernelSize, padding = 'same' )
         }
-      model <- model %>% layer_activation( "tanh" )
+      model <- model |> layer_activation( "tanh" )
 
       noise <- layer_input( shape = c( self$latentDimension ) )
       image <- model( noise )
@@ -201,21 +204,21 @@ DeepConvolutionalGanModel <- R6::R6Class( "DeepConvolutionalGanModel",
         {
         if( self$dimensionality == 2 )
           {
-          model <- model %>% layer_conv_2d( input_shape = self$inputImageSize,
+          model <- model |> layer_conv_2d( input_shape = self$inputImageSize,
             filters = numberOfFiltersPerLayer[i], kernel_size = kernelSize,
             strides = 2, padding = 'same' )
           } else {
-          model <- model %>% layer_conv_3d( input_shape = self$inputImageSize,
+          model <- model |> layer_conv_3d( input_shape = self$inputImageSize,
             filters = numberOfFiltersPerLayer[i], kernel_size = kernelSize,
             strides = 2, padding = 'same' )
           }
-        model <- model %>% layer_batch_normalization( momentum = 0.8 )
-        model <- model %>% layer_activation_leaky_relu( alpha = 0.2 )
-        model <- model %>% layer_dropout( rate = dropoutRate )
+        model <- model |> layer_batch_normalization( momentum = 0.8 )
+        model <- model |> layer_activation_leaky_relu( alpha = 0.2 )
+        model <- model |> layer_dropout( rate = dropoutRate )
         }
 
-      model <- model %>% layer_flatten()
-      model <- model %>% layer_dense( units = 1, activation = 'sigmoid' )
+      model <- model |> layer_flatten()
+      model <- model |> layer_dense( units = 1, activation = 'sigmoid' )
 
       image <- layer_input( shape = c( self$inputImageSize ) )
 

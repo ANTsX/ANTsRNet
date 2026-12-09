@@ -10,6 +10,8 @@ maximum_mean_discrepancy(y_true, y_pred, sigma = 1)
 \item{y_true}{True labels (Tensor)}
 
 \item{y_pred}{Predictions (Tensor of the same shape as \code{y_true})}
+
+\item{sigma}{bandwidth of the Gaussian kernel. Default = 1.}
 }
 \value{
 mmd value

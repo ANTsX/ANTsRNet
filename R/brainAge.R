@@ -100,9 +100,9 @@ brainAge <- function( image, doPreprocessing = TRUE,
 
     if( i == 1 )
       {
-      brainAgePerSlice <- model %>% predict( batchX, verbose = verbose )
+      brainAgePerSlice <- model |> predict( batchX, verbose = verbose )
       } else {
-      prediction <- model %>% predict( batchX, verbose = verbose )
+      prediction <- model |> predict( batchX, verbose = verbose )
       brainAgePerSlice <- brainAgePerSlice + ( prediction - brainAgePerSlice ) / ( i + 1 )
       }
     }

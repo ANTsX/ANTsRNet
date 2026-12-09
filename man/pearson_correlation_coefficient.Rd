@@ -18,6 +18,7 @@ Correlation
 Function for Pearson correlation coefficient.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -28,10 +29,10 @@ metric_pearson_correlation_coefficient <-
   custom_metric( "pearson_correlation_coefficient",
     pearson_correlation_coefficient )
 
-model \%>\% compile( loss = loss_categorical_crossentropy,
-  optimizer = optimizer_adam( lr = 0.0001 ),
+model |> compile( loss = loss_categorical_crossentropy,
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( metric_pearson_correlation_coefficient ) )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

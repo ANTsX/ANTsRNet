@@ -23,40 +23,39 @@ function specific to the mouse brain.  Setting this to true, the output
 images are returned isotropically resampled.}
 
 \item{whichParcellation}{Brain parcellation type:
+\describe{
+\item{"nick"}{
 \itemize{
-\item{"nick":
-\itemize{
-\item{Label 0:}{background}
-\item{Label 1:}{cerebral cortex}
-\item{Label 2:}{cerebral nuclei}
-\item{Label 3:}{brain stem}
-\item{Label 4:}{cerebellum}
-\item{Label 5:}{main olfactory bulb}
-\item{Label 6:}{hippocampal formation}
-}}
+\item Label 0: background
+\item Label 1: cerebral cortex
+\item Label 2: cerebral nuclei
+\item Label 3: brain stem
+\item Label 4: cerebellum
+\item Label 5: main olfactory bulb
+\item Label 6: hippocampal formation
 }
-\itemize{
-\item{"tct":
-\itemize{
-\item{Label 0:}{}
-\item{Label 1:}{background}
-\item{Label 2:}{Infralimbic area}
-\item{Label 3:}{Prelimbic area}
-\item{Label 4:}{Medial group of the dorsal thalamus}
-\item{Label 5:}{Reticular nucleus of the thalamus}
-\item{Label 6:}{Hippocampal formation}
-\item{Label 7:}{Cerebellum}
-}}
 }
+\item{"tct"}{
 \itemize{
-\item{"jay":
+\item Label 0: (unspecified)
+\item Label 1: background
+\item Label 2: Infralimbic area
+\item Label 3: Prelimbic area
+\item Label 4: Medial group of the dorsal thalamus
+\item Label 5: Reticular nucleus of the thalamus
+\item Label 6: Hippocampal formation
+\item Label 7: Cerebellum
+}
+}
+\item{"jay"}{
 \itemize{
-\item{Label 0:}{background}
-\item{Label 1:}{}
-\item{Label 2:}{}
-\item{Label 3:}{}
-\item{Label 4:}{}
-}}
+\item Label 0: background
+\item Label 1: (unspecified)
+\item Label 2: (unspecified)
+\item Label 3: (unspecified)
+\item Label 4: (unspecified)
+}
+}
 }}
 
 \item{verbose}{print progress.}

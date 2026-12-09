@@ -37,6 +37,45 @@ getANTsXNetCacheDirectory <- function() {
   return(cacheDir)
 }
 
+# Download `url` into the ANTsXNet cache directory as `targetFileName`
+# (unless it is already there) and return the full path.  This uses base R
+# rather than `tf$keras$utils$get_file()` so that fetching data/weights does
+# not require (or initialize) a Python/TensorFlow installation.  The file is
+# downloaded to a temporary name first and then moved into place so that an
+# interrupted download never leaves a truncated file in the cache.
+downloadToANTsXNetCache <- function( url, targetFileName,
+  cacheDir = getANTsXNetCacheDirectory() )
+{
+  cacheDir <- path.expand( cacheDir )
+  targetFileNamePath <- file.path( cacheDir, targetFileName )
+  if( file.exists( targetFileNamePath ) )
+    {
+    return( targetFileNamePath )
+    }
+
+  dir.create( dirname( targetFileNamePath ), recursive = TRUE, showWarnings = FALSE )
+  tmpFile <- tempfile( pattern = paste0( basename( targetFileName ), "_" ),
+    tmpdir = dirname( targetFileNamePath ) )
+  on.exit( unlink( tmpFile ), add = TRUE )
+
+  oldTimeout <- options( timeout = max( 3600, getOption( "timeout" ) ) )
+  on.exit( options( oldTimeout ), add = TRUE )
+
+  status <- utils::download.file( url, destfile = tmpFile, mode = "wb", quiet = TRUE )
+  if( status != 0 || !file.exists( tmpFile ) || file.size( tmpFile ) == 0 )
+    {
+    stop( "Unable to download ", url, " to ", targetFileNamePath, "." )
+    }
+  if( !file.rename( tmpFile, targetFileNamePath ) )
+    {
+    if( !file.copy( tmpFile, targetFileNamePath, overwrite = TRUE ) )
+      {
+      stop( "Unable to move downloaded file to ", targetFileNamePath, "." )
+      }
+    }
+  return( targetFileNamePath )
+}
+
 
 #' getANTsXNetData
 #'
@@ -199,13 +238,7 @@ getANTsXNetData <- function(
       }
     }
 
-  targetFileNamePath <- fs::path_join( path.expand( c( getANTsXNetCacheDirectory(), targetFileName ) ) )
-
-  if( ! fs::file_exists( targetFileNamePath ) )
-    {
-    targetFileNamePath <- tensorflow::tf$keras$utils$get_file(
-      targetFileName, url, cache_subdir = getANTsXNetCacheDirectory() )
-    }
+  targetFileNamePath <- downloadToANTsXNetCache( url, targetFileName )
 
   return( as.character( targetFileNamePath ) )
 }

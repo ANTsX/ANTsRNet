@@ -29,6 +29,7 @@ of the segmentation batch.  The background (label 0) should
 be included but is not used in the calculation.
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsR )
 library( ANTsRNet )
@@ -38,8 +39,8 @@ model <- createUnetModel2D( c( 64, 64, 1 ) )
 
 dice_loss <- multilabel_dice_coefficient( smoothingFactor = 0.1 )
 
-model \%>\% compile( loss = dice_loss,
-  optimizer = optimizer_adam( lr = 0.0001 ) )
+model |> compile( loss = dice_loss,
+  optimizer = optimizer_adam( learning_rate = 0.0001 ) )
 
 ########################################
 #
@@ -65,6 +66,7 @@ loss_value <- dice_loss( r16tensor, r64tensor )$numpy()
 # overlap_value <- labelOverlapMeasures( r16seg, r64seg )$MeanOverlap[1]
 
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

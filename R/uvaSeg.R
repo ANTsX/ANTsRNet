@@ -6,7 +6,7 @@
 #' @param patches input patch matrix, see \code{getNeighborhoodInMask}
 #' @param k number of embedding layers
 #' @param convControl optional named list with control parameters ( see code )
-#' \itemize{
+#' \describe{
 #' \item{hiddenAct}{ activation function for hidden layers eg relu}
 #' \item{img_chns}{ eg 1 number of channels}
 #' \item{filters}{ eg 32L}
@@ -28,7 +28,7 @@
 #' \dontrun{
 #'
 #' library(ANTsR)
-#' img <- ri( 1 ) %>% resampleImage( c(4,4) ) %>% iMath( "Normalize" )
+#' img <- ri( 1 ) |> resampleImage( c(4,4) ) |> iMath( "Normalize" )
 #' mask = randomMask( getMask( img ), 50 )
 #' r = c( 3, 3 )
 #' patch = getNeighborhoodInMask( img, mask, r, boundary.condition = "NA" )
@@ -166,7 +166,7 @@ uvaSegTrain <- function( patches,
     z_mean + k_exp(z_log_var) * epsilon
   }
 
-  z <- layer_concatenate(list(z_mean, z_log_var), trainable = TRUE) %>% layer_lambda(sampling)
+  z <- layer_concatenate(list(z_mean, z_log_var), trainable = TRUE) |> layer_lambda(sampling)
 
   decoder_hidden <- layer_dense(units = intermediate_dim, activation = act1)
   decoder_upsample <- layer_dense(units = prod(output_shape[-1]), activation = act1)
@@ -226,8 +226,8 @@ uvaSegTrain <- function( patches,
 
   ## variational autoencoder
   vae <- keras_model(x, x_decoded_mean_squash)
-#  vae %>% compile( optimizer = optimizer_adam( lr = 0.0001 ), loss = vae_loss )
-  vae %>% compile( optimizer = "rmsprop", loss = vae_loss )
+#  vae |> compile( optimizer = optimizer_adam( learning_rate = 0.0001 ), loss = vae_loss )
+  vae |> compile( optimizer = "rmsprop", loss = vae_loss )
 
   ## build a generator that can sample from the learned distribution
   ## this reuses the layers trained above
@@ -245,7 +245,7 @@ uvaSegTrain <- function( patches,
   #### Model Fitting ####
   if ( ! is.na(  tensorboardLogDirectory  ) ) {
     keras::tensorboard( tensorboardLogDirectory, launch_browser = FALSE )
-    vae %>% fit(
+    vae |> fit(
       x_train, x_train2,
       shuffle = TRUE,
       epochs = epochs,
@@ -255,7 +255,7 @@ uvaSegTrain <- function( patches,
   }
 
   if ( is.na(  tensorboardLogDirectory  ) )
-    vae %>% fit(
+    vae |> fit(
       x_train, x_train2, shuffle = TRUE, epochs = epochs, batch_size = batch_size
     )
 
@@ -297,11 +297,11 @@ uvaSegTrain <- function( patches,
 #' @examples
 #' \dontrun{
 #' library(ANTsR)
-#' img <- ri( 1 )  %>% resampleImage( c(4,4) )  %>% iMath( "Normalize" )
+#' img <- ri( 1 )  |> resampleImage( c(4,4) )  |> iMath( "Normalize" )
 #' mask = randomMask( getMask( img ), 50 )
 #' patch = getNeighborhoodInMask( img, mask, c(3,3), boundary.condition = "NA" )
 #' uvaSegModel = uvaSegTrain( patch, k = 6 )
-#' tarImg = ri( 3 ) %>% resampleImage( c(4,4) )
+#' tarImg = ri( 3 ) |> resampleImage( c(4,4) )
 #' uvaSegmentation = uvaSeg(tarImg, uvaSegModel, k = 3, getMask( tarImg ) )
 #' }
 #' @export uvaSeg
@@ -321,7 +321,7 @@ uvaSeg <- function(
     iMath( img, "Normalize" )
     }
 
-  Rcpp::cppFunction("
+  fuzzyClustering <- Rcpp::cppFunction("
 #include <Rcpp.h>
 #include <math.h>
 using namespace Rcpp;
@@ -358,7 +358,7 @@ NumericMatrix fuzzyClustering(NumericMatrix data, NumericMatrix centers, int m) 
 } ")
   img_chns = 1L
   p = as.integer( model$encoder$input_shape[[ 2 ]] )
-  patches = ANTsRCore::getNeighborhoodInMask(
+  patches = ANTsR::getNeighborhoodInMask(
     image = image,
     mask = mask,
     radius = rep( floor( p / 2 ), image@dimension ),

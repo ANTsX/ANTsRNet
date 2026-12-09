@@ -6,7 +6,7 @@
 #' https://mindboggle.readthedocs.io/en/latest/labels.html
 
 #' The labeling is as follows:
-#' \itemize{
+#' \describe{
 #'  Outer labels:
 #'  \item{Label 1002:}{left caudal anterior cingulate}
 #'  \item{Label 1003:}{left caudal middle frontal}
@@ -77,7 +77,7 @@
 #'
 #'  \url{https://surfer.nmr.mgh.harvard.edu/fswiki/CorticalParcellation}
 #'
-#' \itemize{
+#' \describe{
 #'  Frontal lobe:
 #'  \item{Label 1002:}{left caudal anterior cingulate}
 #'  \item{Label 1003:}{left caudal middle frontal}
@@ -154,7 +154,7 @@
 #' For the original DKT version (version 0), the set of inner 
 #' labels are also included.
 #'
-#' \itemize{
+#' \describe{
 #'  Inner labels:
 #'  \item{Label 4:}{left lateral ventricle}
 #'  \item{Label 5:}{left inferior lateral ventricle}
@@ -338,7 +338,7 @@ desikanKillianyTourvilleLabelingVersion0 <- function( t1,
     batchX[1,,,,i+1] <- priorImageArray
     }
 
-  predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+  predictedData <- unetModel |> predict( batchX, verbose = verbose )
   predictedData <- array( predictedData[1,,,,], dim = c( dim( downsampledImage ), length( labels ) ) )
   probabilityImagesList <- oneHotToSegmentation( predictedData, downsampledImage )
 
@@ -406,7 +406,7 @@ desikanKillianyTourvilleLabelingVersion0 <- function( t1,
   batchX <- array( data = imageArray, dim = c( 1, templateSize, 1 ) )
   batchX <- ( batchX - mean( batchX ) ) / sd( batchX )
 
-  predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+  predictedData <- unetModel |> predict( batchX, verbose = verbose )
   predictedData <- array( predictedData[1,,,,], dim = c( dim( croppedImage ), length( labels ) ) )
   probabilityImagesList <- oneHotToSegmentation( predictedData, croppedImage )
 
@@ -641,7 +641,7 @@ desikanKillianyTourvilleLabelingVersion1 <- function( t1,
 
   penultimateLayer <- unetModelPre$layers[[length( unetModelPre$layers ) - 1]]$output
 
-  output2 <- penultimateLayer %>%
+  output2 <- penultimateLayer |>
              keras::layer_conv_3d( filters = 1, 
                                    kernel_size = c( 1, 1, 1 ),
                                    activation = 'sigmoid',
@@ -667,7 +667,7 @@ desikanKillianyTourvilleLabelingVersion1 <- function( t1,
   batchX[1,,,,1] <- as.array( iMath( t1Preprocessed, "Normalize" ) )
   batchX[2,,,,1] <- batchX[1,croppedTemplateSize[1]:1,,,1] 
 
-  predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+  predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
   labels <- sort( c( dktLateralLabels, dktLeftLabels ) )
   probabilityImages <- list()
@@ -869,15 +869,13 @@ desikanKillianyTourvilleLabelingVersion1 <- function( t1,
     return( list(
             segmentationImage = dktLabelImage,
             lobarParcellation = lobarParcellation,
-            innerProbabilityImages = innerProbabilityImages,
-            outerProbabilityImages = outerProbabilityImages
+            probabilityImages = probabilityAllImages
             )
           )
     } else if( returnProbabilityImages && ! doLobarParcellation ) {
     return( list(
             segmentationImage = dktLabelImage,
-            innerProbabilityImages = innerProbabilityImages,
-            outerProbabilityImages = outerProbabilityImages
+            probabilityImages = probabilityAllImages
             )
           )
     } else if( ! returnProbabilityImages && doLobarParcellation ) {

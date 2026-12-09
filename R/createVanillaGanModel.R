@@ -18,11 +18,13 @@
 #' }
 #'
 #' @section Details:
-#'   \code{$initialize} {instantiates a new class and builds the
+#' \describe{
+#'   \item{\code{$initialize}}{instantiates a new class and builds the
 #'       generator and discriminator.}
-#'   \code{$buildGenerator}{build generator.}
-#'   \code{$buildGenerator}{build discriminator.}
+#'   \item{\code{$buildGenerator}}{build generator.}
+#'   \item{\code{$buildDiscriminator}}{build discriminator.}
 #'
+#' }
 #' @author Tustison NJ
 #'
 #' @examples
@@ -88,12 +90,13 @@ VanillaGanModel <- R6::R6Class( "VanillaGanModel",
         stop( "Incorrect size for inputImageSize.\n" )
         }
 
-      optimizer <- optimizer_adam( lr = 0.0002, beta_1 = 0.5 )
+      # a separate optimizer per compiled model (Keras >= 2.11 optimizers cannot be shared)
+      makeOptimizer <- function() optimizer_adam( learning_rate = 0.0002, beta_1 = 0.5 )
 
       self$discriminator <- self$buildDiscriminator()
 
       self$discriminator$compile( loss = 'binary_crossentropy',
-        optimizer = optimizer, metrics = list( 'acc' ) )
+        optimizer = makeOptimizer(), metrics = list( 'acc' ) )
       self$discriminator$trainable <- FALSE
 
       self$generator <- self$buildGenerator()
@@ -105,7 +108,7 @@ VanillaGanModel <- R6::R6Class( "VanillaGanModel",
 
       self$combinedModel <- keras_model( inputs = z, outputs = validity )
       self$combinedModel$compile( loss = 'binary_crossentropy',
-        optimizer = optimizer )
+        optimizer = makeOptimizer() )
       },
 
     buildGenerator = function()
@@ -118,20 +121,20 @@ VanillaGanModel <- R6::R6Class( "VanillaGanModel",
 
         if( i == 1 )
           {
-          model <- model %>% layer_dense(
+          model <- model |> layer_dense(
             input_shape = self$latentDimension, units = numberOfUnits )
           } else {
-          model <- model %>% layer_dense( units = numberOfUnits )
+          model <- model |> layer_dense( units = numberOfUnits )
           }
 
-        model <- model %>% layer_dense( units = numberOfUnits )
-        model <- model %>% layer_activation_leaky_relu( alpha = 0.2 )
-        model <- model %>% layer_batch_normalization( momentum = 0.8 )
+        model <- model |> layer_dense( units = numberOfUnits )
+        model <- model |> layer_activation_leaky_relu( alpha = 0.2 )
+        model <- model |> layer_batch_normalization( momentum = 0.8 )
         }
 
-      model <- model %>% layer_dense(
+      model <- model |> layer_dense(
         units = prod( self$inputImageSize ), activation = 'tanh' )
-      model <- model %>% layer_reshape( target_shape = self$inputImageSize )
+      model <- model |> layer_reshape( target_shape = self$inputImageSize )
 
       noise <- layer_input( shape = c( self$latentDimension ) )
       image <- model( noise )
@@ -145,12 +148,12 @@ VanillaGanModel <- R6::R6Class( "VanillaGanModel",
       {
       model <- keras_model_sequential()
 
-      model <- model %>% layer_flatten( input_shape = self$inputImageSize )
-      model <- model %>% layer_dense( units = 512 )
-      model <- model %>% layer_activation_leaky_relu( alpha = 0.2 )
-      model <- model %>% layer_dense( units = 256 )
-      model <- model %>% layer_activation_leaky_relu( alpha = 0.2 )
-      model <- model %>% layer_dense( units = 1, activation = 'sigmoid' )
+      model <- model |> layer_flatten( input_shape = self$inputImageSize )
+      model <- model |> layer_dense( units = 512 )
+      model <- model |> layer_activation_leaky_relu( alpha = 0.2 )
+      model <- model |> layer_dense( units = 256 )
+      model <- model |> layer_activation_leaky_relu( alpha = 0.2 )
+      model <- model |> layer_dense( units = 1, activation = 'sigmoid' )
 
       image <- layer_input( shape = c( self$inputImageSize ) )
 

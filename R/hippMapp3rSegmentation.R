@@ -19,7 +19,7 @@
 #' T1, these steps can be performed by the internal preprocessing, i.e. set
 #' \code{doPreprocessing = TRUE}
 #'
-#' @param image input 3-D T1-weighted brain image.
+#' @param t1 input 3-D T1-weighted brain image.
 #' @param doPreprocessing perform preprocessing.  See description above.
 #' @param verbose print progress.
 #' @return labeled hippocampal mask (ANTsR image)
@@ -150,7 +150,7 @@ hippMapp3rSegmentation <- function( t1, doPreprocessing = TRUE, verbose = FALSE 
     }
   dataInitialStage <- array( data = as.array( imageResampled ), dim = c( 1, dim( imageResampled ), 1 ) )
   maskArray <- modelInitialStage$predict( dataInitialStage, verbose = verbose )
-  maskImageResampled <- as.antsImage( maskArray[1,,,,1] ) %>% antsCopyImageInfo2( imageResampled )
+  maskImageResampled <- as.antsImage( maskArray[1,,,,1] ) |> antsCopyImageInfo2( imageResampled )
   maskImage <- resampleImage( maskImageResampled, dim( image ), useVoxels = TRUE,
     interpType = "nearestNeighbor" )
   maskImage[maskImage >= 0.5] <- 1
@@ -214,7 +214,7 @@ hippMapp3rSegmentation <- function( t1, doPreprocessing = TRUE, verbose = FALSE 
 
   predictionRefineStageArray <- array( data = 0, dim = dim( imageResampled ) )
   predictionRefineStageArray[lower[1]:upper[1],lower[2]:upper[2],lower[3]:upper[3]] <- predictionRefineStage
-  probabilityMaskRefineStageResampled <- as.antsImage( predictionRefineStageArray ) %>% antsCopyImageInfo2( imageResampled )
+  probabilityMaskRefineStageResampled <- as.antsImage( predictionRefineStageArray ) |> antsCopyImageInfo2( imageResampled )
 
   segmentationImageResampled <- labelClusters(
     thresholdImage( probabilityMaskRefineStageResampled, 0.0, 0.5, 0, 1 ), minClusterSize = 10 )

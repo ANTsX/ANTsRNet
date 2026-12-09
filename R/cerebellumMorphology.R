@@ -6,14 +6,14 @@
 #' \url{https://www.nature.com/articles/s41598-024-59440-6}
 #'
 #' The tissue labeling is as follows:
-#' \itemize{
+#' \describe{
 #'   \item{Label 1 :}{CSF}
 #'   \item{Label 2 :}{Gray matter}
 #'   \item{Label 3 :}{White matter}
 #' }
 #'
 #' The parcellation labeling is as follows:
-#' \itemize{
+#' \describe{
 #'   \item{Label 1  :}{L_I_II}
 #'   \item{Label 2  :}{L_III}
 #'   \item{Label 3  :}{L_IV}
@@ -278,7 +278,7 @@ cerebellumMorphology <- function( t1, cerebellumMask = NULL,
         }
       }
 
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     decropToCerebellumTemplateSpace <- function( targetImage, referenceImage )
       {

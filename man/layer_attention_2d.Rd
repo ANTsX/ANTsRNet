@@ -46,8 +46,8 @@ inputShape <- c( 100, 100, 3 )
 input <- layer_input( shape = inputShape )
 
 numberOfFilters <- 64
-outputs <- input \%>\% layer_conv_2d( filters = numberOfFilters, kernel_size = 2 )
-outputs <- outputs \%>\% layer_attention_2d( numberOfFilters )
+outputs <- input |> layer_conv_2d( filters = numberOfFilters, kernel_size = 2 )
+outputs <- outputs |> layer_attention_2d( numberOfFilters )
 
 model <- keras_model( inputs = input, outputs = outputs )
 }

@@ -30,7 +30,7 @@
 #'
 #' @return an ResNet keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -55,19 +55,19 @@
 #' model <- createResNetModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = 'categorical_crossentropy',
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
 #' # Comment out the rest due to travis build constraints
 #'
-#' # track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' # track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #' #   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' # testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' # predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #'
 #' @import keras
 #' @export
@@ -85,8 +85,8 @@ createResNetModel2D <- function( inputImageSize,
 
   addCommonLayers <- function( model )
     {
-    model <- model %>% layer_batch_normalization()
-    model <- model %>% layer_activation_leaky_relu()
+    model <- model |> layer_batch_normalization()
+    model <- model |> layer_activation_leaky_relu()
 
     return( model )
     }
@@ -98,7 +98,7 @@ createResNetModel2D <- function( inputImageSize,
     # Per standard ResNet, this is just a 2-D convolution
     if( cardinality == 1 )
       {
-      groupedModel <- model %>% layer_conv_2d( filters = numberOfFilters,
+      groupedModel <- model |> layer_conv_2d( filters = numberOfFilters,
         kernel_size = c( 3, 3 ), strides = strides, padding = 'same' )
       return( groupedModel )
       }
@@ -113,12 +113,12 @@ createResNetModel2D <- function( inputImageSize,
     convolutionLayers <- list()
     for( j in 1:cardinality )
       {
-      convolutionLayers[[j]] <- model %>% layer_lambda( function( z )
+      convolutionLayers[[j]] <- model |> layer_lambda( function( z )
         {
         K$set_image_data_format( 'channels_last' )
         z[,,, ( ( j - 1 ) * numberOfGroupFilters + 1 ):( j * numberOfGroupFilters )]
         } )
-      convolutionLayers[[j]] <- convolutionLayers[[j]] %>%
+      convolutionLayers[[j]] <- convolutionLayers[[j]] |>
         layer_conv_2d( filters = numberOfGroupFilters,
           kernel_size = c( 3, 3 ), strides = strides, padding = 'same' )
       }
@@ -135,14 +135,14 @@ createResNetModel2D <- function( inputImageSize,
     numberOfFilters <- K$int_shape( initial )[[4]]
     blockShape <- c( 1, 1, numberOfFilters )
 
-    block <- initial %>% layer_global_average_pooling_2d()
-    block <- block %>% layer_reshape( target_shape = blockShape )
-    block <- block %>% layer_dense( units = as.integer( numberOfFilters / ratio ),
+    block <- initial |> layer_global_average_pooling_2d()
+    block <- block |> layer_reshape( target_shape = blockShape )
+    block <- block |> layer_dense( units = as.integer( numberOfFilters / ratio ),
       activation = 'relu', kernel_initializer = 'he_normal', use_bias = FALSE )
-    block <- block %>% layer_dense( units = numberOfFilters, activation = 'sigmoid',
+    block <- block |> layer_dense( units = numberOfFilters, activation = 'sigmoid',
       kernel_initializer = 'he_normal', use_bias = FALSE )
 
-    x <- list( initial, block ) %>% layer_multiply()
+    x <- list( initial, block ) |> layer_multiply()
 
     return( x )
     }
@@ -152,7 +152,7 @@ createResNetModel2D <- function( inputImageSize,
     {
     shortcut <- model
 
-    model <- model %>% layer_conv_2d( filters = numberOfFiltersIn,
+    model <- model |> layer_conv_2d( filters = numberOfFiltersIn,
       kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same' )
     model <- addCommonLayers( model )
 
@@ -161,15 +161,15 @@ createResNetModel2D <- function( inputImageSize,
       strides = strides )
     model <- addCommonLayers( model )
 
-    model <- model %>% layer_conv_2d( filters = numberOfFiltersOut,
+    model <- model |> layer_conv_2d( filters = numberOfFiltersOut,
       kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same' )
-    model <- model %>% layer_batch_normalization()
+    model <- model |> layer_batch_normalization()
 
     if( projectShortcut == TRUE || prod( strides == c( 1, 1 ) ) == 0 )
       {
-      shortcut <- shortcut %>% layer_conv_2d( filters = numberOfFiltersOut,
+      shortcut <- shortcut |> layer_conv_2d( filters = numberOfFiltersOut,
         kernel_size = c( 1, 1 ), strides = strides, padding = 'same' )
-      shortcut <- shortcut %>% layer_batch_normalization()
+      shortcut <- shortcut |> layer_batch_normalization()
       }
 
     if( squeezeAndExcite == TRUE )
@@ -179,7 +179,7 @@ createResNetModel2D <- function( inputImageSize,
 
     model <- layer_add( list( shortcut, model ) )
 
-    model <- model %>% layer_activation_leaky_relu()
+    model <- model |> layer_activation_leaky_relu()
 
     return( model )
     }
@@ -189,10 +189,10 @@ createResNetModel2D <- function( inputImageSize,
 
   nFilters <- lowestResolution
 
-  outputs <- inputImage %>% layer_conv_2d( filters = nFilters,
+  outputs <- inputImage |> layer_conv_2d( filters = nFilters,
     kernel_size = c( 7, 7 ), strides = c( 2, 2 ), padding = 'same' )
   outputs <- addCommonLayers( outputs )
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ),
     strides = c( 2, 2 ), padding = 'same' )
 
   for( i in seq_len( length( layers ) ) )
@@ -217,7 +217,7 @@ createResNetModel2D <- function( inputImageSize,
         projectShortcut = projectShortcut, squeezeAndExcite = squeezeAndExcite )
       }
     }
-  outputs <- outputs %>% layer_global_average_pooling_2d()
+  outputs <- outputs |> layer_global_average_pooling_2d()
 
   layerActivation <- ''
   if( mode == 'classification' ) {
@@ -235,12 +235,12 @@ createResNetModel2D <- function( inputImageSize,
     {
     inputScalars <- layer_input( shape = c( inputScalarsSize ) )
     concatenatedLayer <- layer_concatenate( list( outputs, inputScalars ), trainable = TRUE )
-    outputs <- concatenatedLayer %>%
+    outputs <- concatenatedLayer |>
       layer_dense( units = numberOfOutputs, activation = layerActivation )
     resNetModel <- keras_model( inputs = list( inputImage, inputScalars ),
                                 outputs = outputs )
     } else {
-    outputs <- outputs %>%
+    outputs <- outputs |>
       layer_dense( units = numberOfOutputs, activation = layerActivation )
     resNetModel <- keras_model( inputs = inputImage, outputs = outputs )
     }
@@ -307,17 +307,17 @@ createResNetModel2D <- function( inputImageSize,
 #' model <- createResNetModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = 'categorical_crossentropy',
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
-#' track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #'   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #'
 #' }
 #' @import keras
@@ -336,8 +336,8 @@ createResNetModel3D <- function( inputImageSize,
 
   addCommonLayers <- function( model )
     {
-    model <- model %>% layer_batch_normalization()
-    model <- model %>% layer_activation_leaky_relu()
+    model <- model |> layer_batch_normalization()
+    model <- model |> layer_activation_leaky_relu()
 
     return( model )
     }
@@ -349,7 +349,7 @@ createResNetModel3D <- function( inputImageSize,
     # Per standard ResNet, this is just a 2-D convolution
     if( cardinality == 1 )
       {
-      groupedModel <- model %>% layer_conv_3d( filters = numberOfFilters,
+      groupedModel <- model |> layer_conv_3d( filters = numberOfFilters,
         kernel_size = c( 3, 3, 3 ), strides = strides, padding = 'same' )
       return( groupedModel )
       }
@@ -364,12 +364,12 @@ createResNetModel3D <- function( inputImageSize,
     convolutionLayers <- list()
     for( j in 1:cardinality )
       {
-      convolutionLayers[[j]] <- model %>% layer_lambda( function( z )
+      convolutionLayers[[j]] <- model |> layer_lambda( function( z )
         {
         K$set_image_data_format( 'channels_last' )
         z[,,,, ( ( j - 1 ) * numberOfGroupFilters + 1 ):( j * numberOfGroupFilters )]
         } )
-      convolutionLayers[[j]] <- convolutionLayers[[j]] %>%
+      convolutionLayers[[j]] <- convolutionLayers[[j]] |>
         layer_conv_3d( filters = numberOfGroupFilters,
           kernel_size = c( 3, 3, 3 ), strides = strides, padding = 'same' )
       }
@@ -386,14 +386,14 @@ createResNetModel3D <- function( inputImageSize,
     numberOfFilters <- K$int_shape( initial )[[5]]
     blockShape <- c( 1, 1, 1, numberOfFilters )
 
-    block <- initial %>% layer_global_average_pooling_3d()
-    block <- block %>% layer_reshape( target_shape = blockShape )
-    block <- block %>% layer_dense( units = as.integer( numberOfFilters / ratio ),
+    block <- initial |> layer_global_average_pooling_3d()
+    block <- block |> layer_reshape( target_shape = blockShape )
+    block <- block |> layer_dense( units = as.integer( numberOfFilters / ratio ),
       activation = 'relu', kernel_initializer = 'he_normal', use_bias = FALSE )
-    block <- block %>% layer_dense( units = numberOfFilters, activation = 'sigmoid',
+    block <- block |> layer_dense( units = numberOfFilters, activation = 'sigmoid',
       kernel_initializer = 'he_normal', use_bias = FALSE )
 
-    x <- list( initial, block ) %>% layer_multiply()
+    x <- list( initial, block ) |> layer_multiply()
 
     return( x )
     }
@@ -403,7 +403,7 @@ createResNetModel3D <- function( inputImageSize,
     {
     shortcut <- model
 
-    model <- model %>% layer_conv_3d( filters = numberOfFiltersIn,
+    model <- model |> layer_conv_3d( filters = numberOfFiltersIn,
       kernel_size = c( 1, 1, 1 ), strides = c( 1, 1, 1 ), padding = 'same' )
     model <- addCommonLayers( model )
 
@@ -412,15 +412,15 @@ createResNetModel3D <- function( inputImageSize,
       strides = strides )
     model <- addCommonLayers( model )
 
-    model <- model %>% layer_conv_3d( filters = numberOfFiltersOut,
+    model <- model |> layer_conv_3d( filters = numberOfFiltersOut,
       kernel_size = c( 1, 1, 1 ), strides = c( 1, 1, 1 ), padding = 'same' )
-    model <- model %>% layer_batch_normalization()
+    model <- model |> layer_batch_normalization()
 
     if( projectShortcut == TRUE || prod( strides == c( 1, 1, 1 ) ) == 0 )
       {
-      shortcut <- shortcut %>% layer_conv_3d( filters = numberOfFiltersOut,
+      shortcut <- shortcut |> layer_conv_3d( filters = numberOfFiltersOut,
         kernel_size = c( 1, 1, 1 ), strides = strides, padding = 'same' )
-      shortcut <- shortcut %>% layer_batch_normalization()
+      shortcut <- shortcut |> layer_batch_normalization()
       }
 
     if( squeezeAndExcite == TRUE )
@@ -430,7 +430,7 @@ createResNetModel3D <- function( inputImageSize,
 
     model <- layer_add( list( shortcut, model ) )
 
-    model <- model %>% layer_activation_leaky_relu()
+    model <- model |> layer_activation_leaky_relu()
 
     return( model )
     }
@@ -440,10 +440,10 @@ createResNetModel3D <- function( inputImageSize,
 
   nFilters <- lowestResolution
 
-  outputs <- inputImage %>% layer_conv_3d( filters = nFilters,
+  outputs <- inputImage |> layer_conv_3d( filters = nFilters,
     kernel_size = c( 7, 7, 7 ), strides = c( 2, 2, 2 ), padding = 'same' )
   outputs <- addCommonLayers( outputs )
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
     strides = c( 2, 2, 2 ), padding = 'same' )
 
   for( i in seq_len( length( layers ) ) )
@@ -468,7 +468,7 @@ createResNetModel3D <- function( inputImageSize,
         projectShortcut = projectShortcut, squeezeAndExcite = squeezeAndExcite )
       }
     }
-  outputs <- outputs %>% layer_global_average_pooling_3d()
+  outputs <- outputs |> layer_global_average_pooling_3d()
 
   layerActivation <- ''
   if( mode == 'classification' ) {
@@ -486,12 +486,12 @@ createResNetModel3D <- function( inputImageSize,
     {
     inputScalars <- layer_input( shape = c( inputScalarsSize ) )
     concatenatedLayer <- layer_concatenate( list( outputs, inputScalars ), trainable = TRUE )
-    outputs <- concatenatedLayer %>%
+    outputs <- concatenatedLayer |>
       layer_dense( units = numberOfOutputs, activation = layerActivation )
     resNetModel <- keras_model( inputs = list( inputImage, inputScalars ),
                                 outputs = outputs )
     } else {
-    outputs <- outputs %>%
+    outputs <- outputs |>
       layer_dense( units = numberOfOutputs, activation = layerActivation )
     resNetModel <- keras_model( inputs = inputImage, outputs = outputs )
     }

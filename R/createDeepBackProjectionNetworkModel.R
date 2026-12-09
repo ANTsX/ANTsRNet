@@ -43,7 +43,7 @@
 #'
 #' @return a keras model defining the deep back-projection network.
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' model = createDeepBackProjectionNetworkModel2D(c(25, 25, 1))
 #' rm(model); gc()
 #' @import keras
@@ -67,34 +67,34 @@ createDeepBackProjectionNetworkModel2D <-
     {
       if( includeDenseConvolutionLayer )
       {
-        L <- L %>% layer_conv_2d( filters = numberOfFilters, use_bias = TRUE,
+        L <- L |> layer_conv_2d( filters = numberOfFilters, use_bias = TRUE,
                                   kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same' )
-        L <- L %>% layer_activation_parametric_relu(
+        L <- L |> layer_activation_parametric_relu(
           alpha_initializer = 'zero', shared_axes = c( 1, 2 ) )
       }
 
       # Scale up
-      H0 <- L %>% layer_conv_2d_transpose( filters = numberOfFilters,
+      H0 <- L |> layer_conv_2d_transpose( filters = numberOfFilters,
                                            kernel_size = kernelSize, strides = strides,
                                            kernel_initializer = 'glorot_uniform', padding = 'same' )
-      H0 <- H0 %>% layer_activation_parametric_relu(
+      H0 <- H0 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2 ) )
 
       # Scale down
-      L0 <- H0 %>% layer_conv_2d( filters = numberOfFilters,
+      L0 <- H0 |> layer_conv_2d( filters = numberOfFilters,
                                   kernel_size = kernelSize, strides = strides,
                                   kernel_initializer = 'glorot_uniform', padding = 'same' )
-      L0 <- L0 %>% layer_activation_parametric_relu(
+      L0 <- L0 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2 ) )
 
       # Residual
       E <- layer_subtract( list( L0, L ) )
 
       # Scale residual up
-      H1 <- E %>% layer_conv_2d_transpose( filters = numberOfFilters,
+      H1 <- E |> layer_conv_2d_transpose( filters = numberOfFilters,
                                            kernel_size = kernelSize, strides = strides,
                                            kernel_initializer = 'glorot_uniform', padding = 'same' )
-      H1 <- H1 %>% layer_activation_parametric_relu(
+      H1 <- H1 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2 ) )
 
       # Output feature map
@@ -108,34 +108,34 @@ createDeepBackProjectionNetworkModel2D <-
     {
       if( includeDenseConvolutionLayer )
       {
-        H <- H %>% layer_conv_2d( filters = numberOfFilters, use_bias = TRUE,
+        H <- H |> layer_conv_2d( filters = numberOfFilters, use_bias = TRUE,
                                   kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same' )
-        H <- H %>% layer_activation_parametric_relu(
+        H <- H |> layer_activation_parametric_relu(
           alpha_initializer = 'zero', shared_axes = c( 1, 2 ) )
       }
 
       # Scale down
-      L0 <- H %>% layer_conv_2d( filters = numberOfFilters,
+      L0 <- H |> layer_conv_2d( filters = numberOfFilters,
                                  kernel_size = kernelSize, strides = strides,
                                  kernel_initializer = 'glorot_uniform', padding = 'same' )
-      L0 <- L0 %>% layer_activation_parametric_relu(
+      L0 <- L0 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2 ) )
 
       # Scale up
-      H0 <- L0 %>% layer_conv_2d_transpose( filters = numberOfFilters,
+      H0 <- L0 |> layer_conv_2d_transpose( filters = numberOfFilters,
                                             kernel_size = kernelSize, strides = strides,
                                             kernel_initializer = 'glorot_uniform', padding = 'same' )
-      H0 <- H0 %>% layer_activation_parametric_relu(
+      H0 <- H0 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2 ) )
 
       # Residual
       E <- layer_subtract( list( H0, H ) )
 
       # Scale residual down
-      L1 <- E %>% layer_conv_2d( filters = numberOfFilters,
+      L1 <- E |> layer_conv_2d( filters = numberOfFilters,
                                  kernel_size = kernelSize, strides = strides,
                                  kernel_initializer = 'glorot_uniform', padding = 'same' )
-      L1 <- L1 %>% layer_activation_parametric_relu(
+      L1 <- L1 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2 ) )
 
       # Output feature map
@@ -147,17 +147,17 @@ createDeepBackProjectionNetworkModel2D <-
     inputs <- layer_input( shape = inputImageSize )
 
     # Initial feature extraction
-    model <- inputs %>% layer_conv_2d( filters = numberOfFeatureFilters,
+    model <- inputs |> layer_conv_2d( filters = numberOfFeatureFilters,
                                        kernel_size = c( 3, 3 ), strides = c( 1, 1 ), padding = 'same',
                                        kernel_initializer = "glorot_uniform" )
-    model <- model %>% layer_activation_parametric_relu( alpha_initializer = 'zero',
+    model <- model |> layer_activation_parametric_relu( alpha_initializer = 'zero',
                                                          shared_axes = c( 1, 2 ) )
 
     # Feature smashing
-    model <- model %>% layer_conv_2d( filters = numberOfBaseFilters,
+    model <- model |> layer_conv_2d( filters = numberOfBaseFilters,
                                       kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same',
                                       kernel_initializer = "glorot_uniform" )
-    model <- model %>% layer_activation_parametric_relu( alpha_initializer = 'zero',
+    model <- model |> layer_activation_parametric_relu( alpha_initializer = 'zero',
                                                          shared_axes = c( 1, 2 ) )
 
     # Back projection
@@ -196,7 +196,7 @@ createDeepBackProjectionNetworkModel2D <-
     }
 
     # Final convolution layer
-    outputs <- model %>% layer_conv_2d( filters = numberOfOutputs,
+    outputs <- model |> layer_conv_2d( filters = numberOfOutputs,
                                         kernel_size = lastConvolution, strides = c( 1, 1 ), padding = 'same',
                                         kernel_initializer = "glorot_uniform" )
 
@@ -260,7 +260,7 @@ createDeepBackProjectionNetworkModel2D <-
 #'
 #' @return a keras model defining the deep back-projection network.
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' model = createDeepBackProjectionNetworkModel3D(c(25, 25, 25, 1))
 #' rm(model); gc()
 #' @import keras
@@ -283,34 +283,34 @@ createDeepBackProjectionNetworkModel3D <-
     {
       if( includeDenseConvolutionLayer )
       {
-        L <- L %>% layer_conv_3d( filters = numberOfFilters, use_bias = TRUE,
+        L <- L |> layer_conv_3d( filters = numberOfFilters, use_bias = TRUE,
                                   kernel_size = c( 1, 1, 1 ), strides = c( 1, 1, 1 ), padding = 'same' )
-        L <- L %>% layer_activation_parametric_relu(
+        L <- L |> layer_activation_parametric_relu(
           alpha_initializer = 'zero', shared_axes = c( 1, 2, 3 ) )
       }
 
       # Scale up
-      H0 <- L %>% layer_conv_3d_transpose( filters = numberOfFilters,
+      H0 <- L |> layer_conv_3d_transpose( filters = numberOfFilters,
                                            kernel_size = kernelSize, strides = strides,
                                            kernel_initializer = 'glorot_uniform', padding = 'same' )
-      H0 <- H0 %>% layer_activation_parametric_relu(
+      H0 <- H0 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2, 3 ) )
 
       # Scale down
-      L0 <- H0 %>% layer_conv_3d( filters = numberOfFilters,
+      L0 <- H0 |> layer_conv_3d( filters = numberOfFilters,
                                   kernel_size = kernelSize, strides = strides,
                                   kernel_initializer = 'glorot_uniform', padding = 'same' )
-      L0 <- L0 %>% layer_activation_parametric_relu(
+      L0 <- L0 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2, 3 ) )
 
       # Residual
       E <- layer_subtract( list( L0, L ) )
 
       # Scale residual up
-      H1 <- E %>% layer_conv_3d_transpose( filters = numberOfFilters,
+      H1 <- E |> layer_conv_3d_transpose( filters = numberOfFilters,
                                            kernel_size = kernelSize, strides = strides,
                                            kernel_initializer = 'glorot_uniform', padding = 'same' )
-      H1 <- H1 %>% layer_activation_parametric_relu(
+      H1 <- H1 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2, 3 ) )
 
       # Output feature map
@@ -324,34 +324,34 @@ createDeepBackProjectionNetworkModel3D <-
     {
       if( includeDenseConvolutionLayer )
       {
-        H <- H %>% layer_conv_3d( filters = numberOfFilters, use_bias = TRUE,
+        H <- H |> layer_conv_3d( filters = numberOfFilters, use_bias = TRUE,
                                   kernel_size = c( 1, 1, 1 ), strides = c( 1, 1, 1 ), padding = 'same' )
-        H <- H %>% layer_activation_parametric_relu(
+        H <- H |> layer_activation_parametric_relu(
           alpha_initializer = 'zero', shared_axes = c( 1, 2, 3 ) )
       }
 
       # Scale down
-      L0 <- H %>% layer_conv_3d( filters = numberOfFilters,
+      L0 <- H |> layer_conv_3d( filters = numberOfFilters,
                                  kernel_size = kernelSize, strides = strides,
                                  kernel_initializer = 'glorot_uniform', padding = 'same' )
-      L0 <- L0 %>% layer_activation_parametric_relu(
+      L0 <- L0 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2, 3 ) )
 
       # Scale up
-      H0 <- L0 %>% layer_conv_3d_transpose( filters = numberOfFilters,
+      H0 <- L0 |> layer_conv_3d_transpose( filters = numberOfFilters,
                                             kernel_size = kernelSize, strides = strides,
                                             kernel_initializer = 'glorot_uniform', padding = 'same' )
-      H0 <- H0 %>% layer_activation_parametric_relu(
+      H0 <- H0 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2, 3 ) )
 
       # Residual
       E <- layer_subtract( list( H0, H ) )
 
       # Scale residual down
-      L1 <- E %>% layer_conv_3d( filters = numberOfFilters,
+      L1 <- E |> layer_conv_3d( filters = numberOfFilters,
                                  kernel_size = kernelSize, strides = strides,
                                  kernel_initializer = 'glorot_uniform', padding = 'same' )
-      L1 <- L1 %>% layer_activation_parametric_relu(
+      L1 <- L1 |> layer_activation_parametric_relu(
         alpha_initializer = 'zero', shared_axes = c( 1, 2, 3 ) )
 
       # Output feature map
@@ -363,17 +363,17 @@ createDeepBackProjectionNetworkModel3D <-
     inputs <- layer_input( shape = inputImageSize )
 
     # Initial feature extraction
-    model <- inputs %>% layer_conv_3d( filters = numberOfFeatureFilters,
+    model <- inputs |> layer_conv_3d( filters = numberOfFeatureFilters,
                                        kernel_size = c( 3, 3, 3 ), strides = c( 1, 1, 1 ), padding = 'same',
                                        kernel_initializer = "glorot_uniform" )
-    model <- model %>% layer_activation_parametric_relu( alpha_initializer = 'zero',
+    model <- model |> layer_activation_parametric_relu( alpha_initializer = 'zero',
                                                          shared_axes = c( 1, 2, 3 ) )
 
     # Feature smashing
-    model <- model %>% layer_conv_3d( filters = numberOfBaseFilters,
+    model <- model |> layer_conv_3d( filters = numberOfBaseFilters,
                                       kernel_size = c( 1, 1, 1 ), strides = c( 1, 1, 1 ), padding = 'same',
                                       kernel_initializer = "glorot_uniform" )
-    model <- model %>% layer_activation_parametric_relu( alpha_initializer = 'zero',
+    model <- model |> layer_activation_parametric_relu( alpha_initializer = 'zero',
                                                          shared_axes = c( 1, 2, 3 ) )
 
     # Back projection
@@ -412,7 +412,7 @@ createDeepBackProjectionNetworkModel3D <-
     }
 
     # Final convolution layer
-    outputs <- model %>% layer_conv_3d( filters = numberOfOutputs,
+    outputs <- model |> layer_conv_3d( filters = numberOfOutputs,
                                         kernel_size = lastConvolution, strides = c( 1, 1, 1 ), padding = 'same',
                                         kernel_initializer = "glorot_uniform" )
 

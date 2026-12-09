@@ -19,7 +19,7 @@
 #'
 #' @return a keras model for EDSR image super resolution
 #' @author Tustison NJ, Avants BB
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' model = createEnhancedDeepSuperResolutionModel2D(c( 28, 28, 1 ))
 #' rm(model); gc()
 #' model = createEnhancedDeepSuperResolutionModel2D(c( 28, 28, 1 ),
@@ -49,13 +49,13 @@ createEnhancedDeepSuperResolutionModel2D <- function(
   residualBlock2D <- function(
     model, numberOfFilters, convolutionKernelSize,
     doBatchNormalization = FALSE ) {
-    block <- model %>% layer_conv_2d( filters = numberOfFilters,
+    block <- model |> layer_conv_2d( filters = numberOfFilters,
                                       kernel_size = convolutionKernelSize, activation = 'relu',
                                       padding = 'same' )
-    block <- block %>% layer_conv_2d( filters = numberOfFilters,
+    block <- block |> layer_conv_2d( filters = numberOfFilters,
                                       kernel_size = convolutionKernelSize, activation = 'linear',
                                       padding = 'same' )
-    if ( doBatchNormalization ) block <- block %>% layer_batch_normalization()
+    if ( doBatchNormalization ) block <- block |> layer_batch_normalization()
     block <- layer_add( list( model, block ) )
 
     return( block )
@@ -68,7 +68,7 @@ createEnhancedDeepSuperResolutionModel2D <- function(
     convolutionKernelSize, scale = 2,
     interpolation = "bilinear" )
   {
-    block <- model %>% layer_upsampling_2d( size = c( scale, scale ) )
+    block <- model |> layer_upsampling_2d( size = c( scale, scale ) )
     return( block )
   }
 
@@ -77,15 +77,15 @@ createEnhancedDeepSuperResolutionModel2D <- function(
     numberOfFilters, scale = 2 ) {
     kernelSize = c( 4, 4 )
     strides =  c( 2, 2 )
-    block <- model %>% layer_conv_2d_transpose( filters = numberOfFilters,
+    block <- model |> layer_conv_2d_transpose( filters = numberOfFilters,
                                                 kernel_size = kernelSize, strides = strides, activation = 'relu',
                                                 kernel_initializer = 'glorot_uniform', padding = 'same' )
     if ( scale == 4 )
-      block <- block %>% layer_conv_2d_transpose( filters = numberOfFilters,
+      block <- block |> layer_conv_2d_transpose( filters = numberOfFilters,
                                                   kernel_size = kernelSize, strides = strides, activation = 'relu',
                                                   kernel_initializer = 'glorot_uniform', padding = 'same' )
     if ( scale == 8 )
-      block <- block %>% layer_conv_2d_transpose( filters = numberOfFilters,
+      block <- block |> layer_conv_2d_transpose( filters = numberOfFilters,
                                                   kernel_size = kernelSize, strides = strides, activation = 'relu',
                                                   kernel_initializer = 'glorot_uniform', padding = 'same' )
     return( block )
@@ -118,7 +118,7 @@ createEnhancedDeepSuperResolutionModel2D <- function(
   if ( interpolation == 'conv' )
     outputs <- upscaleBlock2DConv( outputsX, numberOfFilters, scale = scale )
 
-  outputs <- outputs %>% layer_conv_2d(
+  outputs <- outputs |> layer_conv_2d(
     filters = numberOfOutputChannels,
     kernel_size = c(1L,1L),
     activation = 'linear',

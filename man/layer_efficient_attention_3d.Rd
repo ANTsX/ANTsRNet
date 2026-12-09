@@ -30,6 +30,8 @@ use filter \code{F} for efficiency.}
 
 \item{doConcatenateFinalLayers}{concatenate final layer with input.
 Alternatively, add.  Default = FALSE}
+
+\item{trainable}{Whether the layer weights will be updated during training.}
 }
 \value{
 a keras layer tensor
@@ -54,7 +56,7 @@ inputShape <- c( 100, 100, 100, 3 )
 input <- layer_input( shape = inputShape )
 
 numberOfFiltersFG <- 64L
-outputs <- input \%>\% layer_efficient_attention_3d( numberOfFiltersFG )
+outputs <- input |> layer_efficient_attention_3d( numberOfFiltersFG )
 
 model <- keras_model( inputs = input, outputs = outputs )
 }

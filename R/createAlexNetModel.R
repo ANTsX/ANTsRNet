@@ -28,7 +28,7 @@
 #' @return an AlexNet keras model
 #' @param batch_size batch size to pass to first layer
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -54,20 +54,20 @@
 #' model <- createAlexNetModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = 'categorical_crossentropy',
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #' gc()
 #' rm(mnistData); gc()
 #' # Comment out the rest due to travis build constraints
 #'
-#' # track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' # track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #' #   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' # testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' # predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #' rm(model); gc()
 #' @import keras
 #' @export
@@ -146,77 +146,77 @@ createAlexNetModel2D <- function( inputImageSize,
   inputs <- layer_input( shape = inputImageSize )
 
   # Conv1
-  outputs <- inputs %>% layer_conv_2d( filters = 96,
+  outputs <- inputs |> layer_conv_2d( filters = 96,
                                        kernel_size = c( 11, 11 ), strides = c( 4, 4 ), activation = 'relu',
                                        batch_size = batch_size)
 
   # Conv2
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ),
                                                strides = c( 2, 2 ) )
   normalizationLayer <- crossChannelNormalization2D()
-  outputs <- outputs %>% normalizationLayer
+  outputs <- outputs |> normalizationLayer()
 
-  outputs <- outputs %>% layer_zero_padding_2d( padding = c( 2, 2 ) )
+  outputs <- outputs |> layer_zero_padding_2d( padding = c( 2, 2 ) )
 
-  convolutionLayer <- outputs %>% layer_conv_2d( filters = 128,
+  convolutionLayer <- outputs |> layer_conv_2d( filters = 128,
                                                  kernel_size = c( 5, 5 ), padding = 'same' )
   lambdaLayersConv2 <- list( convolutionLayer )
   for( i in 1:2 )
   {
     splitLayer <- splitTensor2D( axis = 4, ratioSplit = 2, idSplit = i )
-    lambdaLayersConv2[[i+1]] <- outputs %>% splitLayer
+    lambdaLayersConv2[[i+1]] <- outputs |> splitLayer()
   }
   outputs <- layer_concatenate( lambdaLayersConv2, trainable = TRUE )
 
   # Conv3
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ),
                                                strides = c( 2, 2 ) )
   normalizationLayer <- crossChannelNormalization2D()
-  outputs <- outputs %>% normalizationLayer
+  outputs <- outputs |> normalizationLayer()
 
-  outputs <- outputs %>% layer_zero_padding_2d( padding = c( 2, 2 ) )
-  outputs <- outputs %>% layer_conv_2d( filters = 384,
+  outputs <- outputs |> layer_zero_padding_2d( padding = c( 2, 2 ) )
+  outputs <- outputs |> layer_conv_2d( filters = 384,
                                         kernel_size = c( 3, 3 ), padding = 'same' )
 
   # Conv4
-  outputs <- outputs %>% layer_zero_padding_2d( padding = c( 2, 2 ) )
-  convolutionLayer <- outputs %>% layer_conv_2d( filters = 192,
+  outputs <- outputs |> layer_zero_padding_2d( padding = c( 2, 2 ) )
+  convolutionLayer <- outputs |> layer_conv_2d( filters = 192,
                                                  kernel_size = c( 3, 3 ), padding = 'same' )
   lambdaLayersConv4 <- list( convolutionLayer )
   for( i in 1:2 )
   {
     splitLayer <- splitTensor2D( axis = 4, ratioSplit = 2, idSplit = i )
-    lambdaLayersConv4[[i+1]] <- outputs %>% splitLayer
+    lambdaLayersConv4[[i+1]] <- outputs |> splitLayer()
   }
   outputs <- layer_concatenate( lambdaLayersConv4, trainable = TRUE )
 
   # Conv5
-  outputs <- outputs %>% layer_zero_padding_2d( padding = c( 2, 2 ) )
+  outputs <- outputs |> layer_zero_padding_2d( padding = c( 2, 2 ) )
   normalizationLayer <- crossChannelNormalization2D()
-  outputs <- outputs %>% normalizationLayer
+  outputs <- outputs |> normalizationLayer()
 
-  convolutionLayer <- outputs %>% layer_conv_2d( filters = 128,
+  convolutionLayer <- outputs |> layer_conv_2d( filters = 128,
                                                  kernel_size = c( 3, 3 ), padding = 'same' )
   lambdaLayersConv5 <- list( convolutionLayer )
   for( i in 1:2 )
   {
     splitLayer <- splitTensor2D( axis = 4, ratioSplit = 2, idSplit = i )
-    lambdaLayersConv5[[i+1]] <- outputs %>% splitLayer
+    lambdaLayersConv5[[i+1]] <- outputs |> splitLayer()
   }
   outputs <- layer_concatenate( lambdaLayersConv5, trainable = TRUE )
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_max_pooling_2d( pool_size = c( 3, 3 ), strides = c( 2, 2 ) )
-  outputs <- outputs %>% layer_flatten()
-  outputs <- outputs %>% layer_dense( units = numberOfDenseUnits, activation = 'relu' )
+  outputs <- outputs |> layer_flatten()
+  outputs <- outputs |> layer_dense( units = numberOfDenseUnits, activation = 'relu' )
   if( dropoutRate > 0.0 )
   {
-    outputs <- outputs %>% layer_dropout( rate = dropoutRate )
+    outputs <- outputs |> layer_dropout( rate = dropoutRate )
   }
-  outputs <- outputs %>% layer_dense( units = numberOfDenseUnits, activation = 'relu' )
+  outputs <- outputs |> layer_dense( units = numberOfDenseUnits, activation = 'relu' )
   if( dropoutRate > 0.0 )
   {
-    outputs <- outputs %>% layer_dropout( rate = dropoutRate )
+    outputs <- outputs |> layer_dropout( rate = dropoutRate )
   }
 
   layerActivation <- ''
@@ -234,7 +234,7 @@ createAlexNetModel2D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
   }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_dense( units = numberOfOutputs, activation = layerActivation )
 
   alexNetModel <- keras_model( inputs = inputs, outputs = outputs )
@@ -299,18 +299,18 @@ createAlexNetModel2D <- function( inputImageSize,
 #' model <- createAlexNetModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = 'categorical_crossentropy',
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #' gc()
 #'
-#' track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #'   epochs = 2, batch_size = 20, shuffle = TRUE, validation_split = 0.25 )
 #'
 #' # Now test the model
 #'
-#' testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #' rm(model); gc()
 #' }
 #' @import keras
@@ -393,79 +393,79 @@ createAlexNetModel3D <- function( inputImageSize,
   inputs <- layer_input( shape = inputImageSize )
 
   # Conv1
-  outputs <- inputs %>% layer_conv_3d( filters = 96,
+  outputs <- inputs |> layer_conv_3d( filters = 96,
                                        kernel_size = c( 11, 11, 11 ), strides = c( 4, 4, 4 ),
                                        activation = 'relu', batch_size = batch_size)
 
   # Conv2
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
                                                strides = c( 2, 2, 2 ) )
   normalizationLayer <- crossChannelNormalization3D()
-  outputs <- outputs %>% normalizationLayer
+  outputs <- outputs |> normalizationLayer()
 
-  outputs <- outputs %>% layer_zero_padding_3d( padding = c( 2, 2, 2 ) )
+  outputs <- outputs |> layer_zero_padding_3d( padding = c( 2, 2, 2 ) )
 
-  convolutionLayer <- outputs %>% layer_conv_3d( filters = 128,
+  convolutionLayer <- outputs |> layer_conv_3d( filters = 128,
                                                  kernel_size = c( 5, 5, 5 ), padding = 'same' )
   lambdaLayersConv2 <- list( convolutionLayer )
   for( i in 1:2 )
   {
     splitLayer <- splitTensor3D( axis = 5, ratioSplit = 2, idSplit = i )
-    lambdaLayersConv2[[i+1]] <- outputs %>% splitLayer
+    lambdaLayersConv2[[i+1]] <- outputs |> splitLayer()
   }
   outputs <- layer_concatenate( lambdaLayersConv2, trainable = TRUE )
 
   # Conv3
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
                                                strides = c( 2, 2, 2 ) )
   normalizationLayer <- crossChannelNormalization3D()
-  outputs <- outputs %>% normalizationLayer
+  outputs <- outputs |> normalizationLayer()
 
-  outputs <- outputs %>% layer_zero_padding_3d( padding = c( 2, 2, 2 ) )
-  outputs <- outputs %>% layer_conv_3d( filters = 384,
+  outputs <- outputs |> layer_zero_padding_3d( padding = c( 2, 2, 2 ) )
+  outputs <- outputs |> layer_conv_3d( filters = 384,
                                         kernel_size = c( 3, 3, 3 ), padding = 'same' )
 
   # Conv4
-  outputs <- outputs %>% layer_zero_padding_3d( padding = c( 2, 2, 2 ) )
-  convolutionLayer <- outputs %>% layer_conv_3d( filters = 192,
+  outputs <- outputs |> layer_zero_padding_3d( padding = c( 2, 2, 2 ) )
+  convolutionLayer <- outputs |> layer_conv_3d( filters = 192,
                                                  kernel_size = c( 3, 3, 3 ), padding = 'same' )
   lambdaLayersConv4 <- list( convolutionLayer )
   for( i in 1:2 )
   {
     splitLayer <- splitTensor3D( axis = 5, ratioSplit = 2, idSplit = i )
-    lambdaLayersConv4[[i+1]] <- outputs %>% splitLayer
+    lambdaLayersConv4[[i+1]] <- outputs |> splitLayer()
   }
   outputs <- layer_concatenate( lambdaLayersConv4, trainable = TRUE )
 
   # Conv5
-  outputs <- outputs %>% layer_zero_padding_3d( padding = c( 2, 2, 2 ) )
+  outputs <- outputs |> layer_zero_padding_3d( padding = c( 2, 2, 2 ) )
   normalizationLayer <- crossChannelNormalization3D()
-  outputs <- outputs %>% normalizationLayer
+  outputs <- outputs |> normalizationLayer()
 
-  convolutionLayer <- outputs %>% layer_conv_3d( filters = 128,
+  convolutionLayer <- outputs |> layer_conv_3d( filters = 128,
                                                  kernel_size = c( 3, 3, 3 ), padding = 'same' )
   lambdaLayersConv5 <- list( convolutionLayer )
   for( i in 1:2 )
   {
     splitLayer <- splitTensor3D( axis = 5, ratioSplit = 2, idSplit = i )
-    lambdaLayersConv5[[i+1]] <- outputs %>% splitLayer
+    lambdaLayersConv5[[i+1]] <- outputs |> splitLayer()
   }
   outputs <- layer_concatenate( lambdaLayersConv5, trainable = TRUE )
 
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
                                                strides = c( 2, 2, 2 ) )
-  outputs <- outputs %>% layer_flatten()
-  outputs <- outputs %>% layer_dense( units = numberOfDenseUnits,
+  outputs <- outputs |> layer_flatten()
+  outputs <- outputs |> layer_dense( units = numberOfDenseUnits,
                                       activation = 'relu' )
   if( dropoutRate > 0.0 )
   {
-    outputs <- outputs %>% layer_dropout( rate = dropoutRate )
+    outputs <- outputs |> layer_dropout( rate = dropoutRate )
   }
-  outputs <- outputs %>% layer_dense( units = numberOfDenseUnits,
+  outputs <- outputs |> layer_dense( units = numberOfDenseUnits,
                                       activation = 'relu' )
   if( dropoutRate > 0.0 )
   {
-    outputs <- outputs %>% layer_dropout( rate = dropoutRate )
+    outputs <- outputs |> layer_dropout( rate = dropoutRate )
   }
 
   layerActivation <- ''
@@ -477,7 +477,7 @@ createAlexNetModel3D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_dense( units = numberOfOutputs, activation = layerActivation )
 
   alexNetModel <- keras_model( inputs = inputs, outputs = outputs )

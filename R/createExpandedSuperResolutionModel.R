@@ -19,7 +19,7 @@
 #'
 #' @return a keras model for image super resolution
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' createExpandedSuperResolutionModel2D(c( 100, 100, 1 ))
 #' @import keras
 #' @export
@@ -44,21 +44,21 @@ createExpandedSuperResolutionModel2D <- function( inputImageSize,
     {
     if( i == 1 )
       {
-      outputs <- outputs %>%
+      outputs <- outputs |>
         layer_conv_2d( filters = numberOfFilters[i], activation = 'relu',
           kernel_size = convolutionKernelSizes[[i]], padding = 'same' )
       } else {
-        averagingConvolutionLayers[[i-1]] <- outputs %>%
+        averagingConvolutionLayers[[i-1]] <- outputs |>
           layer_conv_2d( filters = numberOfFilters[i], activation = 'relu',
             kernel_size = convolutionKernelSizes[[i]], padding = 'same' )
       }
     }
   outputs <- layer_average( averagingConvolutionLayers )
 
-  numberOfChannels <- tail( inputImageSize, 1 )
+  numberOfChannels <- utils::tail( inputImageSize, 1 )
 
-  outputs <- outputs %>% layer_conv_2d( filters = numberOfChannels,
-    kernel_size = unlist( tail( convolutionKernelSizes, 1 ) ), padding = 'same' )
+  outputs <- outputs |> layer_conv_2d( filters = numberOfChannels,
+    kernel_size = unlist( utils::tail( convolutionKernelSizes, 1 ) ), padding = 'same' )
 
   srModel <- keras_model( inputs = inputs, outputs = outputs )
 
@@ -86,7 +86,7 @@ createExpandedSuperResolutionModel2D <- function( inputImageSize,
 #'
 #' @return a keras model for image super resolution
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #' createExpandedSuperResolutionModel3D(c( 100, 100, 100, 1 ))
 #' @import keras
 #' @export
@@ -111,21 +111,21 @@ createExpandedSuperResolutionModel3D <- function( inputImageSize,
     {
     if( i == 1 )
       {
-      outputs <- outputs %>%
+      outputs <- outputs |>
         layer_conv_3d( filters = numberOfFilters[i], activation = 'relu',
           kernel_size = convolutionKernelSizes[[i]], padding = 'same' )
       } else {
-      averagingConvolutionLayers[[i-1]] <- outputs %>%
+      averagingConvolutionLayers[[i-1]] <- outputs |>
         layer_conv_3d( filters = numberOfFilters[i], activation = 'relu',
           kernel_size = convolutionKernelSizes[[i]], padding = 'same' )
       }
     }
   outputs <- layer_average( averagingConvolutionLayers )
 
-  numberOfChannels <- tail( inputImageSize, 1 )
+  numberOfChannels <- utils::tail( inputImageSize, 1 )
 
-  outputs <- outputs %>% layer_conv_3d( filters = numberOfChannels,
-    kernel_size = unlist( tail( convolutionKernelSizes, 1 ) ), padding = 'same' )
+  outputs <- outputs |> layer_conv_3d( filters = numberOfChannels,
+    kernel_size = unlist( utils::tail( convolutionKernelSizes, 1 ) ), padding = 'same' )
 
   srModel <- keras_model( inputs = inputs, outputs = outputs )
 

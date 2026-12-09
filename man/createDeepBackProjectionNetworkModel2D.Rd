@@ -76,8 +76,10 @@ with help from the original author's Caffe and Pytorch implementations:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 model = createDeepBackProjectionNetworkModel2D(c(25, 25, 1))
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

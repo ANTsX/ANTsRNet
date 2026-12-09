@@ -23,16 +23,17 @@ ported from this implementation:
 \url{https://gist.github.com/wassname/ce364fddfc8a025bfab4348cf5de852d}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
 
 model <- createUnetModel2D( c( 64, 64, 1 ), numberOfOutputs = 2 )
 
-model \%>\% compile( loss = weighted_categorical_crossentropy( weights = c( 1, 1 ) ),
- optimizer = optimizer_adam( lr = 0.0001 ),
+model |> compile( loss = weighted_categorical_crossentropy( weights = c( 1, 1 ) ),
+ optimizer = optimizer_adam( learning_rate = 0.0001 ),
    metrics = "accuracy" )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

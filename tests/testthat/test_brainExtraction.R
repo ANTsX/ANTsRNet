@@ -1,6 +1,7 @@
 test_that("brainExtraction runs correctly across modalities", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
 
   library(ANTsR)
   library(ANTsRNet)

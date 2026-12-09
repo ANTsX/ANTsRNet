@@ -8,7 +8,7 @@
 #' @param numberOfOutputs Specifies number of units in final layer
 #' @return a keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #'
@@ -30,17 +30,17 @@ createDenseModel <- function( inputVectorSize,
   numberOfFilters = numberOfFiltersAtBaseLayer
   for( i in seq.int( numberOfLayers ) )
     {
-    output <- output %>% layer_dense( units = numberOfFilters )
-    output <- output %>% layer_activation_leaky_relu( alpha = 0.2 )
+    output <- output |> layer_dense( units = numberOfFilters )
+    output <- output |> layer_activation_leaky_relu( alpha = 0.2 )
     numberOfFilters <- floor( numberOfFilters / 2 )
     }
 
   if( mode == "classification" )
     {
-    output <- output %>% layer_dense( units = numberOfOutputs,
+    output <- output |> layer_dense( units = numberOfOutputs,
                                      activation = "softmax" )
     } else if( mode == "regression" ) {
-    output <- output %>% layer_dense( units = 1, activation = "linear" )
+    output <- output |> layer_dense( units = 1, activation = "linear" )
     } else {
     stop( "Unrecognized activation." )
     }

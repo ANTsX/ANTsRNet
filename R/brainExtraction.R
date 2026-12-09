@@ -9,11 +9,11 @@
 #'
 #' @param image input 3-D brain image (or list of images for multi-modal scenarios).
 #' @param modality image type.  Options include:
-#' \itemize{
+#' \describe{
 #'   \item{"t1": }{T1-weighted MRI---ANTs-trained.  Previous versions are specified as "t1.v0", "t1.v1".}
 #'   \item{"t1nobrainer": }{T1-weighted MRI---FreeSurfer-trained: h/t Satra Ghosh and Jakub Kaczmarzyk.}
 #'   \item{"t1combined": }{Brian's combination of "t1" and "t1nobrainer".  One can also specify
-#'                         "t1combined[X]" where X is the morphological radius.  X = 12 by default.}
+#'                         \code{"t1combined[X]"} where X is the morphological radius.  X = 12 by default.}
 #'   \item{"t1threetissue": }{T1-weighted MRI---originally developed from BrainWeb20 (and later expanded). 
 #'                            Label 1: brain + subdural CSF, label 2: sinuses + skull, 
 #'                            label 3: other head, face, neck tissue.}
@@ -81,14 +81,14 @@ brainExtraction <- function( image,
       }
 
     brainExtraction_t1 <- brainExtraction( image, modality = "t1", verbose = verbose )
-    brainMask <- thresholdImage( brainExtraction_t1, 0.5, Inf ) %>%
-      morphology("close",morphologicalRadius) %>%
-      iMath("FillHoles") %>%
+    brainMask <- thresholdImage( brainExtraction_t1, 0.5, Inf ) |>
+      morphology("close",morphologicalRadius) |>
+      iMath("FillHoles") |>
       iMath( "GetLargestComponent" )
 
     brainExtraction_t1nobrainer <- brainExtraction( image * iMath( brainMask, "MD", morphologicalRadius ),
       modality = "t1nobrainer", verbose = verbose )
-    brainExtraction_combined <- iMath( brainExtraction_t1nobrainer * brainMask, "GetLargestComponent" ) %>% iMath( "FillHoles" )
+    brainExtraction_combined <- iMath( brainExtraction_t1nobrainer * brainMask, "GetLargestComponent" ) |> iMath( "FillHoles" )
 
     brainExtraction_combined <- brainExtraction_combined + iMath( brainMask, "ME", morphologicalRadius ) + brainMask
 
@@ -258,7 +258,7 @@ brainExtraction <- function( image,
       {
       cat( "Brain extraction:  prediction and decoding.\n" )
       }
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
     predictedData <- array( predictedData[1,,,,], dim = c( dim( reorientTemplate ), numberOfClassificationLabels ) )
     probabilityImagesList <- oneHotToSegmentation( predictedData, reorientTemplate )
 
@@ -331,7 +331,7 @@ brainExtraction <- function( image,
       cat( "NoBrainer:  predicting mask.\n" )
       }
     brainMaskArray <- predict( model, imageArray )
-    brainMaskResampled <- as.antsImage( brainMaskArray[1,,,,1] ) %>% antsCopyImageInfo2( imageResampled )
+    brainMaskResampled <- as.antsImage( brainMaskArray[1,,,,1] ) |> antsCopyImageInfo2( imageResampled )
     brainMaskImage = resampleImage( brainMaskResampled, dim( image ),
       useVoxels = TRUE, interpType = "nearestneighbor" )
     minimumBrainVolume <- round( 649933.7 / prod( antsGetSpacing( image ) ) )

@@ -32,16 +32,16 @@ layer_anchor_box_3d(
 \link[keras:keras_model_sequential]{keras::keras_model_sequential} to add the layer to,
 or another Layer which this layer will call.}
 
-\item{imageSize}{size of the image, passed to \code{\link{create_layer}}}
+\item{imageSize}{size of the image, passed to \code{\link[keras:create_layer]{create_layer}}}
 
-\item{scale}{box scale, passed to \code{\link{create_layer}}}
+\item{scale}{box scale, passed to \code{\link[keras:create_layer]{create_layer}}}
 
-\item{nextScale}{box scale, passed to \code{\link{create_layer}}}
+\item{nextScale}{box scale, passed to \code{\link[keras:create_layer]{create_layer}}}
 
 \item{aspectRatios}{list of ratios used for the boxes,
-passed to \code{\link{create_layer}}}
+passed to \code{\link[keras:create_layer]{create_layer}}}
 
-\item{variances}{list of variances, passed to \code{\link{create_layer}}}
+\item{variances}{list of variances, passed to \code{\link[keras:create_layer]{create_layer}}}
 
 \item{name}{The name of the layer}
 

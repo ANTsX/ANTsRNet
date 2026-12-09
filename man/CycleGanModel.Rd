@@ -24,13 +24,17 @@ https://github.com/eriklindernoren/Keras-GAN/blob/master/cyclegan/cyclegan.py
 
 \section{Details}{
 
-\code{$initialize} {instantiates a new class and builds the
+\describe{
+\item{\code{$initialize}}{instantiates a new class and builds the
 generator and discriminator.}
-\code{$buildGenerator}{build generator.}
-\code{$buildGenerator}{build discriminator.}
+\item{\code{$buildGenerator}}{build generator.}
+\item{\code{$buildDiscriminator}}{build discriminator.}
+
+}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( keras )
 library( ANTsRNet )
@@ -39,7 +43,7 @@ keras::backend()$clear_session()
 ganModel <- CycleGanModel$new(
    inputImageSize = c( 128, 128, 3 ) )
 ganModel$buildGenerator()
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

@@ -52,19 +52,19 @@
 #'   inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = 'categorical_crossentropy',
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
 #' # Comment out the rest due to travis build constraints
 #'
-#' # track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' # track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #' #   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' # testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' # predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #' rm(model); gc()
 #' }
 #' @import keras
@@ -100,8 +100,8 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
 
   addCommonLayers <- function( model )
     {
-    model <- model %>% layer_batch_normalization()
-    model <- model %>% layer_activation_leaky_relu()
+    model <- model |> layer_batch_normalization()
+    model <- model |> layer_activation_leaky_relu()
 
     return( model )
     }
@@ -113,7 +113,7 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
     # Per standard ResNet, this is just a 2-D convolution
     if( cardinality == 1 )
       {
-      groupedModel <- model %>% layer_conv_2d( filters = numberOfFilters,
+      groupedModel <- model |> layer_conv_2d( filters = numberOfFilters,
         kernel_size = c( 3, 3 ), strides = strides, padding = 'same' )
       return( groupedModel )
       }
@@ -128,12 +128,12 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
     convolutionLayers <- list()
     for( j in 1:cardinality )
       {
-      convolutionLayers[[j]] <- model %>% layer_lambda( function( z )
+      convolutionLayers[[j]] <- model |> layer_lambda( function( z )
         {
         K$set_image_data_format( 'channels_last' )
         z[,,, ( ( j - 1 ) * numberOfGroupFilters + 1 ):( j * numberOfGroupFilters )]
         } )
-      convolutionLayers[[j]] <- convolutionLayers[[j]] %>%
+      convolutionLayers[[j]] <- convolutionLayers[[j]] |>
         layer_conv_2d( filters = numberOfGroupFilters,
           kernel_size = c( 3, 3 ), strides = strides, padding = 'same' )
       }
@@ -147,7 +147,7 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
     {
     shortcut <- model
 
-    model <- model %>% layer_conv_2d( filters = numberOfFiltersIn,
+    model <- model |> layer_conv_2d( filters = numberOfFiltersIn,
       kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same' )
     model <- addCommonLayers( model )
 
@@ -156,20 +156,20 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
       strides = strides )
     model <- addCommonLayers( model )
 
-    model <- model %>% layer_conv_2d( filters = numberOfFiltersOut,
+    model <- model |> layer_conv_2d( filters = numberOfFiltersOut,
       kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same' )
-    model <- model %>% layer_batch_normalization()
+    model <- model |> layer_batch_normalization()
 
     if( projectShortcut == TRUE || prod( strides == c( 1, 1 ) ) == 0 )
       {
-      shortcut <- shortcut %>% layer_conv_2d( filters = numberOfFiltersOut,
+      shortcut <- shortcut |> layer_conv_2d( filters = numberOfFiltersOut,
         kernel_size = c( 1, 1 ), strides = strides, padding = 'same' )
-      shortcut <- shortcut %>% layer_batch_normalization()
+      shortcut <- shortcut |> layer_batch_normalization()
       }
 
     model <- layer_add( list( shortcut, model ) )
 
-    model <- model %>% layer_activation_leaky_relu()
+    model <- model |> layer_activation_leaky_relu()
 
     return( model )
     }
@@ -181,39 +181,39 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
   localizationModel <- createResNetModel2D( inputImageSize = inputImageSize,
      numberOfOutputs = numberOfSpatialTransformerUnits,
      mode = "regression" )
-  localization <- localizationModel$output %>% layer_activation( 'relu' )
+  localization <- localizationModel$output |> layer_activation( 'relu' )
 
   # inputs <- layer_input( shape = inputImageSize )
 
   # localization <- inputs
-  # localization <- localization %>% layer_max_pooling_2d( pool_size = c( 2, 2 ) )
-  # localization <- localization %>% layer_conv_2d( filters = 20, kernel_size = c( 5, 5 ) )
-  # localization <- localization %>% layer_max_pooling_2d( pool_size = c( 2, 2 ) )
-  # localization <- localization %>% layer_conv_2d( filters = 20, kernel_size = c( 5, 5 ) )
+  # localization <- localization |> layer_max_pooling_2d( pool_size = c( 2, 2 ) )
+  # localization <- localization |> layer_conv_2d( filters = 20, kernel_size = c( 5, 5 ) )
+  # localization <- localization |> layer_max_pooling_2d( pool_size = c( 2, 2 ) )
+  # localization <- localization |> layer_conv_2d( filters = 20, kernel_size = c( 5, 5 ) )
 
-  # localization <- localization %>% layer_flatten()
-  # localization <- localization %>% layer_dense( units = 50L )
-  # localization <- localization %>% layer_activation( 'relu' )
+  # localization <- localization |> layer_flatten()
+  # localization <- localization |> layer_dense( units = 50L )
+  # localization <- localization |> layer_activation( 'relu' )
 
   weights <- getInitialWeights2D( outputSize = numberOfSpatialTransformerUnits )
-  localization <- localization %>% layer_dense( units = 6L, weights = weights )
+  localization <- localization |> layer_dense( units = 6L, weights = weights )
 
   outputs <- layer_spatial_transformer_2d(
     list( localizationModel$input, localization ),
     resampledSize, transformType = 'affine', interpolatorType = 'linear',
     name = "layer_spatial_transformer" )
 
-  # outputs <- outputs %>%
+  # outputs <- outputs |>
   #   layer_conv_2d( filters = 32L, kernel_size = c( 3, 3 ), padding = 'same' )
 
   # The ResNet part
 
   nFilters <- lowestResolution
 
-  outputs <- outputs %>% layer_conv_2d( filters = nFilters,
+  outputs <- outputs |> layer_conv_2d( filters = nFilters,
     kernel_size = c( 7, 7 ), strides = c( 2, 2 ), padding = 'same' )
   outputs <- addCommonLayers( outputs )
-  outputs <- outputs %>% layer_max_pooling_2d( pool_size = c( 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_2d( pool_size = c( 3, 3 ),
     strides = c( 2, 2 ), padding = 'same' )
 
   for( i in seq_len( length( layers ) ) )
@@ -238,7 +238,7 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
         projectShortcut = projectShortcut )
       }
     }
-  outputs <- outputs %>% layer_global_average_pooling_2d()
+  outputs <- outputs |> layer_global_average_pooling_2d()
 
   layerActivation <- ''
   if( mode == 'classification' ) {
@@ -249,7 +249,7 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_dense( units = numberOfOutputs, activation = layerActivation )
 
   resNetModel <- keras_model( inputs = localizationModel$inputs, outputs = outputs )
@@ -312,17 +312,17 @@ createResNetWithSpatialTransformerNetworkModel2D <- function( inputImageSize,
 #'   inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = 'categorical_crossentropy',
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
-#' track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #'   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #'
 #' }
 #' @import keras
@@ -359,8 +359,8 @@ createResNetWithSpatialTransformerNetworkModel3D <- function( inputImageSize,
 
   addCommonLayers <- function( model )
     {
-    model <- model %>% layer_batch_normalization()
-    model <- model %>% layer_activation_leaky_relu()
+    model <- model |> layer_batch_normalization()
+    model <- model |> layer_activation_leaky_relu()
 
     return( model )
     }
@@ -372,7 +372,7 @@ createResNetWithSpatialTransformerNetworkModel3D <- function( inputImageSize,
     # Per standard ResNet, this is just a 2-D convolution
     if( cardinality == 1 )
       {
-      groupedModel <- model %>% layer_conv_3d( filters = numberOfFilters,
+      groupedModel <- model |> layer_conv_3d( filters = numberOfFilters,
         kernel_size = c( 3, 3, 3 ), strides = strides, padding = 'same' )
       return( groupedModel )
       }
@@ -387,12 +387,12 @@ createResNetWithSpatialTransformerNetworkModel3D <- function( inputImageSize,
     convolutionLayers <- list()
     for( j in 1:cardinality )
       {
-      convolutionLayers[[j]] <- model %>% layer_lambda( function( z )
+      convolutionLayers[[j]] <- model |> layer_lambda( function( z )
         {
         K$set_image_data_format( 'channels_last' )
         z[,,,, ( ( j - 1 ) * numberOfGroupFilters + 1 ):( j * numberOfGroupFilters )]
         } )
-      convolutionLayers[[j]] <- convolutionLayers[[j]] %>%
+      convolutionLayers[[j]] <- convolutionLayers[[j]] |>
         layer_conv_3d( filters = numberOfGroupFilters,
           kernel_size = c( 3, 3, 3 ), strides = strides, padding = 'same' )
       }
@@ -406,7 +406,7 @@ createResNetWithSpatialTransformerNetworkModel3D <- function( inputImageSize,
     {
     shortcut <- model
 
-    model <- model %>% layer_conv_3d( filters = numberOfFiltersIn,
+    model <- model |> layer_conv_3d( filters = numberOfFiltersIn,
       kernel_size = c( 1, 1, 1 ), strides = c( 1, 1, 1 ), padding = 'same' )
     model <- addCommonLayers( model )
 
@@ -415,20 +415,20 @@ createResNetWithSpatialTransformerNetworkModel3D <- function( inputImageSize,
       strides = strides )
     model <- addCommonLayers( model )
 
-    model <- model %>% layer_conv_3d( filters = numberOfFiltersOut,
+    model <- model |> layer_conv_3d( filters = numberOfFiltersOut,
       kernel_size = c( 1, 1, 1 ), strides = c( 1, 1, 1 ), padding = 'same' )
-    model <- model %>% layer_batch_normalization()
+    model <- model |> layer_batch_normalization()
 
     if( projectShortcut == TRUE || prod( strides == c( 1, 1, 1 ) ) == 0 )
       {
-      shortcut <- shortcut %>% layer_conv_3d( filters = numberOfFiltersOut,
+      shortcut <- shortcut |> layer_conv_3d( filters = numberOfFiltersOut,
         kernel_size = c( 1, 1, 1 ), strides = strides, padding = 'same' )
-      shortcut <- shortcut %>% layer_batch_normalization()
+      shortcut <- shortcut |> layer_batch_normalization()
       }
 
     model <- layer_add( list( shortcut, model ) )
 
-    model <- model %>% layer_activation_leaky_relu()
+    model <- model |> layer_activation_leaky_relu()
 
     return( model )
     }
@@ -442,39 +442,39 @@ createResNetWithSpatialTransformerNetworkModel3D <- function( inputImageSize,
   localizationModel <- createResNetModel3D( inputImageSize = inputImageSize,
      numberOfOutputs = numberOfSpatialTransformerUnits,
      mode = "regression" )
-  localization <- localizationModel$output %>% layer_activation( 'relu' )
+  localization <- localizationModel$output |> layer_activation( 'relu' )
 
   # inputs <- layer_input( shape = inputImageSize )
 
   # localization <- inputs
-  # localization <- localization %>% layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
-  # localization <- localization %>% layer_conv_3d( filters = 20, kernel_size = c( 5, 5, 5 ) )
-  # localization <- localization %>% layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
-  # localization <- localization %>% layer_conv_3d( filters = 20, kernel_size = c( 5, 5, 5 ) )
+  # localization <- localization |> layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
+  # localization <- localization |> layer_conv_3d( filters = 20, kernel_size = c( 5, 5, 5 ) )
+  # localization <- localization |> layer_max_pooling_3d( pool_size = c( 2, 2, 2 ) )
+  # localization <- localization |> layer_conv_3d( filters = 20, kernel_size = c( 5, 5, 5 ) )
 
-  # localization <- localization %>% layer_flatten()
-  # localization <- localization %>% layer_dense( units = numberOfSpatialTransformerUnits )
-  # localization <- localization %>% layer_activation( 'relu' )
+  # localization <- localization |> layer_flatten()
+  # localization <- localization |> layer_dense( units = numberOfSpatialTransformerUnits )
+  # localization <- localization |> layer_activation( 'relu' )
 
   weights <- getInitialWeights3D( outputSize = numberOfSpatialTransformerUnits )
-  localization <- localization %>% layer_dense( units = 12L, weights = weights )
+  localization <- localization |> layer_dense( units = 12L, weights = weights )
 
   outputs <- layer_spatial_transformer_3d(
     list( localizationModel$input, localization ),
     resampledSize, transformType = 'affine', interpolatorType = 'linear',
     name = "layer_spatial_transformer" )
 
-  # outputs <- outputs %>%
+  # outputs <- outputs |>
   #   layer_conv_3d( filters = 32L, kernel_size = c( 3, 3 ), padding = 'same' )
 
   # The ResNet part
 
   nFilters <- lowestResolution
 
-  outputs <- outputs %>% layer_conv_3d( filters = nFilters,
+  outputs <- outputs |> layer_conv_3d( filters = nFilters,
     kernel_size = c( 7, 7, 7 ), strides = c( 2, 2, 2 ), padding = 'same' )
   outputs <- addCommonLayers( outputs )
-  outputs <- outputs %>% layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
+  outputs <- outputs |> layer_max_pooling_3d( pool_size = c( 3, 3, 3 ),
     strides = c( 2, 2, 2 ), padding = 'same' )
 
   for( i in seq_len( length( layers ) ) )
@@ -499,7 +499,7 @@ createResNetWithSpatialTransformerNetworkModel3D <- function( inputImageSize,
         projectShortcut = projectShortcut )
       }
     }
-  outputs <- outputs %>% layer_global_average_pooling_3d()
+  outputs <- outputs |> layer_global_average_pooling_3d()
 
   layerActivation <- ''
   if( mode == 'classification' ) {
@@ -510,7 +510,7 @@ createResNetWithSpatialTransformerNetworkModel3D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>%
+  outputs <- outputs |>
     layer_dense( units = numberOfOutputs, activation = layerActivation )
 
   resNetModel <- keras_model( inputs = localizationModel$inputs, outputs = outputs )

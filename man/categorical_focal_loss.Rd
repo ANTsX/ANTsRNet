@@ -31,6 +31,7 @@ and ported from this implementation:
 Used to handle imbalanced classes .
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 
 library( ANTsRNet )
 library( keras )
@@ -41,10 +42,10 @@ metric_categorical_focal_gain <-
   custom_metric( "categorical_focal_gain",
     categorical_focal_gain( alpha = 0.25, gamma = 2.0 ) )
 
-model \%>\% compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
- optimizer = optimizer_adam( lr = 0.0001 ),
+model |> compile( loss = categorical_focal_loss( alpha = 0.25, gamma = 2.0 ),
+ optimizer = optimizer_adam( learning_rate = 0.0001 ),
    metrics = c( metric_categorical_focal_gain ) )
-
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

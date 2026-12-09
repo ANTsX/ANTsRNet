@@ -32,7 +32,7 @@
 #' @param mode 'classification' or 'regression'.  Default = 'classification'.
 #' @return an DenseNet keras model
 #' @author Tustison NJ
-#' @examples
+#' @examplesIf reticulate::py_module_available("tensorflow")
 #'
 #' library( ANTsRNet )
 #' library( keras )
@@ -57,19 +57,19 @@
 #' model <- createDenseNetModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = 'categorical_crossentropy',
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
 #' # Comment out the rest due to travis build constraints
 #'
-#' # track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' # track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #' #   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' # testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' # predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #'
 #' @import keras
 #' @export
@@ -95,16 +95,16 @@ createDenseNetModel2D <- function( inputImageSize,
   convolutionFactory2D <- function( model, numberOfFilters, kernelSize = c( 3, 3 ),
                                     dropoutRate = 0.0, weightDecay = 1e-4 )
     {
-    model <- model %>% layer_batch_normalization( axis = concatenationAxis,
+    model <- model |> layer_batch_normalization( axis = concatenationAxis,
       gamma_regularizer = regularizer_l2( weightDecay ),
       beta_regularizer = regularizer_l2( weightDecay ) )
-    model <- model %>% layer_activation( activation = 'relu' )
-    model <- model %>% layer_conv_2d( filters = numberOfFilters,
+    model <- model |> layer_activation( activation = 'relu' )
+    model <- model |> layer_conv_2d( filters = numberOfFilters,
       kernel_size = kernelSize, kernel_initializer = 'he_uniform', padding = 'same',
       use_bias = FALSE, kernel_regularizer = regularizer_l2( weightDecay ) )
     if( dropoutRate > 0.0 )
       {
-      model <- model %>% layer_dropout( rate = dropoutRate )
+      model <- model |> layer_dropout( rate = dropoutRate )
       }
     return( model )
     }
@@ -114,7 +114,7 @@ createDenseNetModel2D <- function( inputImageSize,
     {
     model <- convolutionFactory2D( model, numberOfFilters, kernelSize = c( 1, 1 ),
       dropoutRate = dropoutRate, weightDecay = weightDecay )
-    model <- model %>% layer_average_pooling_2d( pool_size = c( 2, 2 ),
+    model <- model |> layer_average_pooling_2d( pool_size = c( 2, 2 ),
       strides = c( 2, 2 ) )
     return( model )
     }
@@ -143,7 +143,7 @@ createDenseNetModel2D <- function( inputImageSize,
 
   inputs <- layer_input( shape = inputImageSize )
 
-  outputs <- inputs %>% layer_conv_2d( filters = numberOfFilters,
+  outputs <- inputs |> layer_conv_2d( filters = numberOfFilters,
     kernel_size = c( 3, 3 ), kernel_initializer = 'he_uniform', padding = 'same',
     use_bias = FALSE, kernel_regularizer = regularizer_l2( weightDecay ) )
 
@@ -169,12 +169,12 @@ createDenseNetModel2D <- function( inputImageSize,
   outputs <- denseBlockLayer$model
   nFilters <- denseBlockLayer$numberOfFilters
 
-  outputs <- outputs %>% layer_batch_normalization( axis = concatenationAxis,
+  outputs <- outputs |> layer_batch_normalization( axis = concatenationAxis,
     gamma_regularizer = regularizer_l2( weightDecay ),
     beta_regularizer = regularizer_l2( weightDecay ) )
 
-  outputs <- outputs %>% layer_activation( activation = 'relu' )
-  outputs <- outputs %>% layer_global_average_pooling_2d()
+  outputs <- outputs |> layer_activation( activation = 'relu' )
+  outputs <- outputs |> layer_global_average_pooling_2d()
 
   layerActivation <- ''
   if( mode == 'classification' )
@@ -191,7 +191,7 @@ createDenseNetModel2D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>% layer_dense( units = numberOfOutputs,
+  outputs <- outputs |> layer_dense( units = numberOfOutputs,
     activation = layerActivation,
     kernel_regularizer = regularizer_l2( weightDecay ),
     bias_regularizer = regularizer_l2( weightDecay ) )
@@ -262,17 +262,17 @@ createDenseNetModel2D <- function( inputImageSize,
 #' model <- createDenseNetModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
-#'   optimizer = optimizer_adam( lr = 0.0001 ),
+#' model |> compile( loss = 'categorical_crossentropy',
+#'   optimizer = optimizer_adam( learning_rate = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
-#' track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #'   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #'
 #' }
 #' @import keras
@@ -299,16 +299,16 @@ createDenseNetModel3D <- function( inputImageSize,
   convolutionFactory3D <- function( model, numberOfFilters, kernelSize = c( 3, 3, 3 ),
                                     dropoutRate = 0.0, weightDecay = 1e-4 )
     {
-    model <- model %>% layer_batch_normalization( axis = concatenationAxis,
+    model <- model |> layer_batch_normalization( axis = concatenationAxis,
       gamma_regularizer = regularizer_l2( weightDecay ),
       beta_regularizer = regularizer_l2( weightDecay ) )
-    model <- model %>% layer_activation( activation = 'relu' )
-    model <- model %>% layer_conv_3d( filters = numberOfFilters,
+    model <- model |> layer_activation( activation = 'relu' )
+    model <- model |> layer_conv_3d( filters = numberOfFilters,
       kernel_size = kernelSize, kernel_initializer = 'he_uniform', padding = 'same',
       use_bias = FALSE, kernel_regularizer = regularizer_l2( weightDecay ) )
     if( dropoutRate > 0.0 )
       {
-      model <- model %>% layer_dropout( rate = dropoutRate )
+      model <- model |> layer_dropout( rate = dropoutRate )
       }
     return( model )
     }
@@ -318,7 +318,7 @@ createDenseNetModel3D <- function( inputImageSize,
     {
     model <- convolutionFactory3D( model, numberOfFilters, kernelSize = c( 1, 1, 1 ),
       dropoutRate = dropoutRate, weightDecay = weightDecay )
-    model <- model %>% layer_average_pooling_3d( pool_size = c( 2, 2, 2 ),
+    model <- model |> layer_average_pooling_3d( pool_size = c( 2, 2, 2 ),
       strides = c( 2, 2, 2 ) )
     return( model )
     }
@@ -347,7 +347,7 @@ createDenseNetModel3D <- function( inputImageSize,
 
   inputs <- layer_input( shape = inputImageSize )
 
-  outputs <- inputs %>% layer_conv_3d( filters = numberOfFilters,
+  outputs <- inputs |> layer_conv_3d( filters = numberOfFilters,
     kernel_size = c( 3, 3, 3 ), kernel_initializer = 'he_uniform',
     padding = 'same', use_bias = FALSE, kernel_regularizer =
     regularizer_l2( weightDecay ) )
@@ -374,12 +374,12 @@ createDenseNetModel3D <- function( inputImageSize,
   outputs <- denseBlockLayer$model
   nFilters <- denseBlockLayer$numberOfFilters
 
-  outputs <- outputs %>% layer_batch_normalization( axis = concatenationAxis,
+  outputs <- outputs |> layer_batch_normalization( axis = concatenationAxis,
     gamma_regularizer = regularizer_l2( weightDecay ),
     beta_regularizer = regularizer_l2( weightDecay ) )
 
-  outputs <- outputs %>% layer_activation( activation = 'relu' )
-  outputs <- outputs %>% layer_global_average_pooling_3d()
+  outputs <- outputs |> layer_activation( activation = 'relu' )
+  outputs <- outputs |> layer_global_average_pooling_3d()
 
   layerActivation <- ''
   if( mode == 'classification' )
@@ -396,7 +396,7 @@ createDenseNetModel3D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>% layer_dense( units = numberOfOutputs,
+  outputs <- outputs |> layer_dense( units = numberOfOutputs,
     activation = layerActivation,
     kernel_regularizer = regularizer_l2( weightDecay ),
     bias_regularizer = regularizer_l2( weightDecay ) )

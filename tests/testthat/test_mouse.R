@@ -1,18 +1,11 @@
-library(httr)
-
-download_with_user_agent <- function(url, destfile) {
-  res <- GET(url, write_disk(destfile, overwrite = TRUE), user_agent("Mozilla/5.0"))
-  stop_for_status(res)
-  return(destfile)
-}
-
 test_that("mouse brain extraction (T2) runs correctly", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   mouse_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/45289309", mouse_file)
+  download_test_file("https://ndownloader.figshare.com/files/45289309", mouse_file)
   mouse <- antsImageRead(mouse_file)
 
   mouse_n4 <- n4BiasFieldCorrection(mouse,
@@ -28,10 +21,11 @@ test_that("mouse brain extraction (T2) runs correctly", {
 test_that("mouse brain parcellation (nick and tct) works", {
   skip_if_not_installed("ANTsRNet")
   skip_if_not_installed("ANTsR")
+  skip_if_no_keras()
   library(ANTsRNet); library(ANTsR)
 
   mouse_file <- tempfile(fileext = ".nii.gz")
-  download_with_user_agent("https://figshare.com/ndownloader/files/45289309", mouse_file)
+  download_test_file("https://ndownloader.figshare.com/files/45289309", mouse_file)
   mouse <- antsImageRead(mouse_file)
 
   mouse_n4 <- n4BiasFieldCorrection(mouse,

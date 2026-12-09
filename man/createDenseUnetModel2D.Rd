@@ -70,6 +70,7 @@ with the author's implementation available at:
 }\if{html}{\out{</div>}}
 }
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 library( ANTsR )
 library( ANTsRNet )
 library( keras )
@@ -121,8 +122,8 @@ loss_dice <- function( y_true, y_pred ) {
 }
 attr(loss_dice, "py_function_name") <- "multilabel_dice_coefficient"
 
-model \%>\% compile( loss = loss_dice,
-  optimizer = optimizer_adam( lr = 0.0001 ),
+model |> compile( loss = loss_dice,
+  optimizer = optimizer_adam( learning_rate = 0.0001 ),
   metrics = c( metric_multilabel_dice_coefficient,
     metric_categorical_crossentropy ) )
 
@@ -131,7 +132,7 @@ model \%>\% compile( loss = loss_dice,
 # Fit the model
 
 # checkpoint_file = tempfile(fileext = ".h5")
-# track <- model \%>\% fit( X_train, Y_train,
+# track <- model |> fit( X_train, Y_train,
 #              epochs = 5, batch_size = 4, verbose = 1, shuffle = TRUE,
 #              callbacks = list(
 #                callback_model_checkpoint( checkpoint_file,
@@ -146,6 +147,7 @@ model \%>\% compile( loss = loss_dice,
 # save_model_hdf5( model, filepath = 'unetModel.h5' )
 # save_model_weights_hdf5( unetModel, filepath = 'unetModelWeights.h5' ) )
 rm(model); gc()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

@@ -6,7 +6,7 @@
 #' https://github.com/HOA-2/SubcorticalParcellations'
 #'
 #' The labeling is as follows:
-#' \itemize{
+#' \describe{
 #' \item{Label 1:}{Lateral Ventricle Left}
 #' \item{Label 2:}{Lateral Ventricle Right}
 #' \item{Label 3:}{CSF}
@@ -137,7 +137,7 @@ harvardOxfordAtlasLabeling <- function( t1, doPreprocessing = TRUE,
 
   penultimateLayer <- unetModelPre$layers[[length( unetModelPre$layers ) - 1]]$output
 
-  output2 <- penultimateLayer %>%
+  output2 <- penultimateLayer |>
              keras::layer_conv_3d( filters = 1, 
                                    kernel_size = c( 1, 1, 1 ),
                                    activation = 'sigmoid',
@@ -163,7 +163,7 @@ harvardOxfordAtlasLabeling <- function( t1, doPreprocessing = TRUE,
   batchX[1,,,,1] <- as.array( iMath( t1Preprocessed, "Normalize" ) )
   batchX[2,,,,1] <- batchX[1,croppedTemplateSize[1]:1,,,1] 
 
-  predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+  predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
   labels <- sort( c( hoaLateralLabels, hoaLateralLeftLabels ) )
   probabilityImages <- list()

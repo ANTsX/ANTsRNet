@@ -54,9 +54,11 @@ Defaults to 1.0.}
 }
 
 \examples{
+\dontshow{if (reticulate::py_module_available("tensorflow")) withAutoprint(\{ # examplesIf}
 x = AnchorBoxLayer3D$new(imageSize = c(20, 20, 20),
 scale = 2, nextScale = 2)
 x$build()
+\dontshow{\}) # examplesIf}
 }
 \author{
 Tustison NJ

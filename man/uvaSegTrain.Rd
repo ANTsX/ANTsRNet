@@ -12,7 +12,7 @@ uvaSegTrain(patches, k, convControl, standardize = TRUE, patches2)
 \item{k}{number of embedding layers}
 
 \item{convControl}{optional named list with control parameters ( see code )
-\itemize{
+\describe{
 \item{hiddenAct}{ activation function for hidden layers eg relu}
 \item{img_chns}{ eg 1 number of channels}
 \item{filters}{ eg 32L}
@@ -42,7 +42,7 @@ followed by k-means clustering to produce a segmentation and probabilities.
 \dontrun{
 
 library(ANTsR)
-img <- ri( 1 ) \%>\% resampleImage( c(4,4) ) \%>\% iMath( "Normalize" )
+img <- ri( 1 ) |> resampleImage( c(4,4) ) |> iMath( "Normalize" )
 mask = randomMask( getMask( img ), 50 )
 r = c( 3, 3 )
 patch = getNeighborhoodInMask( img, mask, r, boundary.condition = "NA" )

@@ -44,12 +44,12 @@ Wraps a custom spatial transformer layer
 \dontrun{
 model <- keras_model_sequential()
 input_shape = c(20, 20, 1)
-model = model \%>\%
+model = model |>
   layer_conv_2d(filters = 32, kernel_size = c(3,3), activation = 'relu',
                 input_shape = input_shape)
-model  \%>\%
+model  |>
   layer_spatial_transformer_2d(resampledSize = c(50, 50))
-model  \%>\%
+model  |>
   layer_spatial_transformer_2d(resampledSize = c(50, 50, 1))
 }
 }

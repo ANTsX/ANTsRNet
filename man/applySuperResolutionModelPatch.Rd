@@ -49,7 +49,7 @@ range is taken over all channels.
 }
 \examples{
 \dontrun{
-library(ANTsRCore)
+library(ANTsR)
 library( keras )
 orig_img = antsImageRead( getANTsRData( "r16" ) )
 # input needs to be 48x48

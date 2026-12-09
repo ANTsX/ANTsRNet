@@ -46,10 +46,10 @@ ClusteringLayer <- R6::R6Class( "ClusteringLayer",
 
     alpha = 1.0,
 
-    name = '',
+    name = NULL,
 
     initialize = function( numberOfClusters,
-      initialClusterWeights = NULL, alpha = 1.0, name = '' )
+      initialClusterWeights = NULL, alpha = 1.0, name = NULL )
       {
       self$numberOfClusters <- as.integer( numberOfClusters )
       self$initialClusterWeights <- initialClusterWeights
@@ -102,7 +102,7 @@ ClusteringLayer <- R6::R6Class( "ClusteringLayer",
 
 layer_clustering <- function( object,
   numberOfClusters, initialClusterWeights = NULL,
-  alpha = 1.0, name = '' )
+  alpha = 1.0, name = NULL )
 {
   create_layer( ClusteringLayer, object,
       list( numberOfClusters = numberOfClusters,
@@ -167,7 +167,7 @@ layer_clustering <- function( object,
 #'
 #' initializer <- initializer_variance_scaling(
 #'   scale = 1/3, mode = 'fan_in', distribution = 'uniform' )
-#' pretrainOptimizer <- optimizer_sgd( lr = 1.0, momentum = 0.9 )
+#' pretrainOptimizer <- optimizer_sgd( learning_rate = 1.0, momentum = 0.9 )
 #'
 #' decModel <- DeepEmbeddedClusteringModel$new(
 #'    numberOfUnitsPerLayer = c( numberOfPixels, 500, 500, 2000, 10 ),
@@ -176,14 +176,14 @@ layer_clustering <- function( object,
 #' modelWeightsFile <- "decAutoencoderModelWeights.h5"
 #' if( ! file.exists( modelWeightsFile ) )
 #'   {
-#'   decModel$pretrain( x = x, optimizer = optimizer_sgd( lr = 1.0, momentum = 0.9 ),
+#'   decModel$pretrain( x = x, optimizer = optimizer_sgd( learning_rate = 1.0, momentum = 0.9 ),
 #'     epochs = 300L, batchSize = 256L )
 #'   save_model_weights_hdf5( decModel$autoencoder, modelWeightsFile )
 #'   } else {
 #'   load_model_weights_hdf5( decModel$autoencoder, modelWeightsFile )
 #'   }
 #'
-#' decModel$compile( optimizer = optimizer_sgd( lr = 1.0, momentum = 0.9 ), loss = 'kld' )
+#' decModel$compile( optimizer = optimizer_sgd( learning_rate = 1.0, momentum = 0.9 ), loss = 'kld' )
 #'
 #' yPredicted <- decModel$fit( x, maxNumberOfIterations = 2e4, batchSize = 256,
 #'   tolerance = 1e-3, updateInterval = 10 )
@@ -252,7 +252,7 @@ DeepEmbeddedClusteringModel <- R6::R6Class( "DeepEmbeddedClusteringModel",
         self$encoder <- ae$encoderModel
         }
 
-      clusteringLayer <- self$encoder$output %>%
+      clusteringLayer <- self$encoder$output |>
         layer_clustering( self$numberOfClusters, name = "clustering" )
 
       if( self$convolutional == TRUE )
