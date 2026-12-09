@@ -584,7 +584,7 @@ createUnetModel3D <- function( inputImageSize,
           layer_global_average_pooling_3d()
       }
     scalarOutput <- layer_concatenate( scalarLayers, trainable = TRUE ) |>
-      layer_dense( units = scalarSize, activation = scalarOutputActivation )
+      layer_dense( units = scalarOutputSize, activation = scalarOutputActivation )
     }
 
   # Decoding path

@@ -35,8 +35,8 @@ binary_dice_coefficient <- function( y_true, y_pred, smoothingFactor = 0.0 )
     y_true_f = K$flatten( y_true )
     y_pred_f = K$flatten( y_pred )
     intersection = K$sum( y_true_f * y_pred_f )
-    return( -1.0 * ( 2.0 * intersection + smoothing_factor )/
-        ( K$sum( y_true_f ) + K$sum( y_pred_f ) + smoothing_factor ) )
+    return( -1.0 * ( 2.0 * intersection + smoothingFactor )/
+        ( K$sum( y_true_f ) + K$sum( y_pred_f ) + smoothingFactor ) )
 
     }
   return( binary_dice_coefficient_fixed )
@@ -448,7 +448,7 @@ binary_surface_loss <- function( y_true, y_pred, dimensionality = 3L )
       {
       distance <- np$zeros_like( segmentation )
 
-      positiveMask <- segmentation$astype( np$bool )
+      positiveMask <- segmentation$astype( np$bool_ )
       if( reticulate::py_to_r( positiveMask$any() ) )
         {
         negativeMask <- np$logical_not( positiveMask )
@@ -524,6 +524,8 @@ maximum_mean_discrepancy <- function( y_true, y_pred, sigma = 1.0 )
 
   maximum_mean_discrepancy_fixed <- function( y_true, y_pred )
     {
+    K <- tensorflow::tf$keras$backend
+
     x <- y_true
     y <- y_pred
 
@@ -546,7 +548,7 @@ maximum_mean_discrepancy <- function( y_true, y_pred, sigma = 1.0 )
     yKernel <- computeKernel( y, y, sigma )
     xyKernel <- computeKernel( x, y, sigma )
 
-    mmdValue <- K$mean( xKernel ) + K$mean( yKernel ) - 2 * K$mean( xy_kernel )
+    mmdValue <- K$mean( xKernel ) + K$mean( yKernel ) - 2 * K$mean( xyKernel )
     return( mmdValue )
     }
 

@@ -869,15 +869,13 @@ desikanKillianyTourvilleLabelingVersion1 <- function( t1,
     return( list(
             segmentationImage = dktLabelImage,
             lobarParcellation = lobarParcellation,
-            innerProbabilityImages = innerProbabilityImages,
-            outerProbabilityImages = outerProbabilityImages
+            probabilityImages = probabilityAllImages
             )
           )
     } else if( returnProbabilityImages && ! doLobarParcellation ) {
     return( list(
             segmentationImage = dktLabelImage,
-            innerProbabilityImages = innerProbabilityImages,
-            outerProbabilityImages = outerProbabilityImages
+            probabilityImages = probabilityAllImages
             )
           )
     } else if( ! returnProbabilityImages && doLobarParcellation ) {

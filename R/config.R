@@ -24,11 +24,9 @@ setANTsXNetDeterministic <- function( on = TRUE, seedValue = 123 )
 {
   options( antsxnet.deterministic = on )
   if( on ) {
-    if( "ANTs" %in% rownames( installed.packages() ) ) {
-          try({
-            ANTsR::setANTsDeterministic( on, seedValue = seedValue )
-          }, silent = TRUE )
-    }    
+    try({
+      ANTsR::setANTsDeterministic( on, seedValue = seedValue )
+    }, silent = TRUE )
     if( !is.null( seedValue ) ) {
       set.seed( seedValue )
       options( antsxnet.randomSeed = seedValue )

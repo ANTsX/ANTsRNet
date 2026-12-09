@@ -98,14 +98,14 @@ brainMraVesselSegmentation <- function( mra, mask = NULL,
                                      patchSize = patchSize,
                                      maxNumberOfPatches = "all",
                                      strideLength = patchStrideLength,
-                                     maskImage = lungMask,
+                                     maskImage = templateBrainMask,
                                      randomSeed = NULL,
                                      returnAsArray = TRUE )
   mraPriorPatches <- extractImagePatches( templateMraPrior,
                                      patchSize = patchSize,
                                      maxNumberOfPatches = "all",
                                      strideLength = patchStrideLength,
-                                     maskImage = lungMask,
+                                     maskImage = templateBrainMask,
                                      randomSeed = NULL,
                                      returnAsArray = TRUE )
   totalNumberOfPatches <- dim( mraPatches )[1]

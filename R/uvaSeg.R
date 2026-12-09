@@ -321,7 +321,7 @@ uvaSeg <- function(
     iMath( img, "Normalize" )
     }
 
-  Rcpp::cppFunction("
+  fuzzyClustering <- Rcpp::cppFunction("
 #include <Rcpp.h>
 #include <math.h>
 using namespace Rcpp;
@@ -358,7 +358,7 @@ NumericMatrix fuzzyClustering(NumericMatrix data, NumericMatrix centers, int m) 
 } ")
   img_chns = 1L
   p = as.integer( model$encoder$input_shape[[ 2 ]] )
-  patches = ANTsRCore::getNeighborhoodInMask(
+  patches = ANTsR::getNeighborhoodInMask(
     image = image,
     mask = mask,
     radius = rep( floor( p / 2 ), image@dimension ),
