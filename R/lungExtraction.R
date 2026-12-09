@@ -77,7 +77,7 @@ lungExtraction <- function( image,
       {
       cat( "Lung extraction:  prediction and decoding.\n" )
       }
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
     predictedData <- array( predictedData[1,,,,], dim = c( dim( reorientTemplate ), numberOfClassificationLabels ) )
     probabilityImagesList <- oneHotToSegmentation( predictedData, reorientTemplate )
 
@@ -124,7 +124,7 @@ lungExtraction <- function( image,
     if( modality == "protonLobes" )
       {
       penultimateLayer <- unetModel$layers[[length( unetModel$layers ) - 1]]$output
-      outputs2 <- penultimateLayer %>% layer_conv_3d( filters = 1,
+      outputs2 <- penultimateLayer |> layer_conv_3d( filters = 1,
         kernel_size = c( 1L, 1L, 1L ), activation = 'sigmoid',
         kernel_regularizer = regularizer_l2( l = 0.0 ) )
       unetModel = keras_model( inputs = unetModel$input,
@@ -160,7 +160,7 @@ lungExtraction <- function( image,
       batchX[1,,,,i+1] <- as.array( priorsImageList[[i]] )
       }
 
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     if( modality == "protonLobes" )
       {
@@ -301,7 +301,7 @@ lungExtraction <- function( image,
       {
       batchX[,,,,i+1] <- as.array( luna16Priors[[i]] ) - 0.5
       }
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     probabilityImages <- list()
     for( i in seq_len( numberOfClassificationLabels ) )
@@ -489,7 +489,7 @@ lungExtraction <- function( image,
     batchX[,,,2] <- as.array( xrayLungPriors[[1]] )
     batchX[,,,3] <- as.array( xrayLungPriors[[2]] )
 
-    predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+    predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
     origin <- antsGetOrigin( resampledImage )
     spacing <- antsGetSpacing( resampledImage )

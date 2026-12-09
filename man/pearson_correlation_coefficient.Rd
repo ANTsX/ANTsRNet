@@ -28,7 +28,7 @@ metric_pearson_correlation_coefficient <-
   custom_metric( "pearson_correlation_coefficient",
     pearson_correlation_coefficient )
 
-model \%>\% compile( loss = loss_categorical_crossentropy,
+model |> compile( loss = loss_categorical_crossentropy,
   optimizer = optimizer_adam( lr = 0.0001 ),
   metrics = c( metric_pearson_correlation_coefficient ) )
 

@@ -311,7 +311,7 @@ lungPulmonaryArterySegmentation <- function( ct, lungMask = NULL,
       {
       message( "  Predicting batch ", b, " of ", numberOfBatches )
       }
-    prediction[indices,,,,] <- model %>% predict( batchX, verbose = verbose )
+    prediction[indices,,,,] <- model |> predict( batchX, verbose = verbose )
     }
 
   if( verbose )
@@ -465,7 +465,7 @@ lungAirwaySegmentation <- function( ct, lungMask = NULL,
       {
       message( "  Predicting batch ", b, " of ", numberOfBatches )
       }
-    prediction[indices,,,,] <- model %>% predict( batchX, verbose = verbose )
+    prediction[indices,,,,] <- model |> predict( batchX, verbose = verbose )
     }
 
   if( verbose )

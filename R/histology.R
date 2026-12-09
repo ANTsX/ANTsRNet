@@ -53,7 +53,7 @@ arterialLesionSegmentation <- function( image, verbose = FALSE )
     dim = c( 1, resampledImageSize, channelSize ) )
   batchX <- ( batchX - min( batchX ) ) / ( max( batchX ) - min( batchX ) )
 
-  predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+  predictedData <- unetModel |> predict( batchX, verbose = verbose )
   foregroundProbabilityImage <- as.antsImage( drop( predictedData ), reference = preprocessedImage )
 
   if( verbose == TRUE )
@@ -188,7 +188,7 @@ arterialLesionSegmentation <- function( image, verbose = FALSE )
 #     cat( "Prediction: " )
 #     }
 
-#   predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+#   predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
 #   if( numberOfChannels > 1 )
 #     {
@@ -357,7 +357,7 @@ arterialLesionSegmentation <- function( image, verbose = FALSE )
 #     cat( "Prediction: " )
 #     }
 
-#   predictedData <- unetModel %>% predict( batchX, verbose = verbose )
+#   predictedData <- unetModel |> predict( batchX, verbose = verbose )
 
 #   if( numberOfChannels > 1 )
 #     {

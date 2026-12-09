@@ -576,7 +576,7 @@ wmhSegmentation <- function( flair, t1, whiteMatterMask = NULL,
       {
       message( "Predicting batch ", b, " of ", numberOfBatches )
       }
-    prediction[indices,,,,] <- model %>% predict( batchX, verbose = verbose )
+    prediction[indices,,,,] <- model |> predict( batchX, verbose = verbose )
     }
 
   wmhProbabilityImage <- reconstructImageFromPatches( drop( prediction ),

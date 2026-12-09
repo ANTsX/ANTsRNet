@@ -54,7 +54,7 @@ checkXrayLungOrientation <- function( image,
   normalizedImage <- ( normalizedImage - imageMin ) / ( imageMax - imageMin )
 
   batchX <- array( data = as.array( normalizedImage ), dim = c( 1, resampledImageSize, 1 ) )
-  batchY <- model %>% predict( batchX, verbose = verbose )
+  batchY <- model |> predict( batchX, verbose = verbose )
 
   # batchY is a 3-element array:
   #   batchY[0] = Pr(image is correctly oriented)
@@ -88,7 +88,7 @@ checkXrayLungOrientation <- function( image,
     batchX[2,,,1] <- as.array( imageLeftRight )
     batchX[3,,,1] <- as.array( imageBoth )
 
-    batchY <- model %>% predict( batchX, verbose = verbose )
+    batchY <- model |> predict( batchX, verbose = verbose )
 
     imageArray <- as.array( image )
     orientedImage <- NULL
@@ -263,7 +263,7 @@ chexnet <- function( image,
     batchX[1,,,3] <- ( imageArray - imagenetMean[3] ) / ( imagenetStd[3] )
     batchX[1,,,3] <- batchX[1,,,3] * as.array( thresholdImage( resampledLungMask, 2, 2, 1, 0 ) )
 
-    batchY <- model %>% predict( batchX, verbose = verbose )
+    batchY <- model |> predict( batchX, verbose = verbose )
     tbPrediction <- batchY[1]
     }
 
@@ -280,7 +280,7 @@ chexnet <- function( image,
       batchX[1,,,c] <- ( imageArray - imagenetMean[c] ) / ( imagenetStd[c] )
       }
 
-    batchY <- model %>% predict( batchX, verbose = verbose )
+    batchY <- model |> predict( batchX, verbose = verbose )
     diseaseCategoryDf = data.frame( batchY )
     colnames( diseaseCategoryDf ) <- diseaseCategories
     if( includeTuberculosisDiagnosis )
@@ -303,7 +303,7 @@ chexnet <- function( image,
     batchX[1,,,3] <- ( imageArray - imagenetMean[3] ) / ( imagenetStd[3] )
     batchX[1,,,3] <- batchX[1,,,3] * as.array( thresholdImage( resampledLungMask, 2, 2, 1, 0 ) )
 
-    batchY <- model %>% predict( batchX, verbose = verbose )
+    batchY <- model |> predict( batchX, verbose = verbose )
     diseaseCategoryDf = data.frame( batchY )
     colnames( diseaseCategoryDf ) <- diseaseCategories
     if( includeTuberculosisDiagnosis )

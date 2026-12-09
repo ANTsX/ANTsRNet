@@ -54,19 +54,19 @@
 #' model <- createWideResNetModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
+#' model |> compile( loss = 'categorical_crossentropy',
 #'   optimizer = optimizer_adam( lr = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
 #' # Comment out the rest due to travis build constraints
 #'
-#' # track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' # track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #' #   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' # testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' # predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #' rm(model); gc()
 #' @import keras
 #' @export
@@ -91,14 +91,14 @@ createWideResNetModel2D <- function( inputImageSize,
 
   initialConvolutionLayer <- function( model, numberOfFilters )
     {
-    model <- model %>% layer_conv_2d( filters = numberOfFilters,
+    model <- model |> layer_conv_2d( filters = numberOfFilters,
       kernel_size = c( 3, 3 ), padding = 'same',
       kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( weightDecay ) )
 
-    model <- model %>% layer_batch_normalization( axis = channelAxis, momentum = 0.1,
+    model <- model |> layer_batch_normalization( axis = channelAxis, momentum = 0.1,
       epsilon = 1.0e-5, gamma_initializer = "uniform" )
-    model <- model %>% layer_activation( activation = "relu" )
+    model <- model |> layer_activation( activation = "relu" )
 
     return( model )
     }
@@ -110,24 +110,24 @@ createWideResNetModel2D <- function( inputImageSize,
 
     if( expand == TRUE )
       {
-      model <- initialModel %>% layer_conv_2d( filters = numberOfFilters, kernel_size = c( 3, 3 ),
+      model <- initialModel |> layer_conv_2d( filters = numberOfFilters, kernel_size = c( 3, 3 ),
         padding = 'same', strides = strides, kernel_initializer = initializer_he_normal(),
         kernel_regularizer = regularizer_l2( weightDecay ), use_bias = FALSE )
       } else {
       model <- initialModel
       }
 
-    model <- model %>% layer_batch_normalization( axis = channelAxis, momentum = 0.1,
+    model <- model |> layer_batch_normalization( axis = channelAxis, momentum = 0.1,
       epsilon = 1.0e-5, gamma_initializer = "uniform" )
-    model <- model %>% layer_activation( activation = "relu" )
+    model <- model |> layer_activation( activation = "relu" )
 
-    model <- model %>% layer_conv_2d( filters = numberOfFilters, kernel_size = c( 3, 3 ),
+    model <- model |> layer_conv_2d( filters = numberOfFilters, kernel_size = c( 3, 3 ),
       padding = 'same', kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( weightDecay ), use_bias = FALSE )
 
     if( expand == TRUE )
       {
-      skipLayer <- initialModel %>% layer_conv_2d( filters = numberOfFilters,
+      skipLayer <- initialModel |> layer_conv_2d( filters = numberOfFilters,
         kernel_size = c( 1, 1 ), padding = 'same', strides = strides,
         kernel_initializer = initializer_he_normal(),
         kernel_regularizer = regularizer_l2( weightDecay ), use_bias = FALSE )
@@ -136,14 +136,14 @@ createWideResNetModel2D <- function( inputImageSize,
       } else {
       if( dropoutRate > 0.0 )
         {
-        model <- model %>% layer_dropout( rate = dropoutRate )
+        model <- model |> layer_dropout( rate = dropoutRate )
         }
 
-      model <- model %>% layer_batch_normalization( axis = channelAxis, momentum = 0.1,
+      model <- model |> layer_batch_normalization( axis = channelAxis, momentum = 0.1,
         epsilon = 1.0e-5, gamma_initializer = "uniform" )
-      model <- model %>% layer_activation( activation = "relu" )
+      model <- model |> layer_activation( activation = "relu" )
 
-      model <- model %>% layer_conv_2d( filters = numberOfFilters, kernel_size = c( 3, 3 ),
+      model <- model |> layer_conv_2d( filters = numberOfFilters, kernel_size = c( 3, 3 ),
         padding = 'same', kernel_initializer = initializer_he_normal(),
         kernel_regularizer = regularizer_l2( weightDecay ), use_bias = FALSE )
 
@@ -173,13 +173,13 @@ createWideResNetModel2D <- function( inputImageSize,
       numberOfConvolutions <- numberOfConvolutions + 2
       }
 
-    outputs <- outputs %>% layer_batch_normalization( axis = channelAxis, momentum = 0.1,
+    outputs <- outputs |> layer_batch_normalization( axis = channelAxis, momentum = 0.1,
       epsilon = 1.0e-5, gamma_initializer = "uniform" )
-    outputs <- outputs %>% layer_activation( activation = "relu" )
+    outputs <- outputs |> layer_activation( activation = "relu" )
     }
 
-  outputs <- outputs %>% layer_average_pooling_2d( pool_size = poolSize )
-  outputs <- outputs %>% layer_flatten()
+  outputs <- outputs |> layer_average_pooling_2d( pool_size = poolSize )
+  outputs <- outputs |> layer_flatten()
 
   layerActivation <- ''
   if( mode == 'classification' ) {
@@ -190,7 +190,7 @@ createWideResNetModel2D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>% layer_dense( units = numberOfOutputs,
+  outputs <- outputs |> layer_dense( units = numberOfOutputs,
     kernel_regularizer = regularizer_l2( weightDecay ), activation = layerActivation )
 
   wideResNetModel <- keras_model( inputs = inputs, outputs = outputs )
@@ -256,19 +256,19 @@ createWideResNetModel2D <- function( inputImageSize,
 #' model <- createWideResNetModel2D( inputImageSize = inputImageSize,
 #'   numberOfOutputs = numberOfLabels )
 #'
-#' model %>% compile( loss = 'categorical_crossentropy',
+#' model |> compile( loss = 'categorical_crossentropy',
 #'   optimizer = optimizer_adam( lr = 0.0001 ),
 #'   metrics = c( 'categorical_crossentropy', 'accuracy' ) )
 #'
 #' # Comment out the rest due to travis build constraints
 #'
-#' # track <- model %>% fit( X_trainSmall, Y_trainSmall, verbose = 1,
+#' # track <- model |> fit( X_trainSmall, Y_trainSmall, verbose = 1,
 #' #   epochs = 1, batch_size = 2, shuffle = TRUE, validation_split = 0.5 )
 #'
 #' # Now test the model
 #'
-#' # testingMetrics <- model %>% evaluate( X_testSmall, Y_testSmall )
-#' # predictedData <- model %>% predict( X_testSmall, verbose = 1 )
+#' # testingMetrics <- model |> evaluate( X_testSmall, Y_testSmall )
+#' # predictedData <- model |> predict( X_testSmall, verbose = 1 )
 #'
 #' }
 #' @import keras
@@ -295,14 +295,14 @@ createWideResNetModel3D <- function( inputImageSize,
 
   initialConvolutionLayer <- function( model, numberOfFilters )
     {
-    model <- model %>% layer_conv_3d( filters = numberOfFilters,
+    model <- model |> layer_conv_3d( filters = numberOfFilters,
       kernel_size = c( 3, 3, 3 ), padding = 'same',
       kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( weightDecay ) )
 
-    model <- model %>% layer_batch_normalization( axis = channelAxis, momentum = 0.1,
+    model <- model |> layer_batch_normalization( axis = channelAxis, momentum = 0.1,
       epsilon = 1.0e-5, gamma_initializer = "uniform" )
-    model <- model %>% layer_activation( activation = "relu" )
+    model <- model |> layer_activation( activation = "relu" )
 
     return( model )
     }
@@ -314,24 +314,24 @@ createWideResNetModel3D <- function( inputImageSize,
 
     if( expand == TRUE )
       {
-      model <- initialModel %>% layer_conv_3d( filters = numberOfFilters, kernel_size = c( 3, 3, 3 ),
+      model <- initialModel |> layer_conv_3d( filters = numberOfFilters, kernel_size = c( 3, 3, 3 ),
         padding = 'same', strides = strides, kernel_initializer = initializer_he_normal(),
         kernel_regularizer = regularizer_l2( weightDecay ), use_bias = FALSE )
       } else {
       model <- initialModel
       }
 
-    model <- model %>% layer_batch_normalization( axis = channelAxis, momentum = 0.1,
+    model <- model |> layer_batch_normalization( axis = channelAxis, momentum = 0.1,
       epsilon = 1.0e-5, gamma_initializer = "uniform" )
-    model <- model %>% layer_activation( activation = "relu" )
+    model <- model |> layer_activation( activation = "relu" )
 
-    model <- model %>% layer_conv_3d( filters = numberOfFilters, kernel_size = c( 3, 3, 3 ),
+    model <- model |> layer_conv_3d( filters = numberOfFilters, kernel_size = c( 3, 3, 3 ),
       padding = 'same', kernel_initializer = initializer_he_normal(),
       kernel_regularizer = regularizer_l2( weightDecay ), use_bias = FALSE )
 
     if( expand == TRUE )
       {
-      skipLayer <- initialModel %>% layer_conv_3d( filters = numberOfFilters,
+      skipLayer <- initialModel |> layer_conv_3d( filters = numberOfFilters,
         kernel_size = c( 1, 1, 1 ), padding = 'same', strides = strides,
         kernel_initializer = initializer_he_normal(),
         kernel_regularizer = regularizer_l2( weightDecay ), use_bias = FALSE )
@@ -340,14 +340,14 @@ createWideResNetModel3D <- function( inputImageSize,
       } else {
       if( dropoutRate > 0.0 )
         {
-        model <- model %>% layer_dropout( rate = dropoutRate )
+        model <- model |> layer_dropout( rate = dropoutRate )
         }
 
-      model <- model %>% layer_batch_normalization( axis = channelAxis, momentum = 0.1,
+      model <- model |> layer_batch_normalization( axis = channelAxis, momentum = 0.1,
         epsilon = 1.0e-5, gamma_initializer = "uniform" )
-      model <- model %>% layer_activation( activation = "relu" )
+      model <- model |> layer_activation( activation = "relu" )
 
-      model <- model %>% layer_conv_3d( filters = numberOfFilters, kernel_size = c( 3, 3, 3 ),
+      model <- model |> layer_conv_3d( filters = numberOfFilters, kernel_size = c( 3, 3, 3 ),
         padding = 'same', kernel_initializer = initializer_he_normal(),
         kernel_regularizer = regularizer_l2( weightDecay ), use_bias = FALSE )
 
@@ -377,13 +377,13 @@ createWideResNetModel3D <- function( inputImageSize,
       numberOfConvolutions <- numberOfConvolutions + 2
       }
 
-    outputs <- outputs %>% layer_batch_normalization( axis = channelAxis, momentum = 0.1,
+    outputs <- outputs |> layer_batch_normalization( axis = channelAxis, momentum = 0.1,
       epsilon = 1.0e-5, gamma_initializer = "uniform" )
-    outputs <- outputs %>% layer_activation( activation = "relu" )
+    outputs <- outputs |> layer_activation( activation = "relu" )
     }
 
-  outputs <- outputs %>% layer_average_pooling_3d( pool_size = poolSize )
-  outputs <- outputs %>% layer_flatten()
+  outputs <- outputs |> layer_average_pooling_3d( pool_size = poolSize )
+  outputs <- outputs |> layer_flatten()
 
   layerActivation <- ''
   if( mode == 'classification' ) {
@@ -394,7 +394,7 @@ createWideResNetModel3D <- function( inputImageSize,
     stop( 'Error: unrecognized mode.' )
     }
 
-  outputs <- outputs %>% layer_dense( units = numberOfOutputs,
+  outputs <- outputs |> layer_dense( units = numberOfOutputs,
     kernel_regularizer = regularizer_l2( weightDecay ), activation = layerActivation )
 
   wideResNetModel <- keras_model( inputs = inputs, outputs = outputs )

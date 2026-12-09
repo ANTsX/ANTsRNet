@@ -186,8 +186,8 @@ AttentionLayer2D <- R6::R6Class( "AttentionLayer2D",
 #' input <- layer_input( shape = inputShape )
 #'
 #' numberOfFilters <- 64
-#' outputs <- input %>% layer_conv_2d( filters = numberOfFilters, kernel_size = 2 )
-#' outputs <- outputs %>% layer_attention_2d( numberOfFilters )
+#' outputs <- input |> layer_conv_2d( filters = numberOfFilters, kernel_size = 2 )
+#' outputs <- outputs |> layer_attention_2d( numberOfFilters )
 #'
 #' model <- keras_model( inputs = input, outputs = outputs )
 #'}
@@ -388,8 +388,8 @@ AttentionLayer3D <- R6::R6Class( "AttentionLayer3D",
 #' input <- layer_input( shape = inputShape )
 #'
 #' numberOfFilters <- 64
-#' outputs <- input %>% layer_conv_3d( filters = numberOfFilters, kernel_size = 2 )
-#' outputs <- outputs %>% layer_attention_3d( numberOfFilters )
+#' outputs <- input |> layer_conv_3d( filters = numberOfFilters, kernel_size = 2 )
+#' outputs <- outputs |> layer_attention_3d( numberOfFilters )
 #'
 #' model <- keras_model( inputs = input, outputs = outputs )
 #'}
@@ -607,7 +607,7 @@ EfficientAttentionLayer2D <- R6::R6Class( "EfficientAttentionLayer2D",
 #' input <- layer_input( shape = inputShape )
 #'
 #' numberOfFiltersFG <- 64L
-#' outputs <- input %>% layer_efficient_attention_2d( numberOfFiltersFG )
+#' outputs <- input |> layer_efficient_attention_2d( numberOfFiltersFG )
 #'
 #' model <- keras_model( inputs = input, outputs = outputs )
 #'}
@@ -831,7 +831,7 @@ EfficientAttentionLayer3D <- R6::R6Class( "EfficientAttentionLayer3D",
 #' input <- layer_input( shape = inputShape )
 #'
 #' numberOfFiltersFG <- 64L
-#' outputs <- input %>% layer_efficient_attention_3d( numberOfFiltersFG )
+#' outputs <- input |> layer_efficient_attention_3d( numberOfFiltersFG )
 #'
 #' model <- keras_model( inputs = input, outputs = outputs )
 #'}
@@ -1216,27 +1216,27 @@ layer_attention_augmented_convolution_block_2d <- function( inputLayer,
     }
 
   localNumberOfFilters <- numberOfOutputFilters - depthOfQueries
-  convolutionLayer <- inputLayer %>% layer_conv_2d( localNumberOfFilters,
+  convolutionLayer <- inputLayer |> layer_conv_2d( localNumberOfFilters,
     kernel_size = kernelSize, strides = strides, padding = 'same',
     use_bias = TRUE, kernel_initializer = 'he_normal' )
 
   # Augmented attention block
 
   localNumberOfFilters <- 2 * depthOfQueries + depthOfValues
-  qkvConvolutionLayer <- inputLayer %>% layer_conv_2d( localNumberOfFilters,
+  qkvConvolutionLayer <- inputLayer |> layer_conv_2d( localNumberOfFilters,
     kernel_size = c( 1, 1 ), strides = strides, padding = 'same',
     use_bias = TRUE, kernel_initializer = 'he_normal' )
 
-  attentionOutLayer <- qkvConvolutionLayer %>%
+  attentionOutLayer <- qkvConvolutionLayer |>
     layer_attention_augmentation_2d( depthOfQueries,
     depthOfValues, numberOfAttentionHeads, useRelativeEncodings )
-  attentionOutLayer <- attentionOutLayer %>% layer_conv_2d( depthOfValues,
+  attentionOutLayer <- attentionOutLayer |> layer_conv_2d( depthOfValues,
     kernel_size = c( 1, 1 ), strides = c( 1, 1 ), padding = 'same',
     use_bias = TRUE, kernel_initializer = 'he_normal' )
 
   output <- layer_concatenate( list( convolutionLayer, attentionOutLayer ),
     axis = channelAxis, trainable = TRUE )
-  output <- output %>% layer_batch_normalization()
+  output <- output |> layer_batch_normalization()
 
   return( output )
 }

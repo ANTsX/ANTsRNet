@@ -103,7 +103,7 @@ t1Grader <- function( image,
     batchX <- array( data = 0, dim = c( 1, dim( templateb ), 1 ) )
     batchX[1, , , , 1] <- as.array( subjectsim )
 
-    preds <- model %>% predict( batchX, verbose = verbose )
+    preds <- model |> predict( batchX, verbose = verbose )
 
     predsnum <- preds %*% scoreNums
     locgrades <- getGrade( predsnum[1, 1], preds[1, ] )

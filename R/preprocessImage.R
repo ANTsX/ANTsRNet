@@ -79,7 +79,7 @@ preprocessBrainImage <- function( image, truncateIntensity = c( 0.01, 0.99 ),
       mask <- thresholdImage( bext$segmentationImage, 2, 3, 1, 0 ) 
       } else {
       mask <- thresholdImage( bext, 0.5, 1, 1, 0 )
-      mask <- morphology( mask, "close", 6 ) %>% iMath("FillHoles")
+      mask <- morphology( mask, "close", 6 ) |> iMath("FillHoles")
       }
     }
 
@@ -188,7 +188,7 @@ preprocessBrainImage <- function( image, truncateIntensity = c( 0.01, 0.99 ),
       }
     if( intensityNormalizationType == "01" )
       {
-      preprocessedImage <- preprocessedImage %>% iMath( "Normalize" )
+      preprocessedImage <- preprocessedImage |> iMath( "Normalize" )
       } else if( intensityNormalizationType == "0mean" ) {
       preprocessedImage <- ( preprocessedImage - mean( preprocessedImage ) ) / sd( preprocessedImage )
       } else {

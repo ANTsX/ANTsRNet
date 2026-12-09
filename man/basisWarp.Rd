@@ -30,8 +30,8 @@ from a basis of deformations.
 \examples{
 \dontrun{
 library( ANTsR )
-i1 = ri( 1 ) \%>\% resampleImage( 4 )
-i2 = ri( 2 ) \%>\% resampleImage( 4 )
+i1 = ri( 1 ) |> resampleImage( 4 )
+i2 = ri( 2 ) |> resampleImage( 4 )
 reg = antsRegistration( i1, i2, 'SyN' )
 w =  composeTransformsToField( i1, reg$fwd )
 bw = basisWarp( list( w, w ), c( 0.25, 0.25 ), 2, 0 )
